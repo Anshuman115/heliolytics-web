@@ -1,5 +1,5 @@
-import type { ComponentName, DayMetric } from '@/lib/api/types';
-import { formatNumber, readinessBandLabel } from '@/lib/dashboard';
+import type { ComponentName, DayMetric, ReadinessComponents, ReadinessStatus } from '@/lib/api/types';
+import { formatNumber, READINESS_BANDS } from './model';
 
 const LIMITATION =
   'Heliolytics readiness is a research-informed product score. Its weights are product choices, not a validated medical formula or a universal industry standard, and it is not a Zepp or WHOOP equivalent.';
@@ -12,6 +12,15 @@ const COMPONENT_DISPLAY: Record<ComponentName, { label: string; unit: string }> 
   skin_temp: { label: 'Skin temperature', unit: '°C' },
   resp_rate: { label: 'Respiration rate', unit: 'breaths/min' },
   load: { label: 'Training load', unit: 'TRIMP' },
+};
+
+const STATUS_TEXT: Record<ReadinessStatus, (components: ReadinessComponents, band: string | null) => string> = {
+  scored: (components, band) =>
+    `Scored ${formatNumber(components.score, 0) ?? 'n/a'} of 100${band ? `, band ${band}` : ''}`,
+  calibrating: (components) => `Calibrating with ${components.baselineNights} baseline nights`,
+  no_baseline: (components) =>
+    `Not enough recent baseline nights (${components.baselineNights} recorded)`,
+  no_data: () => 'Insufficient nightly HRV for this date',
 };
 
 function isComponentName(name: string): name is ComponentName {
@@ -46,15 +55,9 @@ export function ReadinessDetails({ day }: { day?: DayMetric }) {
     );
   }
 
-  const band = readinessBandLabel(day?.readinessBand);
-  const statusText =
-    components.status === 'scored'
-      ? `Scored ${formatNumber(components.score, 0) ?? 'n/a'} of 100${band ? `, band ${band}` : ''}`
-      : components.status === 'calibrating'
-        ? `Calibrating with ${components.baselineNights} baseline nights`
-        : components.status === 'no_baseline'
-          ? `Not enough recent baseline nights (${components.baselineNights} recorded)`
-          : 'Insufficient nightly HRV for this date';
+  // A status or band a newer API adds falls back instead of breaking the page.
+  const band = day?.readinessBand ? (READINESS_BANDS[day.readinessBand]?.label ?? null) : null;
+  const statusText = (STATUS_TEXT[components.status] ?? STATUS_TEXT.no_data)(components, band);
 
   return (
     <section className="card mb-6 p-5 sm:p-6">

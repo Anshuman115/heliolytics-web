@@ -1,14 +1,16 @@
-import type { DayMetric } from '@/lib/api/types';
-import { ScoreRing } from '@/components/ui/ScoreRing';
-import { formatNumber, readinessBandLabel } from '@/lib/dashboard';
+import type { DayMetric, ReadinessStatus } from '@/lib/api/types';
 import { formatDayKey } from '@/lib/dates';
+import { formatNumber, READINESS_BANDS } from './model';
+import { ScoreRing } from './ScoreRing';
 
-function readinessColor(band: DayMetric['readinessBand']): string {
-  if (band === 'good') return '#00e6a3';
-  if (band === 'fair') return '#ffd400';
-  if (band === 'low') return '#ff003c';
-  return '#707b81';
-}
+const STATUS_BADGE: Record<ReadinessStatus, string | null> = {
+  scored: 'Scored',
+  calibrating: 'Calibrating',
+  no_baseline: null,
+  no_data: null,
+};
+
+const STEP_GOAL = 10_000;
 
 export function HeroRings({
   day,
@@ -19,15 +21,12 @@ export function HeroRings({
   dayKey: string | null;
   isToday: boolean;
 }) {
-  if (!day || dayKey === null) return <EmptyOverview />;
+  if (!day || dayKey === null) {
+    return <section className="card mb-6 p-10 text-center text-sm text-slate-400">No daily record for this day.</section>;
+  }
 
-  const readinessLabel =
-    day.readinessStatus === 'scored'
-      ? 'Scored'
-      : day.readinessStatus === 'calibrating'
-        ? 'Calibrating'
-        : null;
-  const stepGoal = 10000;
+  const readinessLabel = day.readinessStatus === null ? null : STATUS_BADGE[day.readinessStatus];
+  const band = day.readinessBand === null ? null : READINESS_BANDS[day.readinessBand];
   const steps = day.steps;
 
   return (
@@ -52,9 +51,9 @@ export function HeroRings({
           <ScoreRing
             value={day.readiness}
             label="Readiness"
-            color={readinessColor(day.readinessBand)}
+            color={band?.color ?? '#707b81'}
             sub="readiness"
-            band={readinessBandLabel(day.readinessBand)}
+            band={band?.label}
           />
         </div>
         <div className="flex items-center justify-center rounded-2xl bg-black/10 py-4 sm:py-5">
@@ -66,15 +65,11 @@ export function HeroRings({
           <span className="text-slate-400">No step data for this day.</span>
         ) : (
           <>
-            <span className="text-slate-400">Movement goal <strong className="text-white">{formatNumber(steps, 0)} / {formatNumber(stepGoal, 0)} steps</strong></span>
-            <span className="font-semibold text-emerald-200">{Math.round((steps / stepGoal) * 100)}% complete</span>
+            <span className="text-slate-400">Movement goal <strong className="text-white">{formatNumber(steps, 0)} / {formatNumber(STEP_GOAL, 0)} steps</strong></span>
+            <span className="font-semibold text-emerald-200">{Math.round((steps / STEP_GOAL) * 100)}% complete</span>
           </>
         )}
       </div>
     </section>
   );
-}
-
-function EmptyOverview() {
-  return <section className="card mb-6 p-10 text-center text-sm text-slate-400">No daily record for this day.</section>;
 }

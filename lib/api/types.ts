@@ -141,24 +141,21 @@ export type Coverage = {
   types: Record<string, string | null>;
 };
 
-/** Expanded, client-side sample. Not a wire shape. */
-export type HeartRateSample = {
-  dayKey: string;
-  sampledAt: string;
-  bpm: number;
-};
-
-/** Expanded, client-side sample. Not a wire shape. */
-export type TemperatureSample = {
-  dayKey: string;
-  sampledAt: string;
-  celsius: number;
-};
-
-/** Expanded, client-side sample. Not a wire shape. */
-export type SeriesSample = {
-  metric: SeriesMetric;
+/** One point expanded from a compact day. Not a wire shape. */
+export type Sample = {
   dayKey: string;
   sampledAt: string;
   value: number;
+};
+
+export type SeriesSample = Sample & { metric: SeriesMetric };
+
+export type Snapshot = {
+  days: DayMetric[];
+  sleep: SleepDay[];
+  activities: Activity[];
+  temperature: Sample[];
+  series: SeriesSample[];
+  heartRate: Sample[];
+  coverage: Coverage | null;
 };

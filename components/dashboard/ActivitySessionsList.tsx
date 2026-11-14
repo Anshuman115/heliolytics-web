@@ -1,6 +1,6 @@
 import type { Activity, ActivityKind } from '@/lib/api/types';
-import { formatMinutes, formatNumber } from '@/lib/dashboard';
 import { formatIstInstant } from '@/lib/dates';
+import { formatMinutes, formatNumber } from './model';
 
 const KIND_DISPLAY: Record<ActivityKind, { title: string; badge: string; note: string }> = {
   workout: {

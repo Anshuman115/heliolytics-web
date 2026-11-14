@@ -1,6 +1,4 @@
-type StatProps = { label: string; value: string; accent?: string };
-
-export function Stat({ label, value, accent = '#0a84ff' }: StatProps) {
+export function Stat({ label, value, accent }: { label: string; value: string; accent: string }) {
   return (
     <div className="card relative overflow-hidden p-4 sm:p-5">
       <span className="absolute inset-x-0 top-0 h-1" style={{ background: accent }} />

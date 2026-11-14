@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { PublicHeader } from '@/components/PublicHeader';
+import { PublicHeader } from './public-header';
 
 export const metadata = { title: 'Your health, clearly' };
 

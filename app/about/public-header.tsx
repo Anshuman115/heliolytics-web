@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BrandMark } from './BrandMark';
+import { BrandMark } from '@/components/BrandMark';
 
 export function PublicHeader() {
   return (

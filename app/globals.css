@@ -6,14 +6,10 @@
   color-scheme: dark;
   --canvas: #10171b;
   --canvas-deep: #0b1115;
-  --surface: #202a2f;
-  --surface-raised: #2c363b;
   --line: rgba(255, 255, 255, 0.1);
   --text: #f7f9fa;
   --muted: #a4adb2;
-  --quiet: #707b81;
   --accent: #00e6a3;
-  --blue: #7fa8c2;
 }
 
 * {
@@ -46,7 +42,14 @@ input {
   .card {
     @apply rounded-[22px] border;
     background: linear-gradient(145deg, rgba(48, 58, 63, 0.9), rgba(29, 38, 43, 0.92));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 50px rgba(0, 0, 0, 0.16);
+    backdrop-filter: blur(14px);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.04),
+      0 10px 30px -16px rgba(0, 0, 0, 0.7);
+  }
+
+  .card:hover {
+    border-color: rgba(255, 255, 255, 0.16);
   }
 
   .page-shell {
@@ -61,14 +64,6 @@ input {
   .label {
     @apply text-[10px] font-bold uppercase tracking-[0.18em];
     color: var(--muted);
-  }
-
-  .muted-copy {
-    color: var(--muted);
-  }
-
-  .quiet-copy {
-    color: var(--quiet);
   }
 
   .button-primary {
@@ -106,33 +101,13 @@ input {
     color: var(--text);
   }
 
-  .chart-card {
-    @apply card p-4 sm:p-5;
-  }
-
   .grid-surface {
     background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
       linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
     background-size: 28px 28px;
   }
-
-  .focus-ring {
-    @apply outline-none ring-2 ring-emerald-300/70 ring-offset-2 ring-offset-[#10171b];
-  }
-
-  .card:hover {
-    border-color: rgba(255, 255, 255, 0.16);
-  }
-
-  .card {
-    backdrop-filter: blur(14px);
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.04),
-      0 10px 30px -16px rgba(0, 0, 0, 0.7);
-  }
 }
 
-/* Entrance animation for cards/sections. */
 @keyframes fadeUp {
   from {
     opacity: 0;

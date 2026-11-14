@@ -1,11 +1,11 @@
 import type { DayMetric, SeriesSample } from '@/lib/api/types';
-import { HeroRings } from '@/components/HeroRings';
-import { Stat } from '@/components/ui/Stat';
-import { StepsChart } from '@/components/charts/StepsChart';
-import { VitalsSeriesChart } from '@/components/charts/VitalsSeriesChart';
-import { averageKnown, formatNumber, knownStepTotal } from '@/lib/dashboard';
+import { StepsChart } from './charts/StepsChart';
+import { VitalsSeriesChart } from './charts/VitalsSeriesChart';
 import { DailyInsight } from './DailyInsight';
+import { HeroRings } from './HeroRings';
+import { averageKnown, formatNumber, knownStepTotal } from './model';
 import { ReadinessDetails } from './ReadinessDetails';
+import { Stat } from './Stat';
 
 export function OverviewView({
   dayKey,

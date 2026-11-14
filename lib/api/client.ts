@@ -1,30 +1,14 @@
 import 'server-only';
-import { clearTimeout, setTimeout } from 'node:timers';
-import { ContractError } from './compact';
-import { AUTH_HEADER, CONTENT_SHA256_HEADER, signRequest } from './signing';
+import { randomBytes } from 'node:crypto';
+import { readApiUrl, readWebApiKey } from '@/lib/auth/runtime_config.mjs';
+import { AUTH_HEADER, CONTENT_SHA256_HEADER, sign } from './signing';
 
 export const API_TIMEOUT_MS = 15_000;
 
-export type ApiRequestMethod = 'GET' | 'POST' | 'PUT';
-
-/** The exact fetch input the transport builds, so a test can inspect it. */
-export type ApiFetcherInput = {
-  method: ApiRequestMethod;
-  headers: Record<string, string>;
-  cache: 'no-store';
-  signal: AbortSignal;
-  /** ArrayBuffer-backed so it satisfies BodyInit without copying the bytes. */
-  body?: Uint8Array<ArrayBuffer>;
-};
-
-export type ApiFetcher = (url: string, init: ApiFetcherInput) => Promise<Response>;
-
 export type ApiRequestOptions = {
-  method?: ApiRequestMethod;
+  method?: 'GET' | 'POST' | 'PUT';
   body?: Uint8Array;
   contentType?: string;
-  fetcher?: ApiFetcher;
-  timeoutMs?: number;
 };
 
 export type ApiResponse = {
@@ -79,34 +63,22 @@ function readErrorBody(json: unknown): { code: string; message: string } | null 
   return { code: safeCode, message: safeMessage };
 }
 
-function toApiError(response: ApiResponse): ApiError {
-  const parsed = readErrorBody(response.json);
-  return new ApiError(
-    response.status,
-    parsed?.code ?? `http_${response.status}`,
-    parsed?.message ?? SAFE_STATUS[response.status] ?? `API request failed (${response.status})`,
-    response.retryAfterSec,
-  );
-}
-
 /**
  * Sign and send one request. The URL is built once and split for signing, so
  * the escaped path and raw query sent to fetch are exactly the signed bytes.
  */
 export async function sendApiRequest(
   path: string,
-  {
-    method = 'GET',
-    body = new Uint8Array(0),
-    contentType = '',
-    fetcher = fetch,
-    timeoutMs = API_TIMEOUT_MS,
-  }: ApiRequestOptions = {},
+  { method = 'GET', body = new Uint8Array(0), contentType = '' }: ApiRequestOptions = {},
 ): Promise<ApiResponse> {
-  const base = (process.env.API_INTERNAL_URL ?? 'http://localhost:8080').replace(/\/+$/, '');
-  const url = `${base}${path}`;
+  const key = readWebApiKey(process.env);
+  const url = `${readApiUrl(process.env)}${path}`;
   const separator = path.indexOf('?');
-  const signed = signRequest({
+  const signed = sign({
+    kid: key.kid,
+    secretHex: key.secretHex,
+    ts: Math.floor(Date.now() / 1000),
+    nonce: randomBytes(16).toString('hex'),
     method,
     escapedPath: separator === -1 ? path : path.slice(0, separator),
     rawQuery: separator === -1 ? '' : path.slice(separator + 1),
@@ -115,22 +87,21 @@ export async function sendApiRequest(
   });
 
   const headers: Record<string, string> = {
-    [AUTH_HEADER]: signed.auth,
-    [CONTENT_SHA256_HEADER]: signed.contentSha256,
+    [AUTH_HEADER]: signed.authHeader,
+    [CONTENT_SHA256_HEADER]: signed.bodySha256,
   };
   if (method !== 'GET') headers['Content-Type'] = contentType;
 
   // fetch requires an ArrayBuffer-backed view; a Buffer may sit in a shared pool.
-  const rawBuffer = body.buffer;
-  const fetchBody: Uint8Array<ArrayBuffer> =
-    rawBuffer instanceof ArrayBuffer
-      ? new Uint8Array(rawBuffer, body.byteOffset, body.byteLength)
+  const fetchBody =
+    body.buffer instanceof ArrayBuffer
+      ? new Uint8Array(body.buffer, body.byteOffset, body.byteLength)
       : new Uint8Array(body);
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
   try {
-    const response = await fetcher(url, {
+    const response = await fetch(url, {
       method,
       headers,
       cache: 'no-store',
@@ -139,44 +110,36 @@ export async function sendApiRequest(
     });
     const text = await response.text();
     let json: unknown = null;
-    if (text.length > 0) {
-      try {
-        json = JSON.parse(text);
-      } catch {
-        json = null;
-      }
+    try {
+      json = JSON.parse(text);
+    } catch {
+      // A non-JSON body is reported through the status alone.
     }
-    const retryAfterHeader = response.headers.get('retry-after');
-    const retryAfterSec = retryAfterHeader === null ? null : Number(retryAfterHeader);
+    const retryAfterSec = Number(response.headers.get('retry-after'));
     return {
       status: response.status,
       ok: response.ok,
       json,
-      retryAfterSec:
-        retryAfterSec !== null && Number.isFinite(retryAfterSec) && retryAfterSec > 0
-          ? retryAfterSec
-          : null,
+      retryAfterSec: Number.isFinite(retryAfterSec) && retryAfterSec > 0 ? retryAfterSec : null,
     };
-  } catch (error) {
+  } catch {
     if (controller.signal.aborted) {
       throw new ApiError(0, 'timeout', 'API request timed out', null);
     }
-    if (error instanceof ApiError) throw error;
     throw new ApiError(0, 'network', 'Could not reach the API', null);
   } finally {
     clearTimeout(timer);
   }
 }
 
-/** Signed GET returning parsed JSON. Never retries on 401 or 429. */
-export async function apiGet(
-  path: string,
-  options: { fetcher?: ApiFetcher; timeoutMs?: number } = {},
-): Promise<unknown> {
-  const response = await sendApiRequest(path, { ...options, method: 'GET' });
-  if (!response.ok) throw toApiError(response);
-  if (response.json === null) {
-    throw new ContractError(`contract error: empty JSON body from ${path}`);
-  }
-  return response.json;
+export async function apiGet(path: string): Promise<unknown> {
+  const response = await sendApiRequest(path);
+  if (response.ok) return response.json;
+  const parsed = readErrorBody(response.json);
+  throw new ApiError(
+    response.status,
+    parsed?.code ?? `http_${response.status}`,
+    parsed?.message ?? SAFE_STATUS[response.status] ?? `API request failed (${response.status})`,
+    response.retryAfterSec,
+  );
 }

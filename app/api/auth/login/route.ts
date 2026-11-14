@@ -1,15 +1,10 @@
 import { cookies } from 'next/headers';
-import {
-  createSessionValue,
-  SESSION_COOKIE,
-  SESSION_IDLE_SEC,
-} from '@/lib/auth/session';
-import { verifyPassword } from '@/lib/auth/password';
-import { sessionCookieOptions } from '@/lib/auth/cookie_options';
 import { createLoginGuard } from '@/lib/auth/login_guard';
+import { verifyPassword } from '@/lib/auth/password.mjs';
+import { readPasswordHash, readSessionSecret, readTrustProxy } from '@/lib/auth/runtime_config.mjs';
+import { issueSession } from '@/lib/auth/session';
 
-// Trusted-edge mode is validated at startup, so reading it once here is safe.
-const loginGuard = createLoginGuard({ trustedProxy: process.env.TRUST_PROXY === 'true' });
+const loginGuard = createLoginGuard({ trustedProxy: readTrustProxy(process.env) });
 
 export async function POST(request: Request) {
   const decision = loginGuard.check(request);
@@ -21,12 +16,6 @@ export async function POST(request: Request) {
       { error: 'Too many attempts. Try again later.' },
       { status: 429, headers: { 'Retry-After': String(decision.retryAfterSec) } },
     );
-  }
-
-  const passwordHash = process.env.HELIOLYTICS_WEB_PASSWORD_HASH;
-  const sessionSecret = process.env.HELIOLYTICS_SESSION_SECRET;
-  if (!passwordHash || !sessionSecret) {
-    return Response.json({ error: 'Web login is not configured on the server' }, { status: 503 });
   }
 
   let body: unknown;
@@ -44,15 +33,10 @@ export async function POST(request: Request) {
     return Response.json({ error: 'Invalid request' }, { status: 400 });
   }
 
-  if (!(await verifyPassword(body.password, passwordHash))) {
+  if (!(await verifyPassword(body.password, readPasswordHash(process.env)))) {
     return Response.json({ error: 'Wrong password' }, { status: 401 });
   }
 
-  const sessionValue = await createSessionValue(sessionSecret);
-  if (!sessionValue) {
-    return Response.json({ error: 'Web login is not configured on the server' }, { status: 503 });
-  }
-
-  cookies().set(SESSION_COOKIE, sessionValue, sessionCookieOptions(SESSION_IDLE_SEC));
+  cookies().set(await issueSession(readSessionSecret(process.env)));
   return Response.json({ ok: true });
 }

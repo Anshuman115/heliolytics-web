@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createLoginGuard,
   LOGIN_MAX_ATTEMPTS,
@@ -12,10 +12,18 @@ function requestFrom(ip: string | null, forwarded: Record<string, string> = {}):
   return new Request('https://console.example.test/api/auth/login', { method: 'POST', headers });
 }
 
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(1_700_000_000_000);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('login guard in trusted edge mode', () => {
   it('allows ten attempts per client and limits the eleventh', () => {
-    let now = 1_700_000_000_000;
-    const guard = createLoginGuard({ trustedProxy: true, now: () => now });
+    const guard = createLoginGuard({ trustedProxy: true });
 
     for (let attempt = 1; attempt <= LOGIN_MAX_ATTEMPTS; attempt += 1) {
       expect(
@@ -32,12 +40,12 @@ describe('login guard in trusted edge mode', () => {
 
     expect(guard.check(requestFrom('203.0.113.8'))).toEqual({ status: 'allowed' });
 
-    now += LOGIN_WINDOW_MS;
+    vi.advanceTimersByTime(LOGIN_WINDOW_MS);
     expect(guard.check(requestFrom('203.0.113.7'))).toEqual({ status: 'allowed' });
   });
 
   it('rejects a missing, combined or unparseable client address before verification', () => {
-    const guard = createLoginGuard({ trustedProxy: true, now: () => 1_700_000_000_000 });
+    const guard = createLoginGuard({ trustedProxy: true });
 
     expect(guard.check(requestFrom(null))).toEqual({ status: 'invalid-client' });
     expect(guard.check(requestFrom(''))).toEqual({ status: 'invalid-client' });
@@ -49,7 +57,7 @@ describe('login guard in trusted edge mode', () => {
 
 describe('login guard in local mode', () => {
   it('ignores every forwarded header and shares one bucket', () => {
-    const guard = createLoginGuard({ trustedProxy: false, now: () => 1_700_000_000_000 });
+    const guard = createLoginGuard({ trustedProxy: false });
 
     for (let attempt = 1; attempt <= LOGIN_MAX_ATTEMPTS; attempt += 1) {
       expect(
@@ -64,8 +72,7 @@ describe('login guard in local mode', () => {
 
 describe('login guard memory bounds', () => {
   it('never keeps more than the entry cap and prunes expired buckets', () => {
-    let now = 1_700_000_000_000;
-    const guard = createLoginGuard({ trustedProxy: true, now: () => now });
+    const guard = createLoginGuard({ trustedProxy: true });
 
     for (let index = 0; index < LOGIN_MAX_ENTRIES + 500; index += 1) {
       const ip = `10.${(index >> 16) & 255}.${(index >> 8) & 255}.${index & 255}`;
@@ -73,10 +80,10 @@ describe('login guard memory bounds', () => {
     }
     expect(guard.size()).toBeLessThanOrEqual(LOGIN_MAX_ENTRIES);
 
-    now += LOGIN_WINDOW_MS + 1;
+    vi.advanceTimersByTime(LOGIN_WINDOW_MS + 1);
     for (let index = 0; index < 50; index += 1) {
       guard.check(requestFrom(`192.0.2.${index}`));
     }
-    expect(guard.size()).toBeLessThanOrEqual(LOGIN_MAX_ENTRIES);
+    expect(guard.size()).toBe(50);
   });
 });

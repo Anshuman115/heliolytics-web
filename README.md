@@ -7,9 +7,11 @@ the Go API; the browser shows overview, sleep, activity and vitals views.
 
 1. Sign in with the owner's password.
 2. Middleware verifies the signed browser-session cookie.
-3. `app/page.tsx` builds one IST snapshot window (`istRange(30)`) and starts
-   seven server-side reads: six ranged routes plus coverage.
-4. `DashboardApp` manages tabs, the selected day and the 7/30-day range.
+3. `app/page.tsx` calls `loadSnapshot(istRange(30))` from `lib/api`, which starts
+   seven server-side reads in parallel: six ranged routes plus coverage.
+4. `DashboardApp` manages tabs, the selected day and the 7/30-day range;
+   `selectDashboardView` in `components/dashboard/model.ts` derives the visible
+   slice.
 5. Recharts renders the stored values. Tab, day and range changes make no new
    API calls.
 
@@ -18,28 +20,30 @@ open page is a snapshot with no polling.
 
 ## Requests
 
-Each request is signed in `lib/api/signing.ts`. The canonical text is eight
+Each request is signed by the pure `sign` in `lib/api/signing.ts`; the transport
+in `lib/api/client.ts` supplies the key, timestamp and nonce. The canonical text is eight
 newline-joined lines: kid, timestamp, nonce, uppercase method, escaped path, raw
 query, body SHA-256 and the exact Content-Type. A GET signs an empty body and an
 empty Content-Type. Headers are `X-Heliolytics-Auth` and
 `X-Heliolytics-Content-SHA256`. The URL is built once and split for signing, so
 the signed path and query are the bytes that reach the socket.
 
-Reads and their responses:
+Reads are one table in `lib/api/index.ts`:
 
-| Function | Route | Collection |
+| Read | Route | Collection |
 |---|---|---|
-| `fetchDays` | `/api/daily-metrics` | `days` |
-| `fetchSleep` | `/api/sleep` | `days` |
-| `fetchActivities` | `/api/activities` | `activities` |
-| `fetchTemperature` | `/api/metrics/temperature` | `days`, compact |
-| `fetchSeries` | `/api/metrics/series` | `days`, compact |
-| `fetchHeartRate` | `/api/metrics/hr` | `days`, compact |
-| `fetchCoverage` | `/api/metrics/coverage` | one object |
+| `days` | `/api/daily-metrics` | `days` |
+| `sleep` | `/api/sleep` | `days` |
+| `activities` | `/api/activities` | `activities` |
+| `temperature` | `/api/metrics/temperature` | `days`, compact |
+| `series` | `/api/metrics/series` | `days`, compact |
+| `heartRate` | `/api/metrics/hr` | `days`, compact |
+| `coverage` | `/api/metrics/coverage` | one object |
 
 Compact days pair second offsets with values. Unequal lengths are a contract
-error for the whole response; unusable points are dropped without a partial
-screen. The client does not retry a 401 or a 429 automatically.
+error for that read; unusable points are dropped. A failed read keeps its empty
+value and is listed by name above the dashboard, so one failure never hides the
+others. The client does not retry a 401 or a 429 automatically.
 
 ## What the dashboard shows
 

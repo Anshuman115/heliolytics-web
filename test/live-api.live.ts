@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  fetchActivities,
-  fetchCoverage,
-  fetchDays,
-  fetchHeartRate,
-  fetchSeries,
-  fetchSleep,
-  fetchTemperature,
-} from '../lib/api';
+import { loadSnapshot } from '../lib/api';
 import { sendApiRequest } from '../lib/api/client';
 import { istRange } from '../lib/dates';
 
@@ -53,25 +45,13 @@ function errorCode(json: unknown): string | null {
 
 describe('live web API', () => {
   it('reads all seven routes with the expected shapes', async () => {
-    const [days, sleep, activities, temperature, series, heartRate, coverage] = await Promise.all([
-      fetchDays(RECENT),
-      fetchSleep(RECENT),
-      fetchActivities(RECENT),
-      fetchTemperature(RECENT),
-      fetchSeries(RECENT),
-      fetchHeartRate(RECENT),
-      fetchCoverage(),
-    ]);
+    const { snapshot, failures } = await loadSnapshot(RECENT);
+    expect(failures).toEqual([]);
+    const { days, sleep, activities, series, coverage } = snapshot;
 
-    expect(Array.isArray(days)).toBe(true);
-    expect(Array.isArray(sleep)).toBe(true);
-    expect(Array.isArray(activities)).toBe(true);
-    expect(Array.isArray(temperature)).toBe(true);
-    expect(Array.isArray(series)).toBe(true);
-    expect(Array.isArray(heartRate)).toBe(true);
-    expect(typeof coverage.hasData).toBe('boolean');
-    expect(Object.keys(coverage.types)).toHaveLength(11);
-    expect(Object.keys(coverage.types)).not.toContain('0x26');
+    expect(coverage).not.toBeNull();
+    expect(Object.keys(coverage!.types)).toHaveLength(11);
+    expect(Object.keys(coverage!.types)).not.toContain('0x26');
 
     for (const day of days) {
       expect(day).toHaveProperty('dayKey');
@@ -98,12 +78,14 @@ describe('live web API', () => {
   });
 
   it('returns empty lists for a range with no data', async () => {
-    expect(await fetchDays(EMPTY)).toEqual([]);
-    expect(await fetchSleep(EMPTY)).toEqual([]);
-    expect(await fetchActivities(EMPTY)).toEqual([]);
-    expect(await fetchTemperature(EMPTY)).toEqual([]);
-    expect(await fetchSeries(EMPTY)).toEqual([]);
-    expect(await fetchHeartRate(EMPTY)).toEqual([]);
+    const { snapshot, failures } = await loadSnapshot(EMPTY);
+    expect(failures).toEqual([]);
+    expect(snapshot.days).toEqual([]);
+    expect(snapshot.sleep).toEqual([]);
+    expect(snapshot.activities).toEqual([]);
+    expect(snapshot.temperature).toEqual([]);
+    expect(snapshot.series).toEqual([]);
+    expect(snapshot.heartRate).toEqual([]);
   });
 
   it('refuses a signed web ingest with 403 forbidden', async () => {

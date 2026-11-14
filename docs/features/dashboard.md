@@ -3,37 +3,38 @@
 ## One server fetch, then browser interaction
 
 ```text
-app/page.tsx -> istRange(30) -> seven parallel signed API reads
+app/page.tsx -> loadSnapshot(istRange(30)) -> seven parallel signed API reads
   -> DashboardApp -> OverviewView / SleepView / ActivityView / VitalsView
 ```
 
 `DashboardApp` manages the tab, selected day and 7/30-day range. These controls
-filter data already received and never fetch again. `app/page.tsx` keeps one
-`Promise.all` with an individual `catch` per request, so an HR failure does not
-erase sleep, and renders the available results with a partial warning.
+filter data already received and never fetch again; `selectDashboardView` derives
+the visible days, the selected day and its records. `loadSnapshot` settles every
+read independently, so an HR failure does not erase sleep: a failed read keeps
+its empty value and the page lists it by name above the available results.
 
 ## Actual data reads
 
-| Client function | Backend path | Collection |
+| Read | Backend path | Collection |
 |---|---|---|
-| `fetchDays` | `/api/daily-metrics` | `days` |
-| `fetchSleep` | `/api/sleep` | `days` |
-| `fetchActivities` | `/api/activities` | `activities` |
-| `fetchTemperature` | `/api/metrics/temperature` | `days` |
-| `fetchSeries` | `/api/metrics/series` | `days` |
-| `fetchHeartRate` | `/api/metrics/hr` | `days` |
-| `fetchCoverage` | `/api/metrics/coverage` | single object |
+| `days` | `/api/daily-metrics` | `days` |
+| `sleep` | `/api/sleep` | `days` |
+| `activities` | `/api/activities` | `activities` |
+| `temperature` | `/api/metrics/temperature` | `days` |
+| `series` | `/api/metrics/series` | `days` |
+| `heartRate` | `/api/metrics/hr` | `days` |
+| `coverage` | `/api/metrics/coverage` | single object |
 
 The six ranged calls receive the same `from`/`to` from one inclusive IST window of
 30 days ending today. Coverage takes no range.
 
 Wire types live in `lib/api/types.ts` and mirror the API contract: required keys,
 `null` for a missing measurement, and `[]` for an empty list. A response whose
-root or list shape is wrong raises a contract error instead of rendering a
+root or list shape is wrong is a contract error for that read instead of a
 fabricated empty screen.
 
-HR, temperature and vitals series arrive as compact day blocks. `lib/api/compact.ts`
-pairs second offsets with values once, keeps the day key exactly, and rejects a
+HR, temperature and vitals series arrive as compact day blocks. `lib/api/index.ts`
+expands them into one `Sample` shape, pairs second offsets with values once, keeps the day key exactly, and rejects a
 block whose offsets and values differ in length. Missing days stay gaps; the
 charts never interpolate or join them.
 
@@ -77,8 +78,9 @@ components.
 
 ## Implementation locations
 
-- Charts use `components/charts`, Recharts and the typed wire data.
-- Date and selection helpers use `lib/dates.ts` and `lib/dashboard.ts`.
+- Dashboard components, the view model and charts live in `components/dashboard`;
+  charts share card and axis styling from `components/dashboard/charts/ChartCard.tsx`.
+- Date helpers live in `lib/dates.ts`.
 - Transport and signing use `lib/api`; only Node server code imports them.
 
 See [authentication](auth.md) for runtime and secret boundaries.

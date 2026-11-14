@@ -1,18 +1,6 @@
 #!/usr/bin/env node
 
-import { randomBytes, scrypt as nodeScrypt } from 'node:crypto';
-import { promisify } from 'node:util';
-import {
-  PASSWORD_MAX_BYTES,
-  SCRYPT_KEY_LENGTH,
-  SCRYPT_MAX_MEMORY,
-  SCRYPT_N,
-  SCRYPT_P,
-  SCRYPT_R,
-  encodePasswordHash,
-} from '../lib/auth/runtime_config.mjs';
-
-const scrypt = promisify(nodeScrypt);
+import { hashPassword } from '../lib/auth/password.mjs';
 
 async function readHidden(prompt) {
   if (!process.stdin.isTTY) throw new Error('Run this command in an interactive terminal.');
@@ -48,20 +36,10 @@ async function readHidden(prompt) {
 
 try {
   const password = await readHidden('Password: ');
-  if (Buffer.byteLength(password, 'utf8') > PASSWORD_MAX_BYTES) {
-    throw new Error(`Password exceeds ${PASSWORD_MAX_BYTES} UTF-8 bytes.`);
-  }
+  const encoded = await hashPassword(password);
   const confirmation = await readHidden('Confirm password: ');
   if (password !== confirmation) throw new Error('Passwords do not match.');
-
-  const salt = randomBytes(16);
-  const hash = await scrypt(Buffer.from(password, 'utf8'), salt, SCRYPT_KEY_LENGTH, {
-    N: SCRYPT_N,
-    r: SCRYPT_R,
-    p: SCRYPT_P,
-    maxmem: SCRYPT_MAX_MEMORY,
-  });
-  process.stdout.write(`${encodePasswordHash(salt.toString('hex'), hash.toString('hex'))}\n`);
+  process.stdout.write(`${encoded}\n`);
 } catch (error) {
   process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 1;

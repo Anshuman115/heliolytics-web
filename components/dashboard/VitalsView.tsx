@@ -1,10 +1,10 @@
-import type { DayMetric, HeartRateSample, SeriesSample, TemperatureSample } from '@/lib/api/types';
-import { HeartRateChart } from '@/components/charts/HeartRateChart';
-import { TemperatureChart } from '@/components/charts/TemperatureChart';
-import { VitalsSeriesChart } from '@/components/charts/VitalsSeriesChart';
-import { Chip } from '@/components/ui/Chip';
-import { formatNumber } from '@/lib/dashboard';
+import type { DayMetric, Sample, SeriesSample } from '@/lib/api/types';
 import { formatDayKey } from '@/lib/dates';
+import { HeartRateChart } from './charts/HeartRateChart';
+import { TemperatureChart } from './charts/TemperatureChart';
+import { VitalsSeriesChart } from './charts/VitalsSeriesChart';
+import { Chip } from './Chip';
+import { formatNumber, SPO2_MIN_SAMPLES } from './model';
 
 function spo2Chip(day: DayMetric): { value: string | null; detail: string } {
   if (day.spo2Avg !== null) {
@@ -18,7 +18,7 @@ function spo2Chip(day: DayMetric): { value: string | null; detail: string } {
   if (day.spo2Samples > 0) {
     return {
       value: 'Insufficient',
-      detail: `${day.spo2Samples} valid sample${day.spo2Samples === 1 ? '' : 's'}, 3 needed for a daily average`,
+      detail: `${day.spo2Samples} valid sample${day.spo2Samples === 1 ? '' : 's'}, ${SPO2_MIN_SAMPLES} needed for a daily average`,
     };
   }
   return { value: null, detail: 'No SpO\u2082 data for this day' };
@@ -33,9 +33,9 @@ export function VitalsView({
 }: {
   dayKey: string | null;
   day?: DayMetric;
-  dayHr: HeartRateSample[];
+  dayHr: Sample[];
   series: SeriesSample[];
-  temperature: TemperatureSample[];
+  temperature: Sample[];
 }) {
   const spo2 = day ? spo2Chip(day) : null;
 
