@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { API_TIMEOUT_MS, ApiError, apiGet } from '../lib/api/client';
+import { sign } from '../lib/api/signing';
 
 const API_KEY = `web.${'cd'.repeat(32)}`;
 const EMPTY_SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
@@ -44,7 +45,21 @@ describe('signed transport', () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('http://127.0.0.1:8080/api/daily-metrics?from=2026-09-20&to=2026-10-19');
     const headers = new Headers(init.headers);
-    expect(headers.get('X-Heliolytics-Auth')).toMatch(/^web\.\d+\.[0-9a-f]{32}\.[0-9a-f]{64}$/);
+    const [kid, ts, nonce, signature] = headers.get('X-Heliolytics-Auth')!.split('.');
+    expect(kid).toBe('web');
+    expect(nonce).toMatch(/^[0-9a-f]{32}$/);
+    const expected = sign({
+      kid,
+      secretHex: API_KEY.slice('web.'.length),
+      ts: Number(ts),
+      nonce,
+      method: 'GET',
+      escapedPath: '/api/daily-metrics',
+      rawQuery: 'from=2026-09-20&to=2026-10-19',
+      contentType: '',
+      body: new Uint8Array(0),
+    });
+    expect(signature).toBe(expected.signature);
     expect(headers.get('X-Heliolytics-Content-SHA256')).toBe(EMPTY_SHA256);
     expect(headers.get('X-Heliolytics-Token')).toBeNull();
     expect(headers.get('Content-Type')).toBeNull();
@@ -63,6 +78,15 @@ describe('signed transport', () => {
       new Headers(init.headers).get('X-Heliolytics-Auth')!.split('.')[2],
     );
     expect(nonces[0]).not.toBe(nonces[1]);
+  });
+
+  it('clears its timeout once the response arrives', async () => {
+    vi.useFakeTimers();
+    stubFetch(async () => jsonResponse(200, {}));
+
+    await apiGet('/api/sleep');
+
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('keeps 429 metadata without retrying', async () => {
@@ -98,11 +122,12 @@ describe('signed transport', () => {
 
   it('aborts a stalled request after the timeout', async () => {
     vi.useFakeTimers();
-    stubFetch((_url, init) => {
-      const { promise, reject } = Promise.withResolvers<Response>();
-      init.signal?.addEventListener('abort', () => reject(new Error('aborted')));
-      return promise;
-    });
+    stubFetch(
+      (_url, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+        }),
+    );
 
     const pending = failure('/health');
     await vi.advanceTimersByTimeAsync(API_TIMEOUT_MS);

@@ -45,7 +45,15 @@ describe('dashboard snapshot', () => {
     const { failures } = await loadSnapshot(RANGE);
 
     expect(failures).toEqual([]);
-    expect(urls).toHaveLength(7);
+    expect(urls.map((url) => new URL(url).pathname).sort()).toEqual([
+      '/api/activities',
+      '/api/daily-metrics',
+      '/api/metrics/coverage',
+      '/api/metrics/hr',
+      '/api/metrics/series',
+      '/api/metrics/temperature',
+      '/api/sleep',
+    ]);
     const ranged = urls.filter((url) => !url.includes('/metrics/coverage'));
     expect(ranged).toHaveLength(6);
     for (const url of ranged) expect(url).toContain(`?from=${RANGE.from}&to=${RANGE.to}`);
@@ -91,13 +99,14 @@ describe('dashboard snapshot', () => {
       '/api/metrics/hr': {
         days: [{ dayKey: '2026-10-18', startTime: '2026-10-18T18:30:00Z', offsets: [0, 60, 120], values: [20, 30] }],
       },
+      '/api/metrics/temperature': { days: [null] },
       '/metrics/coverage': { types: {} },
       '/api/activities': { activities: [{ kind: 'auto', dayKey: '2026-10-18' }] },
     });
 
     const { snapshot, failures } = await loadSnapshot(RANGE);
 
-    expect(failures.map((failure) => failure.read)).toEqual(['days', 'sleep', 'heartRate', 'coverage']);
+    expect(failures.map((failure) => failure.read)).toEqual(['days', 'sleep', 'temperature', 'heartRate', 'coverage']);
     for (const failure of failures) expect(failure.message).toMatch(/^contract error: /);
     expect(snapshot.days).toEqual([]);
     expect(snapshot.heartRate).toEqual([]);

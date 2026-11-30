@@ -58,9 +58,11 @@ others. The client does not retry a 401 or a 429 automatically.
 - Readiness is the persisted score, band, status, baseline nights and all seven
   components. Calibrating, no-baseline and no-data states are distinct and never
   show a guessed score.
-- Vitals use the stored names: nightly skin temperature, skin temperature
-  deviation, PAI points, TRIMP training load and workout calories. SpO2 shows a
-  sample count and stays missing until three valid samples exist.
+- Overview also shows PAI points, TRIMP training load and workout calories under
+  their stored names; workout calories are never presented as total daily burn.
+- Vitals show nightly skin temperature and its deviation, continuous heart rate
+  and the series metrics. SpO2 shows a sample count and stays missing until three
+  valid samples exist.
 - A null value is `n/a` or an explicit missing note. A known zero stays zero.
 
 Heliolytics readiness is a research-informed product score. Its weights are

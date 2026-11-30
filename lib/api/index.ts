@@ -22,6 +22,7 @@ class ContractError extends Error {
 
 const MAX_TIME_MS = 8_640_000_000_000_000;
 const COVERAGE_PATH = '/api/metrics/coverage';
+const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 function readObject(path: string, body: unknown): Record<string, unknown> {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
@@ -89,6 +90,12 @@ function rangedList<Row, T>(
       if (!Array.isArray(rows)) {
         throw new ContractError(`${path} response field ${field} is not a list`);
       }
+      rows.forEach((row: unknown, index) => {
+        const dayKey = typeof row === 'object' && row !== null && 'dayKey' in row ? row.dayKey : undefined;
+        if (typeof dayKey !== 'string' || !DAY_KEY_PATTERN.test(dayKey)) {
+          throw new ContractError(`${path} row ${index} has no valid dayKey`);
+        }
+      });
       return decode(rows);
     },
   };

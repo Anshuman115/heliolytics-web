@@ -59,7 +59,17 @@ export function DashboardApp({ snapshot }: { snapshot: Snapshot }) {
           </div>
           <div className="flex gap-1 rounded-2xl border border-white/10 bg-black/10 p-1">
             {DASHBOARD_RANGES.map((count) => (
-              <button key={count} type="button" onClick={() => setRange(count)} aria-pressed={range === count} className="surface-button border-transparent px-2.5 py-2 text-xs">
+              <button
+                key={count}
+                type="button"
+                // Pin the day this range resolves to, so switching back never revives an older selection.
+                onClick={() => {
+                  setRange(count);
+                  setRequestedDay(selectDashboardView(snapshot, count, requestedDay).selectedKey);
+                }}
+                aria-pressed={range === count}
+                className="surface-button border-transparent px-2.5 py-2 text-xs"
+              >
                 {count}d
               </button>
             ))}

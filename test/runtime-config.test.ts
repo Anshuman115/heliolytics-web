@@ -107,10 +107,15 @@ describe('runtime configuration', () => {
       .toMatch(/kid must be web/);
   });
 
-  it('refuses the published example secret', () => {
-    const message = failure({ ...validEnv, HELIOLYTICS_WEB_API_KEY: `web.${EXAMPLE_SECRET_HEX}` });
-    expect(message).toMatch(/published example secret/);
-    expect(message).not.toContain(EXAMPLE_SECRET_HEX);
+  it('refuses the published example secret for either secret', () => {
+    for (const env of [
+      { ...validEnv, HELIOLYTICS_WEB_API_KEY: `web.${EXAMPLE_SECRET_HEX}` },
+      { ...validEnv, HELIOLYTICS_SESSION_SECRET: EXAMPLE_SECRET_HEX },
+    ]) {
+      const message = failure(env);
+      expect(message).toMatch(/published example secret/);
+      expect(message).not.toContain(EXAMPLE_SECRET_HEX);
+    }
   });
 
   it('refuses a session secret equal to the web API key', () => {

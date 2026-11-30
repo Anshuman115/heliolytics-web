@@ -352,12 +352,13 @@ describe('persisted readiness', () => {
       readinessComponents: components,
     });
 
-    const text = renderText(
+    const markup = renderToStaticMarkup(
       <OverviewView dayKey="2026-10-18" day={day} days={[day]} series={[]} isToday />,
     );
+    const text = visibleText(markup);
 
     expect(text).toContain('Calibrating');
-    expect(text).toContain('72');
+    expect(markup).toContain('aria-label="Readiness 72, band Good"');
     expect(text).toContain('5 baseline nights');
     expect(text).not.toMatch(/algorithm v/i);
     expect(text).toContain('HRV (RMSSD)');
@@ -391,6 +392,24 @@ describe('persisted readiness', () => {
     expect(dataText).toContain('Insufficient nightly HRV for this date');
     expect(baselineText).not.toContain('Readiness 0');
     expect(dataText).not.toContain('Readiness 0');
+  });
+
+  it('shows a neutral message for a status or band the client does not know', () => {
+    const future = 'future_status' as ReadinessComponents['status'];
+    const day = dayMetric({
+      dayKey: '2026-10-18',
+      readinessStatus: future,
+      readinessBand: 'unknown_band' as DayMetric['readinessBand'],
+      readinessComponents: { ...components, status: future },
+    });
+
+    const text = renderText(
+      <OverviewView dayKey="2026-10-18" day={day} days={[day]} series={[]} isToday={false} />,
+    );
+
+    expect(text).toContain('Readiness unavailable');
+    expect(text).toContain('Readiness status unavailable');
+    expect(text).not.toContain('Insufficient nightly HRV');
   });
 
   it('shows the stored readiness band as text and in the ring name', () => {

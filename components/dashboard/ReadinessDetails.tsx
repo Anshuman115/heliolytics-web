@@ -57,7 +57,7 @@ export function ReadinessDetails({ day }: { day?: DayMetric }) {
 
   // A status or band a newer API adds falls back instead of breaking the page.
   const band = day?.readinessBand ? (READINESS_BANDS[day.readinessBand]?.label ?? null) : null;
-  const statusText = (STATUS_TEXT[components.status] ?? STATUS_TEXT.no_data)(components, band);
+  const statusText = STATUS_TEXT[components.status]?.(components, band) ?? 'Readiness status unavailable';
 
   return (
     <section className="card mb-6 p-5 sm:p-6">

@@ -10,6 +10,9 @@ describe('safeRedirectPath', () => {
     expect(safeRedirectPath('https://evil.com')).toBe('/');
     expect(safeRedirectPath('javascript:alert(1)')).toBe('/');
     expect(safeRedirectPath(null)).toBe('/');
+    expect(safeRedirectPath('/.//evil.com')).toBe('/');
+    expect(safeRedirectPath('/x/..//evil.com')).toBe('/');
+    expect(safeRedirectPath('/%2e//evil.com')).toBe('/');
   });
 
   it('keeps a local path with its query and hash', () => {
