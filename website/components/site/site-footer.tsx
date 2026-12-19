@@ -1,0 +1,21 @@
+import { SiteLink } from '@/components/site/site-link';
+import { FOOTER_LINKS, INDEPENDENCE_STATEMENT } from '@/lib/links';
+
+export function SiteFooter() {
+  return (
+    <footer className="border-t border-line">
+      <div className="mx-auto flex max-w-content flex-col gap-6 px-5 py-12">
+        <ul className="flex flex-wrap gap-x-6 gap-y-2 text-body text-mut">
+          {FOOTER_LINKS.map((link) => (
+            <li key={link.href}>
+              <SiteLink href={link.href} external={link.external} className="inline-flex items-center gap-1 hover:text-ink">
+                {link.label}
+              </SiteLink>
+            </li>
+          ))}
+        </ul>
+        <p className="max-w-2xl text-sm text-dim">{INDEPENDENCE_STATEMENT}</p>
+      </div>
+    </footer>
+  );
+}
