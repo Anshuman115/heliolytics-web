@@ -9,7 +9,7 @@ const { pre } = buildDemo({ seed: DEMO_SEED, anchor });
 const LAST = pre.days.length - 1;
 const LATEST = pre.days[LAST]!;
 
-/** Screens this package builds for real; the rest still show their placeholder frame. */
+/** The detail screens, which carry the detail frame's marker. */
 const DETAIL_IDS: Record<string, true> = {
   day: true,
   night: true,
@@ -104,13 +104,13 @@ test('tabs switch and back returns to Today', async ({ page }) => {
   const nav = phone(page).getByRole('navigation', { name: 'Phone tabs' });
 
   await nav.getByRole('button', { name: 'Trends' }).click();
-  await expect(phone(page).getByText('The Trends screen arrives with its own package.')).toBeVisible();
+  await expect(header(page)).toContainText('Trends');
 
   await phone(page).getByRole('button', { name: 'Back' }).click();
   await expect(phone(page).getByText('Recovery', { exact: true })).toBeVisible();
 
   await nav.getByRole('button', { name: 'You' }).click();
-  await expect(phone(page).getByText('The You screen arrives with its own package.')).toBeVisible();
+  await expect(phone(page).getByText('Your profile', { exact: true })).toBeVisible();
   await phone(page).getByRole('button', { name: 'Back' }).click();
   await expect(phone(page).getByText('Recovery', { exact: true })).toBeVisible();
 
@@ -221,9 +221,6 @@ test('every registry id opens without throwing', async ({ page }) => {
   test.setTimeout(180_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  // Screens whose package has filled them no longer show the placeholder.
-  const filled: Record<string, true> = { strap: true, 'sync-details': true };
-
   for (const entry of SCREENS) {
     await page.goto(`/#phone=${entry.id}`);
     await page.reload();
@@ -233,9 +230,10 @@ test('every registry id opens without throwing', async ({ page }) => {
     } else if (DETAIL_IDS[entry.id]) {
       await expect(phone(page).locator('[data-phone-detail]').last()).toBeVisible();
     } else {
-      await expect(phone(page).getByText(entry.title, { exact: true }).first()).toBeVisible();
-      if (!filled[entry.id]) await expect(phone(page).getByText('Screen in progress')).toBeVisible();
+      // Screen copy sometimes differs from the registry title, so the bar proves the screen drew.
+      await expect(phone(page).locator('[data-phone-screen] header').first()).toBeVisible();
     }
+    await expect(phone(page).getByText('Screen in progress')).toHaveCount(0);
   }
   expect(errors).toEqual([]);
 });

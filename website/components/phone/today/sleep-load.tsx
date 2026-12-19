@@ -5,6 +5,7 @@ import type { DemoDataset } from '@/lib/demo';
 import { asleepMinutes, sleepScoreView } from '@/lib/views';
 import { dayAt, windowDays } from '@/lib/store';
 import { clockTime, count, decimal, formatDurationPadded } from '@/lib/format';
+import { PhoneNumber } from '../phone-number';
 import { Caption, Chip } from './today-card';
 
 export type SleepLoadProps = {
@@ -90,9 +91,16 @@ export function SleepLoad({ dataset, day, onOpenNight, onOpenSteps }: SleepLoadP
           <TrendingUp aria-hidden className="size-3.5 text-acx" />
         </span>
         <span className="flex items-baseline gap-1">
-          <span className="text-h3 leading-none font-bold tracking-num text-ink">
-            {record?.steps == null ? '—' : count(record.steps)}
-          </span>
+          {record?.steps == null ? (
+            <span aria-hidden className="text-h3 leading-none font-bold tracking-num text-dim">—</span>
+          ) : (
+            <PhoneNumber
+              value={count(record.steps)}
+              fontSize={22}
+              label={`${count(record.steps)} steps`}
+              className="text-h3 leading-none font-bold tracking-num text-ink"
+            />
+          )}
           <span className="text-caption text-mut">steps</span>
         </span>
         <span aria-hidden className="flex h-[22px] items-end gap-0.5">
