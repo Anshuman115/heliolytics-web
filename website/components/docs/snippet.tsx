@@ -36,8 +36,20 @@ export const SnippetHeader = ({ className, ...props }: SnippetHeaderProps) => (
   />
 );
 
+function selectContents(targetId: string) {
+  const node = document.getElementById(targetId);
+  if (!node) return;
+  const range = document.createRange();
+  range.selectNodeContents(node);
+  const selection = window.getSelection();
+  selection?.removeAllRanges();
+  selection?.addRange(range);
+}
+
 export type SnippetCopyButtonProps = ComponentProps<typeof Button> & {
   value: string;
+  /** The block to select when the clipboard is denied. */
+  targetId?: string;
   onCopy?: () => void;
   onError?: (error: Error) => void;
   timeout?: number;
@@ -46,6 +58,7 @@ export type SnippetCopyButtonProps = ComponentProps<typeof Button> & {
 export const SnippetCopyButton = ({
   asChild,
   value,
+  targetId,
   onCopy,
   onError,
   timeout = 2000,
@@ -53,13 +66,23 @@ export const SnippetCopyButton = ({
   ...props
 }: SnippetCopyButtonProps) => {
   const [isCopied, setIsCopied] = useState(false);
+  const [isBlocked, setIsBlocked] = useState(false);
 
   const copyToClipboard = () => {
-    if (
-      typeof window === "undefined" ||
-      !navigator.clipboard.writeText ||
-      !value
-    ) {
+    if (typeof window === "undefined") return;
+
+    const fail = (error: Error) => {
+      if (targetId) selectContents(targetId);
+      setIsCopied(false);
+      setIsBlocked(true);
+      onError?.(error);
+
+      setTimeout(() => setIsBlocked(false), 6000);
+    };
+
+    setIsBlocked(false);
+    if (!navigator.clipboard?.writeText || !value) {
+      fail(new Error("clipboard unavailable"));
       return;
     }
 
@@ -68,7 +91,7 @@ export const SnippetCopyButton = ({
       onCopy?.();
 
       setTimeout(() => setIsCopied(false), timeout);
-    }, onError);
+    }, fail);
   };
 
   if (asChild) {
@@ -81,15 +104,31 @@ export const SnippetCopyButton = ({
   const icon = isCopied ? <CheckIcon size={14} /> : <CopyIcon size={14} />;
 
   return (
-    <Button
-      className="opacity-0 transition-opacity group-hover:opacity-100"
-      onClick={copyToClipboard}
-      size="icon"
-      variant="ghost"
-      {...props}
-    >
-      {children ?? icon}
-    </Button>
+    <>
+      <span
+        role="status"
+        className={cn(
+          "text-caption",
+          isBlocked ? "text-df" : "text-ac"
+        )}
+      >
+        {isBlocked
+          ? "Clipboard blocked. Text selected."
+          : isCopied
+            ? "Copied"
+            : ""}
+      </span>
+      <Button
+        className="opacity-0 transition-opacity group-hover:opacity-100"
+        data-copy-state={isBlocked ? "blocked" : isCopied ? "copied" : "idle"}
+        onClick={copyToClipboard}
+        size="icon"
+        variant="ghost"
+        {...props}
+      >
+        {children ?? icon}
+      </Button>
+    </>
   );
 };
 

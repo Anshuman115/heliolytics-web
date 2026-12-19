@@ -13,10 +13,8 @@ import {
   cloneElement,
   createContext,
   useContext,
-  useEffect,
   useState,
 } from "react";
-import { type CodeLanguage, highlightCode } from "@/components/docs/code-highlight";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -316,25 +314,6 @@ export const CodeBlockCopyButton = ({
   );
 };
 
-type CodeBlockFallbackProps = HTMLAttributes<HTMLDivElement>;
-
-const CodeBlockFallback = ({ children, ...props }: CodeBlockFallbackProps) => (
-  <div {...props}>
-    <pre className="w-full">
-      <code>
-        {children
-          ?.toString()
-          .split("\n")
-          .map((line, i) => (
-            <span className="line" key={i}>
-              {line}
-            </span>
-          ))}
-      </code>
-    </pre>
-  </div>
-);
-
 export type CodeBlockBodyProps = Omit<
   HTMLAttributes<HTMLDivElement>,
   "children"
@@ -384,40 +363,3 @@ export const CodeBlockItem = ({
   );
 };
 
-export type CodeBlockContentProps = HTMLAttributes<HTMLDivElement> & {
-  language?: CodeLanguage;
-  syntaxHighlighting?: boolean;
-  children: string;
-};
-
-export const CodeBlockContent = ({
-  children,
-  language,
-  syntaxHighlighting = true,
-  ...props
-}: CodeBlockContentProps) => {
-  const [html, setHtml] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!syntaxHighlighting) {
-      return;
-    }
-
-    highlightCode(children as string, language)
-      .then(setHtml)
-      // biome-ignore lint/suspicious/noConsole: "it's fine"
-      .catch(console.error);
-  }, [children, syntaxHighlighting, language]);
-
-  if (!(syntaxHighlighting && html)) {
-    return <CodeBlockFallback>{children}</CodeBlockFallback>;
-  }
-
-  return (
-    <div
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: "Kinda how Shiki works"
-      dangerouslySetInnerHTML={{ __html: html }}
-      {...props}
-    />
-  );
-};
