@@ -31,8 +31,9 @@ const SELECTED: Record<string, string[]> = {
     'transition-panel', 'animated-background',
   ],
   device: ['iphone'],
-  // chart-frame is the dashboard's shared chart card (custom, wraps the installed shadcn Chart).
-  charts: ['contribution-graph', 'mini-calendar', 'chart-frame'],
+  // chart-frame is the dashboard's shared chart card (custom, wraps the installed shadcn Chart);
+  // hypnogram is the custom sleep-stage strip (Recharts has no hypnogram).
+  charts: ['contribution-graph', 'mini-calendar', 'chart-frame', 'hypnogram'],
   docs: ['snippet', 'code-block', 'code-block-server', 'code-highlight', 'file-tree', 'terminal', 'toc'],
   sections: ['features-with-panel'],
 };
