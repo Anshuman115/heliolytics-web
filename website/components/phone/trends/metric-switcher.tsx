@@ -31,7 +31,7 @@ export function MetricSwitcher({ metric, onSelect }: MetricSwitcherProps) {
   };
 
   return (
-    <div className="flex items-center justify-between gap-1">
+    <div data-region="metric" className="flex items-center justify-between gap-1">
       <button type="button" aria-label="Previous metric" onClick={() => step(-1)} className={ARROW}>
         <ChevronLeft aria-hidden className="size-4" />
       </button>

@@ -163,7 +163,9 @@ function TrendBody({
         )}
       </div>
 
-      <TrendChart value={value} />
+      <div data-region="chart">
+        <TrendChart value={value} />
+      </div>
 
       <TodayCard className="gap-2 px-3.5 py-3">
         <span className="text-caption font-medium tracking-caps text-mut uppercase">Summary</span>

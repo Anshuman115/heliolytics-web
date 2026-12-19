@@ -88,6 +88,7 @@ export function StrapScreen({ onBack }: { onBack: (() => void) | null }) {
 
       <div className="flex flex-col gap-3">
         <div
+          data-region="battery"
           className={`flex flex-col gap-3 rounded-card bg-ink ${compact ? 'px-[18px] py-4' : 'px-[22px] py-5'}`}
         >
           <div className="flex items-center justify-between gap-2 text-tiny font-bold tracking-caps text-mut uppercase">
@@ -110,7 +111,7 @@ export function StrapScreen({ onBack }: { onBack: (() => void) | null }) {
             <BatteryGlyph level={level} />
           </div>
 
-          <div className="flex h-[18px] items-center gap-1.5">
+          <div data-region="link" className="flex h-[18px] items-center gap-1.5">
             <span
               aria-hidden
               className="size-2 shrink-0 rounded-pill"
@@ -181,6 +182,7 @@ export function StrapScreen({ onBack }: { onBack: (() => void) | null }) {
 
         <button
           type="button"
+          data-region="sync"
           onClick={startSync}
           className={`flex h-14 items-center justify-center gap-2 rounded-button text-title font-bold outline-none focus-visible:ring-2 focus-visible:ring-ac ${
             busy ? 'bg-well text-mut' : 'bg-ac text-onac'

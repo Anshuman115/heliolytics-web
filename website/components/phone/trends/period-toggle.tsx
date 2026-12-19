@@ -14,6 +14,7 @@ export function PeriodToggle({ period, onSelect }: PeriodToggleProps) {
     <ToggleGroup
       type="single"
       aria-label="Period"
+      data-region="period"
       value={period}
       onValueChange={(next) => {
         if (next) onSelect(next as TrendPeriodId);

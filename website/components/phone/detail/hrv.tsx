@@ -170,7 +170,7 @@ export function HrvScreen({ day, onBack }: HrvScreenProps) {
         ))}
       </div>
 
-      <Card className="gap-2 px-5 py-4">
+      <Card data-region="key-stats" className="gap-2 px-5 py-4">
         <Caption>{`HRV · ${selected === latest ? 'Last night' : formatDayLong(selected).toUpperCase()}`}</Caption>
         <div className="flex items-end justify-between gap-2">
           <span className="flex items-end gap-1.5">
@@ -201,40 +201,42 @@ export function HrvScreen({ day, onBack }: HrvScreenProps) {
       </Card>
 
       {trendValue !== null && known.length > 0 ? (
-        <ChartFrame
-          title="Seven nights"
-          description={`HRV to ${formatDayShort(selected)}${low !== null && high !== null ? `, usual band ${Math.round(low)}–${Math.round(high)}` : ''}`}
-          summary={`HRV for the seven nights to ${formatDayLong(selected)}: ${known.length} readings, from ${Math.min(...known)} to ${Math.max(...known)} ms.`}
-          config={CHART_CONFIG}
-          className="px-4 py-3.5"
-          chartClassName="h-32"
-        >
-          <LineChart accessibilityLayer data={points} margin={{ left: 0, right: 6, top: 6 }}>
-            <CartesianGrid vertical={false} />
-            {low !== null && high !== null ? (
-              <ReferenceArea y1={low} y2={high} fill="var(--well)" fillOpacity={1} stroke="none" />
-            ) : null}
-            <XAxis dataKey="label" interval="preserveStartEnd" minTickGap={12} {...frameAxis} />
-            <YAxis
-              width={30}
-              domain={[floor, ceiling]}
-              ticks={[floor, Math.round((floor + ceiling) / 2), ceiling]}
-              {...frameAxis}
-            />
-            {frameTooltip({ unit: 'ms', dateKey: 'label' })}
-            <Line
-              dataKey="value"
-              name="HRV"
-              type="monotone"
-              stroke="var(--color-value)"
-              strokeWidth={2}
-              connectNulls={false}
-              dot={{ r: 2, fill: 'var(--color-value)', stroke: 'none' }}
-              activeDot={{ r: 4 }}
-              isAnimationActive={!reduced}
-            />
-          </LineChart>
-        </ChartFrame>
+        <div data-region="hrv-chart">
+          <ChartFrame
+            title="Seven nights"
+            description={`HRV to ${formatDayShort(selected)}${low !== null && high !== null ? `, usual band ${Math.round(low)}–${Math.round(high)}` : ''}`}
+            summary={`HRV for the seven nights to ${formatDayLong(selected)}: ${known.length} readings, from ${Math.min(...known)} to ${Math.max(...known)} ms.`}
+            config={CHART_CONFIG}
+            className="px-4 py-3.5"
+            chartClassName="h-32"
+          >
+            <LineChart accessibilityLayer data={points} margin={{ left: 0, right: 6, top: 6 }}>
+              <CartesianGrid vertical={false} />
+              {low !== null && high !== null ? (
+                <ReferenceArea y1={low} y2={high} fill="var(--well)" fillOpacity={1} stroke="none" />
+              ) : null}
+              <XAxis dataKey="label" interval="preserveStartEnd" minTickGap={12} {...frameAxis} />
+              <YAxis
+                width={30}
+                domain={[floor, ceiling]}
+                ticks={[floor, Math.round((floor + ceiling) / 2), ceiling]}
+                {...frameAxis}
+              />
+              {frameTooltip({ unit: 'ms', dateKey: 'label' })}
+              <Line
+                dataKey="value"
+                name="HRV"
+                type="monotone"
+                stroke="var(--color-value)"
+                strokeWidth={2}
+                connectNulls={false}
+                dot={{ r: 2, fill: 'var(--color-value)', stroke: 'none' }}
+                activeDot={{ r: 4 }}
+                isAnimationActive={!reduced}
+              />
+            </LineChart>
+          </ChartFrame>
+        </div>
       ) : (
         <Card className="gap-2 px-4 py-3.5">
           <Caption>Seven nights</Caption>
