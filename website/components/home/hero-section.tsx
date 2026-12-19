@@ -1,11 +1,11 @@
-import { Sun } from 'lucide-react';
-import { IconTile } from '@/components/icons/icon-tile';
+import { HeroBackdrop } from '@/components/home/hero-backdrop';
+import { HeroCopy } from '@/components/home/hero-copy';
 
 export function HeroSection() {
   return (
-    <section id="top" aria-labelledby="top-title" className="mx-auto flex min-h-[60vh] max-w-content flex-col gap-4 px-5 py-section">
-      <IconTile icon={Sun} />
-      <h1 id="top-title" className="text-m-hero font-bold leading-hero tracking-hero">Heliolytics</h1>
+    <section id="top" aria-labelledby="top-title" className="relative isolate overflow-x-clip px-5 pt-12 pb-10 md:pt-14 md:pb-10">
+      <HeroBackdrop />
+      <HeroCopy />
     </section>
   );
 }
