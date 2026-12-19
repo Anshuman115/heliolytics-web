@@ -5,7 +5,7 @@ import { Moon } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
 import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-frame';
 import { Hypnogram } from '@/components/charts/hypnogram';
-import { formatDayLong, formatDayShort, formatDuration } from '@/components/dashboard/format';
+import { formatDayLong, formatDayShort, formatDuration } from '@/lib/format';
 import { DotPattern } from '@/components/effects/dot-pattern';
 import { MagicCard } from '@/components/effects/magic-card';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';

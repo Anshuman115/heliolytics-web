@@ -8,7 +8,7 @@ import {
   ContributionGraphCalendar,
   type Activity,
 } from '@/components/charts/contribution-graph';
-import { formatDayLong } from '@/components/dashboard/format';
+import { formatDayLong } from '@/lib/format';
 import { READINESS_STATUS } from '@/components/dashboard/readiness-status';
 import { Dot } from '@/components/dots/dot';
 import { MagicCard } from '@/components/effects/magic-card';

@@ -3,7 +3,7 @@
 import { HeartPulse } from 'lucide-react';
 import { Area, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
 import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-frame';
-import { formatDayLong, formatDayShort } from '@/components/dashboard/format';
+import { formatDayLong, formatDayShort } from '@/lib/format';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import type { ChartConfig } from '@/components/ui/chart';
 import { rangeDays, useDemoDataset } from '@/lib/store';

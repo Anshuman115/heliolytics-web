@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, Gauge } from 'lucide-react';
-import { BAND_LABEL, formatDayLong, formatDayShort } from '@/components/dashboard/format';
+import { BAND_LABEL } from '@/components/dashboard/readiness-status';
+import { formatDayLong, formatDayShort } from '@/lib/format';
 import { READINESS_STATUS } from '@/components/dashboard/readiness-status';
 import { Value } from '@/components/dashboard/value';
 import { Dot, type DotKind } from '@/components/dots/dot';

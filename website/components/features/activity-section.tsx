@@ -3,7 +3,7 @@
 import { Dumbbell, Flower2, HeartPulse, Route, Shapes, Trophy } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-frame';
-import { formatDayShort } from '@/components/dashboard/format';
+import { formatDayShort } from '@/lib/format';
 import { IconTile } from '@/components/icons/icon-tile';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import type { ChartConfig } from '@/components/ui/chart';

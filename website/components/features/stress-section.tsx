@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, type BarShapeProps } from 'recharts';
 import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-frame';
-import { formatDayLong, formatDayShort } from '@/components/dashboard/format';
+import { formatDayLong, formatDayShort } from '@/lib/format';
 import { MagicCard } from '@/components/effects/magic-card';
 import { IconTile } from '@/components/icons/icon-tile';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
