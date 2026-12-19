@@ -24,7 +24,7 @@ import {
   type AllMetricId,
   type MetricBand,
 } from '@/lib/views';
-import { shortDay, count, duration } from '../format';
+import { formatDayShort, count, formatDurationPadded } from '@/lib/format';
 import type { PhoneScreenDef } from '../screen-registry';
 import { DetailCard, DetailRow, MetricPage } from './metric-page';
 import { MetricChart } from './metric-chart';
@@ -399,7 +399,7 @@ export function OnYourFeetPage({ screen, onBack, dataset, day }: MetricPageProps
       legend={LEGEND_GOOD}
       label="Time on your feet over the last 30 days"
       words={GOOD}
-      formatValue={duration}
+      formatValue={formatDurationPadded}
     />
   );
 
@@ -426,19 +426,19 @@ export function OnYourFeetPage({ screen, onBack, dataset, day }: MetricPageProps
       onBack={onBack}
       day={day}
       caption="TODAY"
-      value={duration(value.onFeetMin)}
-      spoken={`${duration(value.onFeetMin)} on your feet`}
+      value={formatDurationPadded(value.onFeetMin)}
+      spoken={`${formatDurationPadded(value.onFeetMin)} on your feet`}
       unit="on your feet"
       chip={value.longSit ? { label: 'Long sit', tone: 'well' } : undefined}
       chart={chart}
       dots={dots}
     >
       <DetailCard title="POSTURE">
-        <DetailRow first label="Walking" value={duration(value.walkMin)} />
-        <DetailRow label="Standing" value={duration(value.standMin)} />
-        <DetailRow label="Running" value={duration(value.runMin)} />
-        <DetailRow label="Sitting" value={duration(value.sitMin)} />
-        <DetailRow label="Longest sit" value={duration(value.longestSitMin)} />
+        <DetailRow first label="Walking" value={formatDurationPadded(value.walkMin)} />
+        <DetailRow label="Standing" value={formatDurationPadded(value.standMin)} />
+        <DetailRow label="Running" value={formatDurationPadded(value.runMin)} />
+        <DetailRow label="Sitting" value={formatDurationPadded(value.sitMin)} />
+        <DetailRow label="Longest sit" value={formatDurationPadded(value.longestSitMin)} />
       </DetailCard>
     </MetricPage>
   );
@@ -823,7 +823,7 @@ const EFFECT_WORD: Record<string, string> = {
 };
 
 function contributorValue(name: string, value: number): string {
-  if (name === 'sleep') return duration(value);
+  if (name === 'sleep') return formatDurationPadded(value);
   if (name === 'hrv') return `${Math.round(value)} ms`;
   if (name === 'sleeping_hr') return `${Math.round(value)} bpm`;
   return String(Math.round(value));
@@ -1174,7 +1174,7 @@ export function ComparePage({ screen, onBack, dataset, day }: MetricPageProps) {
     return {
       date: point.date,
       kind: last ? ('today' as const) : both ? ('good' as const) : oneOnly ? ('fair' as const) : ('empty' as const),
-      label: `${shortDay(point.date)}, ${both ? 'both metrics' : oneOnly ? 'one metric' : 'no reading'}`,
+      label: `${formatDayShort(point.date)}, ${both ? 'both metrics' : oneOnly ? 'one metric' : 'no reading'}`,
       selected: last,
       disabled: !point.exists,
     };

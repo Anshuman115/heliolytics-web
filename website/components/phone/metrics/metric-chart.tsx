@@ -4,7 +4,7 @@ import { Area, ComposedChart, Line, XAxis, YAxis } from 'recharts';
 import { ChartFrame, frameTooltip } from '@/components/charts/chart-frame';
 import type { ChartConfig } from '@/components/ui/chart';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
-import { longDay, shortDay } from '../format';
+import { formatDayLong, formatDayShort } from '@/lib/format';
 import type { MetricPoint } from './series';
 
 export type MetricSeries = {
@@ -32,8 +32,8 @@ export function MetricChart({ title, unit, series }: MetricChartProps) {
   const data = dates.map((date) => {
     const row: Record<string, string | number | null> = {
       date,
-      tick: shortDay(date),
-      dateLabel: longDay(date),
+      tick: formatDayShort(date),
+      dateLabel: formatDayLong(date),
     };
     series.forEach((entry, index) => {
       row[entry.key] = values[index]?.get(date) ?? null;

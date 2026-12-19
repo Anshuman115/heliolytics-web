@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
-import { longDay } from '../format';
+import { formatDayLong } from '@/lib/format';
 import { PhoneNumber } from '../phone-number';
 import type { PhoneScreenDef } from '../screen-registry';
 import { Caption, Chip, TodayCard } from '../today/today-card';
@@ -126,7 +126,7 @@ export function MetricPage({
         ) : null}
         <p className="truncate text-title font-bold text-ink">{screen.title}</p>
         <span className="ml-auto shrink-0 text-caption font-medium tracking-wider text-mut">
-          {longDay(day)}
+          {formatDayLong(day)}
         </span>
       </header>
 

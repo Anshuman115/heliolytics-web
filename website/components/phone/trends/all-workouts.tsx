@@ -6,7 +6,7 @@ import { Dot } from '@/components/dots/dot';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { addDays, type DemoDataset, type Workout } from '@/lib/demo';
 import { demoActions, rangeDays, useDemoDataset, useDemoState } from '@/lib/store';
-import { clockTime, count, longDay } from '../format';
+import { clockTime, count, formatDayLong } from '@/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { Caption, TodayCard } from '../today/today-card';
 
@@ -147,7 +147,7 @@ export function AllWorkoutsScreen({ onBack }: { onBack: (() => void) | null }) {
                 <span
                   key={entry.date}
                   role="img"
-                  aria-label={`${longDay(entry.date)}, ${entry.has ? 'workout' : 'no workout'}`}
+                  aria-label={`${formatDayLong(entry.date)}, ${entry.has ? 'workout' : 'no workout'}`}
                 >
                   <Dot kind={entry.has ? 'good' : 'empty'} size={12} />
                 </span>
@@ -186,7 +186,7 @@ export function AllWorkoutsScreen({ onBack }: { onBack: (() => void) | null }) {
               {groups.map((group) => (
                 <div key={group.date} className="flex flex-col gap-0.5">
                   <span className="pb-0.5 text-caption font-medium tracking-caps text-mut uppercase">
-                    {longDay(group.date).toUpperCase()}
+                    {formatDayLong(group.date).toUpperCase()}
                   </span>
                   {group.rows.map(({ workout, date }) => {
                     const span = `${clockTime(workout.start)}–${endClock(workout.start, workout.durationMin)}`;
@@ -197,7 +197,7 @@ export function AllWorkoutsScreen({ onBack }: { onBack: (() => void) | null }) {
                         <button
                           type="button"
                           onClick={() => demoActions.phonePush({ id: 'workout', params: { id: workout.id, day: date } })}
-                          aria-label={`${workout.sport}, ${longDay(date)}, ${span}, ${duration}, ${count(workout.calories)} kcal`}
+                          aria-label={`${workout.sport}, ${formatDayLong(date)}, ${span}, ${duration}, ${count(workout.calories)} kcal`}
                           className="flex min-w-0 flex-1 items-center gap-2.5 rounded-tile py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ac"
                         >
                           <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-toggle bg-well">

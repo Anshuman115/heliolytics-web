@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { addDays, anchorFromDate, buildDemo, DEMO_SEED, parseDay, type Workout } from '../lib/demo';
 import { trendsView, TREND_METRICS, TREND_PERIODS, type TrendMetricId, type TrendPeriodId } from '../lib/views';
-import { count, longDay } from '../components/phone/format';
+import { count, formatDayLong } from '../lib/format';
 import { PERIOD_NAME, trendValue } from '../components/phone/trends/format';
 
 // Same anchor rule as next.config.mjs, so the expected values come from the dataset the build exported.
@@ -166,7 +166,7 @@ test('Your week shows the week rings, step dots and the week numbers', async ({ 
     const record = pre.days.find((day) => day.date === date);
     const steps = record?.steps ?? null;
     const goalMet = steps !== null && steps >= 8000;
-    const label = `${longDay(date)}, ${steps === null ? 'no reading' : `${count(steps)} steps`}${goalMet ? ', goal met' : ''}`;
+    const label = `${formatDayLong(date)}, ${steps === null ? 'no reading' : `${count(steps)} steps`}${goalMet ? ', goal met' : ''}`;
     const column = columns.nth(offset);
     await expect(column).toHaveAttribute('aria-label', label);
     const dots = steps === null ? 0 : Math.min(7, Math.round(steps / 2000));

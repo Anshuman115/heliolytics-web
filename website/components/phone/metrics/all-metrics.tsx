@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import type { DemoDataset } from '@/lib/demo';
 import { demoActions } from '@/lib/store';
 import { allMetricsView, type AllMetricId, type AllMetricRow } from '@/lib/views';
-import { longDay } from '../format';
+import { formatDayLong } from '@/lib/format';
 import type { PhoneScreenDef } from '../screen-registry';
 import { TodayCard } from '../today/today-card';
 
@@ -140,7 +140,7 @@ export function AllMetricsScreen({ screen, onBack, dataset, day }: AllMetricsScr
         ) : null}
         <span className="flex min-w-0 flex-col">
           <span className="truncate text-title font-bold text-ink">{screen.title}</span>
-          <span className="truncate text-caption text-mut">{longDay(day)}</span>
+          <span className="truncate text-caption text-mut">{formatDayLong(day)}</span>
         </span>
       </header>
 

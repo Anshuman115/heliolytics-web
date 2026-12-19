@@ -3,7 +3,7 @@
 import { Dot, type DotKind } from '@/components/dots/dot';
 import { ThirtyDots, type ThirtyDotsDay } from '@/components/dots/thirty-dots';
 import type { MetricBand } from '@/lib/views';
-import { shortDay } from '../format';
+import { formatDayShort } from '@/lib/format';
 import { Caption, TodayCard } from '../today/today-card';
 import type { MetricPoint } from './series';
 
@@ -33,7 +33,7 @@ export function dotsFor(
     return {
       date: point.date,
       kind: last && point.value !== null ? 'today' : kind,
-      label: `${shortDay(point.date)}, ${reading}`,
+      label: `${formatDayShort(point.date)}, ${reading}`,
       selected: last,
       disabled: !point.exists,
     };
@@ -49,7 +49,7 @@ export function coverageDays(points: readonly MetricPoint[], counted: number): T
     return {
       date: point.date,
       kind: last && on ? 'today' : on ? 'good' : 'empty',
-      label: `${shortDay(point.date)}, ${on ? 'counted' : 'not counted'}`,
+      label: `${formatDayShort(point.date)}, ${on ? 'counted' : 'not counted'}`,
       selected: last,
       disabled: !point.exists,
     };

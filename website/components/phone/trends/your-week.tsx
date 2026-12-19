@@ -7,7 +7,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { activeMinutesView, STEP_GOAL, stepsView } from '@/lib/views';
 import { addDays, parseDay, type DemoDataset } from '@/lib/demo';
 import { dayAt, demoActions, useDemoDataset, useDemoState } from '@/lib/store';
-import { count, duration, longDay } from '../format';
+import { count, formatDurationPadded, formatDayLong } from '@/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { Caption, TodayCard } from '../today/today-card';
 import { WeekRing } from './week-ring';
@@ -182,7 +182,7 @@ export function YourWeekScreen({ onBack }: { onBack: (() => void) | null }) {
                 <div
                   key={cell.date}
                   role="group"
-                  aria-label={`${longDay(cell.date)}, ${cell.steps === null ? 'no reading' : `${count(cell.steps)} steps`}${cell.goalMet ? ', goal met' : ''}`}
+                  aria-label={`${formatDayLong(cell.date)}, ${cell.steps === null ? 'no reading' : `${count(cell.steps)} steps`}${cell.goalMet ? ', goal met' : ''}`}
                   className="flex w-9 flex-col items-center gap-1"
                 >
                   <WeekRing steps={cell.steps} goal={cell.goal} goalMet={cell.goalMet} />
@@ -234,7 +234,7 @@ export function YourWeekScreen({ onBack }: { onBack: (() => void) | null }) {
               </button>
               <div className="flex flex-col gap-0.5 rounded-tile bg-well px-2.5 py-2">
                 <span className="text-caption text-mut">Avg asleep</span>
-                <span className="truncate text-value leading-none font-bold text-ink">{duration(avgAsleep)}</span>
+                <span className="truncate text-value leading-none font-bold text-ink">{formatDurationPadded(avgAsleep)}</span>
               </div>
             </div>
           </TodayCard>

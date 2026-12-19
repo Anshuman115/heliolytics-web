@@ -5,7 +5,7 @@ import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-f
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import type { ChartConfig } from '@/components/ui/chart';
 import type { TrendsValue } from '@/lib/views';
-import { clockTime, longDay, shortDay } from '../format';
+import { clockTime, formatDayLong, formatDayShort } from '@/lib/format';
 import { PERIOD_NAME, trendCoverage, trendValue } from './format';
 
 type ChartPoint = { date: string; tick: string; dateLabel: string; value: number | null };
@@ -18,19 +18,19 @@ function points(value: TrendsValue): ChartPoint[] {
       return {
         date: point.date,
         tick: clockTime(point.date),
-        dateLabel: `${longDay(day)}, ${clockTime(point.date)}`,
+        dateLabel: `${formatDayLong(day)}, ${clockTime(point.date)}`,
         value: point.value,
       };
     }
     return {
       date: point.date,
-      tick: shortDay(point.date),
+      tick: formatDayShort(point.date),
       dateLabel:
         value.period === 'year'
-          ? `Week of ${shortDay(point.date)}`
+          ? `Week of ${formatDayShort(point.date)}`
           : value.period === 'sixMonths'
-            ? `15 days from ${shortDay(point.date)}`
-            : longDay(point.date),
+            ? `15 days from ${formatDayShort(point.date)}`
+            : formatDayLong(point.date),
       value: point.value,
     };
   });
@@ -53,7 +53,7 @@ export function TrendChart({ value }: { value: TrendsValue }) {
       ? `${value.label}, ${PERIOD_NAME[value.period]}: no readings.`
       : `${value.label}, ${PERIOD_NAME[value.period]}: ${trendCoverage(value)}, average ${trendValue(value.metric, summary.average)}${unit ? ` ${unit}` : ''}, lowest ${trendValue(value.metric, summary.min)}, highest ${trendValue(value.metric, summary.max)}${missing > 0 ? `, ${missing} ${missing === 1 ? 'point' : 'points'} without a reading` : ''}.`;
   const config = { value: { label: value.label, color: 'var(--ac)' } } satisfies ChartConfig;
-  const range = `${shortDay(value.from)} – ${shortDay(value.to)}`;
+  const range = `${formatDayShort(value.from)} – ${formatDayShort(value.to)}`;
 
   return (
     <ChartFrame

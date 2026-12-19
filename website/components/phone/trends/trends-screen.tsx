@@ -5,7 +5,7 @@ import { CalendarDays, ChevronLeft } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { trendsView, type TrendMetricId, type TrendPeriodId, type TrendsValue } from '@/lib/views';
 import { demoActions, useDemoDataset, useDemoState } from '@/lib/store';
-import { longDay } from '../format';
+import { formatDayLong } from '@/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { TodayCard } from '../today/today-card';
 import { MetricSwitcher } from './metric-switcher';
@@ -126,7 +126,7 @@ function TrendBody({
   const unit = value.unit;
   const caption =
     value.period === 'day'
-      ? `${value.label} · ${isLatest ? 'TODAY' : longDay(day).toUpperCase()}`
+      ? `${value.label} · ${isLatest ? 'TODAY' : formatDayLong(day).toUpperCase()}`
       : label;
   const stats = [
     ['Avg', trendValue(value.metric, value.summary.average)],
