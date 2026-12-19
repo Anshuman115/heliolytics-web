@@ -29,6 +29,24 @@ The demo data anchor date is set at build time: `NEXT_PUBLIC_DEMO_ANCHOR` is tod
 
 `lib/links.ts` holds the verified external URLs, homepage section ids and guide step anchors. Navigation and footer read from it.
 
+## Branding
+
+The brand assets come from the owner's `heliolytics-brand-assets.zip` and live in `public/branding/`. `logos/` holds the eight supplied SVGs byte for byte; `web/` holds the 16 and 32 px favicons, the 192 and 512 px app icons and the maskable 512 px icon.
+
+`logos/symbol.svg` and `logos/wordmark.svg` are the supplied `-dark` exports with the single full-size background `<rect>` removed. Every path is unchanged, so the mark sits on a dark surface without a box around it, which is what `variant="color"` uses. `lib/brand.test.ts` pins both derivations and checks that no logo embeds a bitmap.
+
+All logo paths are known only to `components/brand/brand.tsx`:
+
+```tsx
+<Brand kind="wordmark" height={22} />                 // colour mark, default
+<Brand kind="symbol" variant="dark" height={40} />    // supplied on-background export
+<Brand kind="symbol" decorative height={18} />        // no accessible name
+```
+
+`kind` is `symbol` or `wordmark`; `variant` is `color` (default), `dark`, `light`, `white` or `black`; width follows the SVG aspect ratio; `alt` is the `title` (default `Heliolytics`) unless `decorative`. The component renders one `next/image`, so there are no wrapper backgrounds, borders or padding.
+
+Browser assets use Next's file conventions: `app/favicon.ico`, `app/icon.svg`, `app/apple-icon.png` and `app/manifest.ts`, with the 16 and 32 px PNGs also declared in `metadata.icons`. The Open Graph card is a committed 1200x630 `app/opengraph-image.png`, rendered once from the wordmark on charcoal by `node scripts/render-og-image.mjs` (rerun it if the composition or the wordmark changes); `app/opengraph-image.alt.txt` holds its alt text and the Twitter card uses the same image. The supplied `social/social-preview.png` is not used: its text rendered as blank blocks in the supplied export.
+
 ## Components
 
 Installed once with the shadcn CLI (registries in `components.json`), restyled to the tokens, and placed in `components/`. Vendored files keep to the upstream code so they can be diffed against it. Files marked "Commons Clause" may be used as part of this website only; do not sell or redistribute them on their own.

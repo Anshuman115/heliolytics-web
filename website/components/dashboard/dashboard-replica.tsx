@@ -1,5 +1,6 @@
 'use client';
 
+import { Brand } from '@/components/brand';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import type { ReactElement } from 'react';
 import { AnimatedBackground } from '@/components/motion/animated-background';
@@ -45,6 +46,7 @@ export function DashboardReplica() {
     >
       <Tabs value={tab} onValueChange={(value) => demoActions.setTab(value as DashboardTab)} className="min-h-0 flex-1 gap-4 md:gap-1">
         <div className="flex shrink-0 flex-col gap-3">
+          <Brand kind="wordmark" height={17} decorative />
           <TabsList aria-label="Dashboard views" className="h-11 w-full gap-0 rounded-pill bg-well p-1 sm:w-fit">
             <AnimatedBackground
               defaultValue={tab}
