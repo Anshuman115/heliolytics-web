@@ -15,8 +15,9 @@ describe('tokensToCss', () => {
 
   it('maps every shadcn variable to a Heliolytics colour variable', () => {
     for (const [name, target] of Object.entries(tokens.shadcn)) {
-      expect(css).toContain(`--${name}:var(--${target});`);
       expect(tokens.colors.on).toHaveProperty(target);
+      if (name === target) expect(css).not.toContain(`--${name}:var(--${name});`);
+      else expect(css).toContain(`--${name}:var(--${target});`);
     }
   });
 

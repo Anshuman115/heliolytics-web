@@ -217,7 +217,12 @@ export function tokensToCss(): string {
     ...Object.entries(tokens.r).map(([k, v]): [string, string] => [`r-${k}`, px(v)]),
     ...Object.entries(tokens.marketing).map(([k, v]): [string, string] => [`m-${k}`, v]),
   ]);
-  const shadcn = declare(Object.entries(tokens.shadcn).map(([k, v]): [string, string] => [k, `var(--${v})`]));
+  // `card` maps to the colour token of the same name; re-declaring it would be a self-reference.
+  const shadcn = declare(
+    Object.entries(tokens.shadcn)
+      .filter(([k, v]) => k !== v)
+      .map(([k, v]): [string, string] => [k, `var(--${v})`]),
+  );
   const colors = (tone: ToneName) => declare(Object.entries(tokens.colors[tone]));
   return `:root{color-scheme:dark;${colors('on')}${scales}${shadcn}}[data-tone="off"]{${colors('off')}}`;
 }
