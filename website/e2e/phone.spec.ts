@@ -9,6 +9,18 @@ const { pre } = buildDemo({ seed: DEMO_SEED, anchor });
 const LAST = pre.days.length - 1;
 const LATEST = pre.days[LAST]!;
 
+/** Screens this package builds for real; the rest still show their placeholder frame. */
+const DETAIL_IDS: Record<string, true> = {
+  day: true,
+  night: true,
+  'sleep-score': true,
+  recovery: true,
+  body: true,
+  stress: true,
+  hrv: true,
+  workout: true,
+};
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -112,7 +124,8 @@ test('tabs switch and back returns to Today', async ({ page }) => {
 test('a dot opens the Day screen and back returns to Today', async ({ page }) => {
   await open(page);
   await screen(page).getByRole('button', { name: dotName(LAST), exact: true }).click();
-  await expect(phone(page).getByText('The Day screen arrives with its own package.')).toBeVisible();
+  await expect(phone(page).getByText('Training load', { exact: false })).toBeVisible();
+  await expect(phone(page).getByText('Weekly load', { exact: false })).toBeVisible();
   await phone(page).getByRole('button', { name: 'Back' }).click();
   await expect(phone(page).getByText('Recovery', { exact: true })).toBeVisible();
 });
@@ -217,6 +230,8 @@ test('every registry id opens without throwing', async ({ page }) => {
     await expect(phone(page)).toBeVisible();
     if (entry.id === 'today') {
       await expect(phone(page).getByText('Recovery', { exact: true })).toBeVisible();
+    } else if (DETAIL_IDS[entry.id]) {
+      await expect(phone(page).locator('[data-phone-detail]').last()).toBeVisible();
     } else {
       await expect(phone(page).getByText(entry.title, { exact: true }).first()).toBeVisible();
       if (!filled[entry.id]) await expect(phone(page).getByText('Screen in progress')).toBeVisible();
