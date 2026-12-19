@@ -1,0 +1,47 @@
+/**
+ * Steps: the day's total against the app's goal and the usual count by now.
+ * The dataset carries the daily total only, so "usual by now" is the median of
+ * the previous 30 recorded days rather than an hour-by-hour median.
+ */
+import type { DemoDataset } from '../../demo';
+import type { ViewResult } from '../types';
+import { dayAt, dayIndex, median, precedingDays, strapOff } from './helpers';
+
+export const STEP_GOAL = 8000;
+
+export type StepsDay = {
+  total: number;
+  goal: number;
+  percentOfGoal: number;
+  goalMet: boolean;
+  /** The median of the previous 30 recorded days; null without history. */
+  usualByNow: number | null;
+  aheadOfUsual: boolean;
+};
+
+export function stepsView(dataset: DemoDataset, day: string): ViewResult<StepsDay> {
+  const record = dayAt(dataset, day);
+  const index = dayIndex(dataset, day);
+  if (!record || index < 0 || record.steps === null || strapOff(record)) {
+    return { status: 'no_data' };
+  }
+
+  const total = record.steps;
+  const history: number[] = [];
+  for (const previous of precedingDays(dataset, index, 30)) {
+    if (previous.steps !== null) history.push(previous.steps);
+  }
+  const usualByNow = history.length === 0 ? null : Math.round(median(history));
+
+  return {
+    status: 'ok',
+    value: {
+      total,
+      goal: STEP_GOAL,
+      percentOfGoal: Math.round((total * 100) / STEP_GOAL),
+      goalMet: total >= STEP_GOAL,
+      usualByNow,
+      aheadOfUsual: usualByNow !== null && total >= usualByNow,
+    },
+  };
+}
