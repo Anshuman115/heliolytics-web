@@ -126,7 +126,7 @@ export const tokens = {
     'num-92': 92,
     hero: 96,
   },
-  tracking: { caps: '1.5px', hero: '-0.04em' },
+  tracking: { caps: '1.5px', hero: '-0.04em', num: '-0.03em' },
   leading: { hero: 0.95, tight: 1.1 },
   /** Spacing scale, px. */
   sp: {
@@ -186,7 +186,7 @@ export const tokens = {
   },
   /** Website-only marketing sizes (CSS lengths) and layout. */
   marketing: {
-    'fs-hero': 'clamp(2.75rem, 7vw, 5.5rem)',
+    'fs-hero': 'clamp(2.25rem, 5.4vw, 4.25rem)',
     'fs-h2': 'clamp(1.875rem, 4vw, 3rem)',
     'fs-lead': 'clamp(1.0625rem, 1.6vw, 1.25rem)',
     'fs-eyebrow': '0.8125rem',

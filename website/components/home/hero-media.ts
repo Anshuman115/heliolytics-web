@@ -14,3 +14,8 @@ export function useMediaQuery(query: string): boolean {
     () => false,
   );
 }
+
+/** True under `prefers-reduced-motion: reduce`; false on the server and during hydration so both renders match. */
+export function usePrefersReducedMotion(): boolean {
+  return useMediaQuery('(prefers-reduced-motion: reduce)');
+}

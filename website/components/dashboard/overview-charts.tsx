@@ -1,6 +1,6 @@
 'use client';
 
-import { useReducedMotion } from 'motion/react';
+import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
 import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-frame';
 import type { ChartConfig } from '@/components/ui/chart';
@@ -31,7 +31,7 @@ function summarise(name: string, unit: string, data: readonly Point[], rangeLabe
 
 /** Readiness line and steps bars over the selected window. */
 export function OverviewCharts({ days, windowEnd }: { days: readonly DemoDay[]; windowEnd: string }) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const readiness = points(days, (day) => day.readiness.score);
   const steps = points(days, (day) => day.steps);
   const rangeLabel = `${days.length} days to ${formatDayShort(windowEnd)}`;

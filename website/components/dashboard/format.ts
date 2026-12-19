@@ -1,22 +1,17 @@
-import type { ReadinessBand, ReadinessStatus } from '@/lib/demo';
+import { parseDay, type ReadinessBand } from '@/lib/demo';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 
-function parts(date: string): [number, number, number] {
-  const [year, month, day] = date.split('-').map(Number);
-  return [year ?? 0, month ?? 1, day ?? 1];
-}
-
 /** `20 Dec`, from a day key. Fixed English names: server and browser always agree. */
 export function formatDayShort(date: string): string {
-  const [, month, day] = parts(date);
+  const [, month, day] = parseDay(date);
   return `${day} ${MONTHS[month - 1]}`;
 }
 
 /** `Sun 20 Dec`. */
 export function formatDayLong(date: string): string {
-  const [year, month, day] = parts(date);
+  const [year, month, day] = parseDay(date);
   return `${WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]} ${formatDayShort(date)}`;
 }
 
@@ -36,12 +31,3 @@ export function formatDuration(minutes: number): string {
 }
 
 export const BAND_LABEL: Record<ReadinessBand, string> = { good: 'Good', fair: 'Fair', low: 'Low' };
-
-/** Short word for a readiness status. */
-export const STATUS_WORD: Record<ReadinessStatus, string> = {
-  scored: 'Scored',
-  calibrating: 'Learning',
-  no_baseline: 'No baseline',
-  no_data: 'No data',
-  pending: 'Scoring soon',
-};

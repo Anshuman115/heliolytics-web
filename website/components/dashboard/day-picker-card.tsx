@@ -4,7 +4,7 @@ import { useId } from 'react';
 import { MiniCalendar, MiniCalendarDay, MiniCalendarDays, MiniCalendarNavigation } from '@/components/charts/mini-calendar';
 import { Dot, type DotKind } from '@/components/dots/dot';
 import { ThirtyDots, type ThirtyDotsDay } from '@/components/dots/thirty-dots';
-import { addDays, type DemoDay } from '@/lib/demo';
+import { addDays, dayToLocalDate, localDateToDay, type DemoDay } from '@/lib/demo';
 import {
   demoActions,
   DOT_COUNT,
@@ -14,7 +14,8 @@ import {
   useDemoState,
   windowDays,
 } from '@/lib/store';
-import { BAND_LABEL, formatDayShort } from './format';
+import { formatDayShort } from './format';
+import { READINESS_STATUS } from './readiness-status';
 
 const STRIP_DAYS = 7;
 
@@ -27,30 +28,7 @@ function dotKindFor(day: DemoDay | undefined): DotKind {
 function dayLabel(date: string, day: DemoDay | undefined): string {
   const short = formatDayShort(date);
   if (!day) return `${short}, before the history starts`;
-  const { readiness } = day;
-  switch (readiness.status) {
-    case 'scored':
-      return `${short}, readiness ${readiness.score}, ${readiness.band ? BAND_LABEL[readiness.band].toLowerCase() : 'scored'}`;
-    case 'calibrating':
-      return `${short}, readiness calibrating`;
-    case 'no_baseline':
-      return `${short}, no baseline`;
-    case 'no_data':
-      return `${short}, no data`;
-    case 'pending':
-      return `${short}, readiness scoring soon`;
-  }
-}
-
-/** Local-midnight Date for a day key; only its calendar fields are read back. */
-function toDate(key: string): Date {
-  const [year, month, day] = key.split('-').map(Number);
-  return new Date(year ?? 0, (month ?? 1) - 1, day ?? 1);
-}
-
-function toKey(date: Date): string {
-  const pad = (value: number) => String(value).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  return `${short}, ${READINESS_STATUS[day.readiness.status].spoken(day.readiness)}`;
 }
 
 /** The 30-dot day picker with the window stepper (previous/next by the range length, a 7-day strip). */
@@ -63,7 +41,7 @@ export function DayPickerCard() {
     const date = addDays(windowEnd, index - (DOT_COUNT - 1));
     return {
       date,
-      kind: dotKindFor(entry),
+      kind: date === day ? 'today' : dotKindFor(entry),
       label: dayLabel(date, entry),
       selected: date === day,
       disabled: !entry,
@@ -98,9 +76,9 @@ export function DayPickerCard() {
         </div>
         <MiniCalendar
           days={STRIP_DAYS}
-          startDate={toDate(stripStart)}
-          value={toDate(day)}
-          onValueChange={(date) => date && demoActions.setDay(toKey(date))}
+          startDate={dayToLocalDate(stripStart)}
+          value={dayToLocalDate(day)}
+          onValueChange={(date) => date && demoActions.setDay(localDateToDay(date))}
           className="border-line bg-transparent p-1"
         >
           <MiniCalendarNavigation
@@ -113,7 +91,7 @@ export function DayPickerCard() {
           />
           <MiniCalendarDays className="min-w-0 flex-1">
             {(date) => {
-              const key = toKey(date);
+              const key = localDateToDay(date);
               const entry = dayAt(dataset, key);
               const selected = key === day;
               return (
@@ -121,7 +99,7 @@ export function DayPickerCard() {
                   key={key}
                   date={date}
                   aria-label={`Select ${dayLabel(key, entry)}`}
-                  marker={<Dot kind={selected && dotKindFor(entry) !== 'pending' ? 'today' : dotKindFor(entry)} size={8} halo={selected} className="mt-1.5" />}
+                  marker={<Dot kind={selected ? 'today' : dotKindFor(entry)} size={8} className="mt-1.5" />}
                 />
               );
             }}

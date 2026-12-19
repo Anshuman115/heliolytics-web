@@ -1,9 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { buildDemo, DEMO_SEED, type DemoDay } from '../lib/demo';
+import { anchorFromDate, buildDemo, DEMO_SEED, type DemoDay } from '../lib/demo';
 
 // Same anchor rule as next.config.mjs, so the expected values come from the dataset the build exported.
-const IST_OFFSET_MS = 330 * 60 * 1000;
-const anchor = process.env.DEMO_ANCHOR ?? new Date(Date.now() + IST_OFFSET_MS).toISOString().slice(0, 10);
+const anchor = process.env.DEMO_ANCHOR ?? anchorFromDate(new Date());
 const { pre, post } = buildDemo({ seed: DEMO_SEED, anchor });
 const LAST = pre.days.length - 1;
 

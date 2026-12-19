@@ -171,6 +171,19 @@ function buildHeartRate(date: string, rng: () => number): CompactSeries {
   return { start: isoAt(date, 0), offsets, values };
 }
 
+/** Nightly skin temperature: a gentle dip around the night's mean, 22:00 to 07:00. */
+function buildSkinTemperatureSeries(date: string, mean: number, rng: () => number): CompactSeries {
+  const offsets: number[] = [];
+  const values: number[] = [];
+  const points = 108;
+  for (let point = 0; point < points; point += 1) {
+    const dip = -0.4 * Math.sin((point / (points - 1)) * Math.PI);
+    offsets.push(point * 5);
+    values.push(round1(mean + dip + (rng() - 0.5) * 0.3));
+  }
+  return { start: isoAt(date, -120), offsets, values };
+}
+
 function buildStress(rng: () => number): Stress {
   const average = 24 + Math.round(rng() * 62);
   const highShare = clamp((average - 50) / 100, 0, 0.55);
@@ -276,9 +289,11 @@ function buildDay(date: string, index: number, seed: number, baselineNights: num
       movement: [],
       heartRate: null,
       hrv: null,
+      sdnn: null,
       respiration: null,
       spo2: { value: null, samples: 0 },
       skinTemperature: { value: null, deviation: null },
+      skinTemperatureSeries: null,
     };
   }
 
@@ -288,6 +303,7 @@ function buildDay(date: string, index: number, seed: number, baselineNights: num
   const stressRng = mulberry32(hashSeed(seed, index, 5));
   const hrRng = mulberry32(hashSeed(seed, index, 6));
   const readinessRng = mulberry32(hashSeed(seed, index, 7));
+  const overnightRng = mulberry32(hashSeed(seed, index, 8));
 
   const sleep = buildSleepDay(date, index, sleepRng);
   const workouts = buildWorkouts(date, index, activityRng);
@@ -313,6 +329,7 @@ function buildDay(date: string, index: number, seed: number, baselineNights: num
     value: round1(33.6 + vitalsRng() * 1.8),
     deviation: round1(-0.5 + vitalsRng()),
   };
+  const sdnn = 22 + Math.round(overnightRng() * 58);
 
   const status: ReadinessStatus =
     index < CALIBRATION_NIGHTS
@@ -345,9 +362,11 @@ function buildDay(date: string, index: number, seed: number, baselineNights: num
     movement,
     heartRate: buildHeartRate(date, hrRng),
     hrv,
+    sdnn,
     respiration,
     spo2,
     skinTemperature,
+    skinTemperatureSeries: buildSkinTemperatureSeries(date, skinTemperature.value ?? 34, overnightRng),
   };
 }
 
@@ -384,9 +403,11 @@ export function buildDemo(opts: {
     sleep: { ...postAnchor.sleep, main: null },
     heartRate: null,
     hrv: null,
+    sdnn: null,
     respiration: null,
     spo2: { value: null, samples: 0 },
     skinTemperature: { value: null, deviation: null },
+    skinTemperatureSeries: null,
   };
 
   const previousDate = addDays(anchor, -1);

@@ -3,6 +3,7 @@
 import { useEffect, useState, type CSSProperties } from "react"
 import { motion } from "motion/react"
 
+import { usePrefersReducedMotion } from "@/components/home/hero-media"
 import { cn } from "@/lib/utils"
 
 interface LightRaysProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -59,27 +60,27 @@ const Ray = ({
   duration,
   intensity,
 }: LightRay) => {
+  const reduced = usePrefersReducedMotion()
   return (
     <motion.div
-      className="pointer-events-none absolute -top-[12%] left-[var(--ray-left)] h-[var(--light-rays-length)] w-[var(--ray-width)] origin-top -translate-x-1/2 rounded-full bg-linear-to-b from-[color-mix(in_srgb,var(--light-rays-color)_70%,transparent)] to-transparent opacity-0 mix-blend-screen blur-[var(--light-rays-blur)] motion-reduce:hidden"
+      className="pointer-events-none absolute -top-[12%] left-[var(--ray-left)] h-[var(--light-rays-length)] w-[var(--ray-width)] origin-top -translate-x-1/2 rounded-full bg-linear-to-b from-[color-mix(in_srgb,var(--light-rays-color)_70%,transparent)] to-transparent opacity-0 mix-blend-screen blur-[var(--light-rays-blur)]"
       style={
         {
           "--ray-left": `${left}%`,
           "--ray-width": `${width}px`,
         } as CSSProperties
       }
-      initial={{ rotate: rotate }}
+      initial={{ rotate: reduced ? rotate : rotate - swing, opacity: reduced ? intensity : 0 }}
+      // One entrance and sway, then the ray holds still.
       animate={{
-        opacity: [0, intensity, 0],
-        rotate: [rotate - swing, rotate + swing, rotate - swing],
+        opacity: intensity,
+        rotate: reduced ? rotate : [rotate - swing, rotate + swing, rotate],
       }}
-      transition={{
-        duration: duration,
-        repeat: Infinity,
-        ease: "easeInOut",
-        delay: delay,
-        repeatDelay: duration * 0.1,
-      }}
+      transition={
+        reduced
+          ? { duration: 0 }
+          : { duration: duration * 0.4, ease: "easeInOut", delay: delay * 0.25 }
+      }
     />
   )
 }

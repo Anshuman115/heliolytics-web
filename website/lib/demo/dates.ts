@@ -3,7 +3,7 @@
  * keys are derived by shifting the instant, never by the host's local zone.
  */
 
-const IST_OFFSET_MS = (5 * 60 + 30) * 60_000;
+export const IST_OFFSET_MS = (5 * 60 + 30) * 60_000;
 const DAY_MS = 86_400_000;
 const DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -14,10 +14,33 @@ export function anchorFromDate(date: Date): string {
   return new Date(time + IST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
-function dayStartMs(date: string): number {
+/** Year, month (1-12) and day of a `YYYY-MM-DD` key. */
+export function parseDay(date: string): [year: number, month: number, day: number] {
   const match = DAY_PATTERN.exec(date);
   if (!match) throw new RangeError(`Expected a YYYY-MM-DD date, received "${date}"`);
-  return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return [Number(match[1]), Number(match[2]), Number(match[3])];
+}
+
+function dayStartMs(date: string): number {
+  const [year, month, day] = parseDay(date);
+  return Date.UTC(year, month - 1, day);
+}
+
+/** Whole calendar days from `b` to `a` (positive when `a` is later). */
+export function diffDays(a: string, b: string): number {
+  return (dayStartMs(a) - dayStartMs(b)) / DAY_MS;
+}
+
+/** Local-midnight Date for a day key; only its calendar fields are meaningful. */
+export function dayToLocalDate(date: string): Date {
+  const [year, month, day] = parseDay(date);
+  return new Date(year, month - 1, day);
+}
+
+/** Day key from the local calendar fields of a Date (the inverse of `dayToLocalDate`). */
+export function localDateToDay(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 /** Shift a day key by whole calendar days. */

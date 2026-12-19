@@ -1,16 +1,4 @@
-import type { DemoDataset, DemoDay } from '../demo';
-
-const DAY_MS = 86_400_000;
-
-function dayNumber(date: string): number {
-  const [year, month, day] = date.split('-').map(Number);
-  return Date.UTC(year ?? 0, (month ?? 1) - 1, day ?? 1) / DAY_MS;
-}
-
-/** Whole calendar days from `b` to `a` (positive when `a` is later). */
-export function diffDays(a: string, b: string): number {
-  return dayNumber(a) - dayNumber(b);
-}
+import { diffDays, type DemoDataset, type DemoDay } from '../demo';
 
 /** Clamp a day key into `[min, max]`; day keys compare as plain strings. */
 export function clampDay(day: string, min: string, max: string): string {

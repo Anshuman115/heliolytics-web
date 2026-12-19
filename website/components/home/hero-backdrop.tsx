@@ -1,17 +1,16 @@
 'use client';
 
-import { useReducedMotion } from 'motion/react';
 import DotGrid from '@/components/effects/dot-grid';
 import { LightRays } from '@/components/effects/light-rays';
 import { NoiseTexture } from '@/components/effects/noise-texture';
-import { useMediaQuery } from '@/components/home/hero-media';
+import { useMediaQuery, usePrefersReducedMotion } from '@/components/home/hero-media';
 
 const fadeDown = 'linear-gradient(to bottom, var(--ink) 55%, transparent)';
 const dotMask = 'radial-gradient(ellipse 80% 75% at 50% 28%, var(--ink), transparent)';
 
 /** Hero atmosphere: dot field under faint noise, with a few warm rays falling toward the dashboard. */
 export function HeroBackdrop() {
-  const reduce = useReducedMotion() ?? false;
+  const reduce = usePrefersReducedMotion();
   const touch = useMediaQuery('(hover: none)');
 
   return (

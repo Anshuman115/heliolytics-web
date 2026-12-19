@@ -79,6 +79,8 @@
   --text-h3: var(--fs-h3);
   --text-h2: var(--fs-h2);
   --text-h1: var(--fs-h1);
+  --text-num-28: var(--fs-num-28);
+  --text-num-34: var(--fs-num-34);
   --text-verdict: var(--fs-verdict);
   --text-display: var(--fs-display);
   --text-hero: var(--fs-hero);
@@ -89,6 +91,7 @@
 
   --tracking-caps: var(--ls-caps);
   --tracking-hero: var(--ls-hero);
+  --tracking-num: var(--ls-num);
   --leading-hero: var(--lh-hero);
   --leading-tight: var(--lh-tight);
 

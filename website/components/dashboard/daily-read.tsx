@@ -1,37 +1,13 @@
 import { Sparkles } from 'lucide-react';
 import { IconTile } from '@/components/icons/icon-tile';
-import { MIN_BASELINE_NIGHTS, type DemoDay } from '@/lib/demo';
+import type { DemoDay } from '@/lib/demo';
+import { READINESS_STATUS } from './readiness-status';
 
-/** Title and copy for the day's read; unscored days say why there is no score. */
-function dailyRead(day: DemoDay): { title: string; copy: string } {
-  const { readiness } = day;
-  const nights = readiness.baselineNights;
-  switch (readiness.status) {
-    case 'scored':
-      return { title: `Readiness ${readiness.score ?? ''} of 100`.replace('  ', ' '), copy: readiness.dailyRead };
-    case 'calibrating':
-      return {
-        title: 'Readiness is calibrating',
-        copy: `${nights} baseline nights recorded. A score appears once ${MIN_BASELINE_NIGHTS} nights of valid data exist.`,
-      };
-    case 'no_baseline':
-      return {
-        title: 'Not enough recent baseline nights',
-        copy: `The stored baseline cannot be used for this date (${nights} baseline nights recorded).`,
-      };
-    case 'no_data':
-      return {
-        title: 'Insufficient nightly HRV',
-        copy: 'Readiness needs nightly HRV from the main sleep window, and this date has too little.',
-      };
-    case 'pending':
-      return { title: 'Scoring soon', copy: readiness.dailyRead };
-  }
-}
-
-/** The daily read card. */
+/** The daily read card; unscored days say why there is no score. */
 export function DailyRead({ day }: { day: DemoDay }) {
-  const { title, copy } = dailyRead(day);
+  const text = READINESS_STATUS[day.readiness.status];
+  const title = text.title(day.readiness);
+  const copy = text.copy(day.readiness);
   return (
     <section aria-label="Daily read" className="flex items-start gap-4 rounded-card bg-card p-5 md:p-6">
       <IconTile icon={Sparkles} />

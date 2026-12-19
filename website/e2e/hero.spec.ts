@@ -161,3 +161,22 @@ test('scrolling the whole page logs no console errors', async ({ page }) => {
   await scrollTo(page, 0);
   expect(errors).toEqual([]);
 });
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`a ${reducedMotion} load of the home page logs no console errors or hydration warnings`, async ({ page }) => {
+    const problems: string[] = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error' || message.type() === 'warning') problems.push(message.text());
+    });
+    page.on('pageerror', (error) => problems.push(error.message));
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/');
+    await hydrated(page);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    // Let the entrance animations settle, then check the final state is reached.
+    await page.waitForTimeout(1500);
+    for (const reveal of await page.locator('.hero-reveal').all()) await expect(reveal).toHaveCSS('opacity', '1');
+    expect(problems.filter((text) => /hydrat|did not match|error/i.test(text))).toEqual([]);
+    expect(problems).toEqual([]);
+  });
+}

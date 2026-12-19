@@ -3,6 +3,7 @@
 import { Menu } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import { SiteLink } from '@/components/site/site-link';
 import { AnimatedBackground } from '@/components/motion/animated-background';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,7 @@ const linkClass = 'rounded-pill px-4 py-2 text-body text-mut transition-colors h
 
 export function SiteNav() {
   const [open, setOpen] = useState(false);
+  const reduced = usePrefersReducedMotion();
 
   return (
     <header className="sticky top-0 z-50 h-nav border-b border-line bg-bg">
@@ -26,7 +28,7 @@ export function SiteNav() {
             <AnimatedBackground
               enableHover
               className="rounded-pill bg-navon"
-              transition={{ type: 'spring', bounce: 0, duration: 0.3 }}
+              transition={reduced ? { duration: 0 } : { type: 'spring', bounce: 0, duration: 0.3 }}
             >
               {NAV_LINKS.map((link) => (
                 <SiteLink key={link.href} data-id={link.label} href={link.href} external={link.external} className={linkClass}>

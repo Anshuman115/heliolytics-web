@@ -23,8 +23,6 @@ export type DotProps = {
   kind: DotKind;
   /** Diameter in px. The app draws 20 px day dots and 10 px legend keys. */
   size?: number;
-  /** Draw the `ac` ring of the today dot around any kind (used for a selected pending day). */
-  halo?: boolean;
   className?: string;
 };
 
@@ -32,7 +30,8 @@ export type DotProps = {
  * One day dot as SVG. The halo is drawn outside the `size` box, so the box
  * stays on the grid. Colours animate between kinds; reduced motion removes that.
  */
-export function Dot({ kind, size = 20, halo = kind === 'today', className }: DotProps) {
+export function Dot({ kind, size = 20, className }: DotProps) {
+  const halo = kind === 'today';
   const paint = PAINT[kind];
   const center = size / 2;
   return (

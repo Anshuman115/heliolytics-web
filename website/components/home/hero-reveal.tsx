@@ -4,7 +4,6 @@ import {
   motion,
   useMotionValue,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
   useTransform,
 } from 'motion/react';
@@ -12,7 +11,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Backlight } from '@/components/effects/backlight';
 import { BorderBeam } from '@/components/effects/border-beam';
 import { ProgressiveBlur } from '@/components/effects/progressive-blur';
-import { useMediaQuery } from '@/components/home/hero-media';
+import { useMediaQuery, usePrefersReducedMotion } from '@/components/home/hero-media';
 
 /** Distance from the viewport top, in px, at which the dashboard reaches its flat state (just under the nav). */
 const FLAT_AT = 96;
@@ -30,7 +29,7 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
  */
 export function HeroReveal({ children }: { children: ReactNode }) {
   const outerRef = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion() ?? false;
+  const reduce = usePrefersReducedMotion();
   const wide = useMediaQuery('(min-width: 768px)');
   const animated = wide && !reduce;
 

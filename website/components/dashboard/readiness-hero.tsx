@@ -4,9 +4,9 @@ import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { DotDigits, dotSizeForFont } from '@/components/dots/dot-digits';
 import { Dot, type DotKind } from '@/components/dots/dot';
 import type { DemoDay, ReadinessVerdict } from '@/lib/demo';
-import { MIN_BASELINE_NIGHTS } from '@/lib/demo';
 import { useDemoState } from '@/lib/store';
-import { BAND_LABEL, formatDayLong, STATUS_WORD } from './format';
+import { BAND_LABEL, formatDayLong } from './format';
+import { READINESS_STATUS } from './readiness-status';
 import { Value } from './value';
 
 const HERO_FONT_PX = 96;
@@ -18,28 +18,12 @@ const VERDICT_ARROW: Record<ReadinessVerdict, typeof ArrowUpRight> = {
   Rest: ArrowDownRight,
 };
 
-function statusNote(day: DemoDay): string {
-  const { readiness } = day;
-  switch (readiness.status) {
-    case 'scored':
-      return `${readiness.baselineNights} baseline nights`;
-    case 'calibrating':
-      return `Calibrating · ${readiness.baselineNights} of ${MIN_BASELINE_NIGHTS} nights.`;
-    case 'no_baseline':
-      return 'No usable HRV baseline yet.';
-    case 'no_data':
-      return 'No overnight HRV this night.';
-    case 'pending':
-      return readiness.dailyRead;
-  }
-}
-
 function accessibleScore(day: DemoDay): string {
   const { readiness } = day;
   if (readiness.status === 'scored' && readiness.score !== null && readiness.band) {
     return `Readiness score: ${readiness.score} of 100, ${BAND_LABEL[readiness.band]}`;
   }
-  return `Readiness score: not available, ${STATUS_WORD[readiness.status].toLowerCase()}`;
+  return `Readiness score: not available, ${READINESS_STATUS[readiness.status].word.toLowerCase()}`;
 }
 
 /** The recovery hero: score, band, verdict and baseline nights, or a labelled state with no score. */
@@ -78,7 +62,7 @@ export function ReadinessHero({ day }: { day: DemoDay }) {
         </div>
 
         {scored && readiness.verdict && VerdictArrow ? (
-          <span className="inline-flex h-14 items-center gap-1.5 rounded-chip bg-ac pr-4 pl-3 text-[34px] font-bold tracking-[-0.03em] text-onac md:h-16 md:text-verdict">
+          <span className="inline-flex h-14 items-center gap-1.5 rounded-chip bg-ac pr-4 pl-3 text-num-34 font-bold tracking-num text-onac md:h-16 md:text-verdict">
             <VerdictArrow aria-hidden className="size-7" strokeWidth={2.5} />
             {readiness.verdict}
           </span>
@@ -86,7 +70,7 @@ export function ReadinessHero({ day }: { day: DemoDay }) {
           readiness.status !== 'scored' && (
             <span className="inline-flex items-center gap-2 rounded-pill bg-well py-2 pr-4 pl-3 text-body font-bold text-ink">
               <Dot kind={pendingKind} />
-              {STATUS_WORD[readiness.status]}
+              {READINESS_STATUS[readiness.status].word}
             </span>
           )
         )}
@@ -99,7 +83,7 @@ export function ReadinessHero({ day }: { day: DemoDay }) {
             {BAND_LABEL[readiness.band]}
           </span>
         )}
-        <span>{statusNote(day)}</span>
+        <span>{READINESS_STATUS[readiness.status].note(readiness)}</span>
       </div>
     </section>
   );

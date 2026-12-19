@@ -199,6 +199,8 @@ describe('per-day invariants', () => {
           expect(day.sleep.main).toBeNull();
           expect(day.heartRate).toBeNull();
           expect(day.hrv).toBeNull();
+          expect(day.sdnn).toBeNull();
+          expect(day.skinTemperatureSeries).toBeNull();
           expect(day.respiration).toBeNull();
           expect(day.spo2).toEqual({ value: null, samples: 0 });
           expect(day.skinTemperature).toEqual({ value: null, deviation: null });
@@ -281,6 +283,8 @@ describe('pre-sync and post-sync states', () => {
     expect(anchor?.sleep.main).toBeNull();
     expect(anchor?.heartRate).toBeNull();
     expect(anchor?.hrv).toBeNull();
+    expect(anchor?.sdnn).toBeNull();
+    expect(anchor?.skinTemperatureSeries).toBeNull();
     expect(anchor?.respiration).toBeNull();
     expect(anchor?.spo2).toEqual({ value: null, samples: 0 });
     expect(anchor?.skinTemperature).toEqual({ value: null, deviation: null });
@@ -297,6 +301,8 @@ describe('pre-sync and post-sync states', () => {
     expect(anchor?.sleep.main).not.toBeNull();
     expect(anchor?.heartRate).not.toBeNull();
     expect(anchor?.hrv).not.toBeNull();
+    expect(anchor?.sdnn).not.toBeNull();
+    expect(anchor?.skinTemperatureSeries).not.toBeNull();
     expect(anchor?.respiration).not.toBeNull();
     expect(anchor?.spo2.value).not.toBeNull();
     expect(anchor?.skinTemperature.value).not.toBeNull();
@@ -331,6 +337,10 @@ describe('pre-sync and post-sync states', () => {
     expect(postAnchor.heartRate).not.toBeNull();
     expect(preAnchor.hrv).toBeNull();
     expect(postAnchor.hrv).not.toBeNull();
+    expect(preAnchor.sdnn).toBeNull();
+    expect(postAnchor.sdnn).not.toBeNull();
+    expect(preAnchor.skinTemperatureSeries).toBeNull();
+    expect(postAnchor.skinTemperatureSeries).not.toBeNull();
     expect(pre.coverage).not.toEqual(post.coverage);
   });
 });

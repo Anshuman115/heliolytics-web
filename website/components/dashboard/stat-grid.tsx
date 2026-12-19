@@ -10,7 +10,7 @@ function Stat({ label, spoken, children }: { label: string; spoken: string; chil
   return (
     <div role="group" aria-label={`${label}: ${spoken}`} className="flex min-w-0 flex-col gap-2 rounded-card bg-card p-4">
       <span className="text-caption font-medium tracking-caps text-mut uppercase">{label}</span>
-      <span className="flex items-baseline gap-1.5 text-[28px] leading-none sm:text-[32px] xl:text-[28px] font-bold tracking-[-0.03em] text-ink">{children}</span>
+      <span className="flex items-baseline gap-1.5 text-num-28 leading-none sm:text-h1 xl:text-num-28 font-bold tracking-num text-ink">{children}</span>
     </div>
   );
 }

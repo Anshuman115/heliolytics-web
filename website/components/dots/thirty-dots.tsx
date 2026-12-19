@@ -11,7 +11,7 @@ export type ThirtyDotsDay = {
   kind: DotKind;
   /** Text alternative and tooltip, e.g. "20 Dec, readiness 72, good". */
   label: string;
-  /** The displayed day: drawn with the today halo. */
+  /** The displayed day. Give it kind `today` to draw it filled with the `ac` ring. */
   selected?: boolean;
   /** Not selectable, such as a day before the history starts. */
   disabled?: boolean;
@@ -89,7 +89,7 @@ export function ThirtyDots({ days, label, onSelect, dotSize = 20, legend = true,
         }}
       >
         {days.map((day, index) => {
-          const dot = <Dot kind={day.kind} size={dotSize} halo={day.selected || day.kind === 'today'} />;
+          const dot = <Dot kind={day.kind} size={dotSize} />;
           if (day.disabled) {
             return (
               <span

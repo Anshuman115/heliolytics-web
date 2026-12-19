@@ -133,9 +133,13 @@ export type DemoDay = {
   movement: Movement[];
   heartRate: CompactSeries | null;
   hrv: number | null;
+  /** Overnight SDNN, ms. */
+  sdnn: number | null;
   respiration: number | null;
   spo2: Spo2;
   skinTemperature: SkinTemperature;
+  /** Nightly skin temperature, 5-minute points across the main sleep window, °C. */
+  skinTemperatureSeries: CompactSeries | null;
 };
 
 export type DemoCoverage = {

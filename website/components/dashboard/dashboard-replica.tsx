@@ -1,6 +1,6 @@
 'use client';
 
-import { useReducedMotion } from 'motion/react';
+import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import type { ReactElement } from 'react';
 import { AnimatedBackground } from '@/components/motion/animated-background';
 import { TransitionPanel } from '@/components/motion/transition-panel';
@@ -35,7 +35,7 @@ const INSTANT_VARIANTS = { enter: { opacity: 1 }, center: { opacity: 1 }, exit: 
  */
 export function DashboardReplica() {
   const { tab, range } = useDemoState((state) => state.dashboard);
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const activeIndex = Math.max(0, TABS.findIndex((entry) => entry.id === tab));
 
   return (
@@ -56,7 +56,7 @@ export function DashboardReplica() {
                   key={entry.id}
                   value={entry.id}
                   data-id={entry.id}
-                  className="h-9 flex-1 rounded-pill border-0 px-3 text-[13px] data-[state=active]:bg-transparent data-[state=active]:text-ink data-[state=active]:shadow-none sm:px-5 sm:text-body dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-transparent"
+                  className="h-9 flex-1 rounded-pill border-0 px-3 text-label data-[state=active]:bg-transparent data-[state=active]:text-ink data-[state=active]:shadow-none sm:px-5 sm:text-body dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-transparent"
                 >
                   {entry.label}
                 </TabsTrigger>

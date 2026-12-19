@@ -1,6 +1,6 @@
 'use client';
 
-import { useReducedMotion } from 'motion/react';
+import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import { useSyncExternalStore } from 'react';
 import { SlidingNumber } from '@/components/motion/sliding-number';
 import { cn } from '@/lib/utils';
@@ -14,7 +14,7 @@ const noSubscription = () => () => {};
  */
 export function Value({ value, className }: { value: number | null; className?: string }) {
   const hydrated = useSyncExternalStore(noSubscription, () => true, () => false);
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
 
   if (value === null) return <span className={className}>n/a</span>;
   if (!hydrated || reduced) return <span className={cn('tabular-nums', className)}>{value}</span>;
