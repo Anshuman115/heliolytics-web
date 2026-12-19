@@ -7,13 +7,12 @@ import type { ChartConfig } from '@/components/ui/chart';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import type { DemoDataset, DemoDay, Movement, Workout } from '@/lib/demo';
 import { dayAt, demoActions, useDemoDataset } from '@/lib/store';
-import { clockTime, count, longDay } from '../format';
+import { workoutZonesView } from '@/lib/views';
+import { clockAt, clockTime, count, formatDayLong, minuteOf } from '@/lib/format';
 import { PhoneNumber } from '../phone-number';
-import { clockAt, minuteOf } from './format';
 import { Caption, Card, DetailFrame, EmptyBox, SectionHead, StatTile } from './common';
 
 const HEART_CONFIG = { value: { label: 'Heart rate', color: 'var(--ac)' } } satisfies ChartConfig;
-const ZONES = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'] as const;
 
 type Point = { minute: number; label: string; value: number };
 
@@ -74,6 +73,9 @@ export function WorkoutScreen({ day, id, onBack }: WorkoutScreenProps) {
   const kindWord = found.kind === 'workout' ? 'Workout' : 'Auto';
   const Icon = found.kind === 'workout' ? Dumbbell : Footprints;
 
+  const zonesResult = found.kind === 'workout' ? workoutZonesView(dataset, found.workout.id) : null;
+  const zones = zonesResult?.status === 'ok' ? zonesResult.value.zones : [];
+  const zoneMax = Math.max(1, ...zones.map((zone) => zone.minutes));
   const chart = found.kind === 'workout' ? owner.heartRate : null;
   const end = start + minutes;
   const points: Point[] =
@@ -101,7 +103,7 @@ export function WorkoutScreen({ day, id, onBack }: WorkoutScreenProps) {
         </span>
         <span className="flex min-w-0 flex-col">
           <span className="truncate text-value font-bold text-ink">{title}</span>
-          <span className="text-caption text-mut">{`${kindWord} · ${clockTime(found.kind === 'workout' ? found.workout.start : found.movement.start)} · ${longDay(owner.date)}`}</span>
+          <span className="text-caption text-mut">{`${kindWord} · ${clockTime(found.kind === 'workout' ? found.workout.start : found.movement.start)} · ${formatDayLong(owner.date)}`}</span>
         </span>
       </div>
 
@@ -227,16 +229,28 @@ export function WorkoutScreen({ day, id, onBack }: WorkoutScreenProps) {
             >
               <Caption>Time in zones</Caption>
             </SectionHead>
-            <div className="flex flex-col gap-1.5">
-              {ZONES.map((zone) => (
-                <div key={zone} className="flex items-center gap-2">
-                  <span className="w-6 text-caption font-bold tracking-caps text-mut">{zone}</span>
-                  <span className="h-2.5 min-w-0 flex-1 rounded-pill bg-well" />
-                  <span className="w-8 text-right text-caption text-dim">—</span>
-                </div>
-              ))}
-            </div>
-            <p className="text-caption text-dim">No zones</p>
+            {zones.length === 0 ? (
+              <p className="text-caption text-dim">No zones</p>
+            ) : (
+              <div className="flex flex-col gap-1.5">
+                {zones.map((zone) => (
+                  <div
+                    key={zone.zone}
+                    aria-label={`Zone ${zone.zone}, ${zone.lowBpm}${zone.highBpm === null ? ' and above' : ` to ${zone.highBpm}`} bpm, ${zone.minutes} minutes`}
+                    className="flex items-center gap-2"
+                  >
+                    <span className="w-6 text-caption font-bold tracking-caps text-mut">Z{zone.zone}</span>
+                    <span className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-pill bg-well">
+                      <span
+                        className="block h-full rounded-pill bg-ac"
+                        style={{ width: `${Math.round((zone.minutes / zoneMax) * 100)}%` }}
+                      />
+                    </span>
+                    <span className="w-8 text-right text-caption text-dim">{zone.minutes}m</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </Card>
 
           <div className="grid grid-cols-2 gap-2">

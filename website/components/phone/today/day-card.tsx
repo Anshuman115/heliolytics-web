@@ -3,7 +3,7 @@
 import { Dumbbell, Footprints } from 'lucide-react';
 import type { DemoDataset } from '@/lib/demo';
 import { dayAt } from '@/lib/store';
-import { clockTime, count, shortDay } from '../format';
+import { clockTime, count, formatDayShort } from '@/lib/format';
 import { Caption, TodayCard } from './today-card';
 
 export type DayCardProps = {
@@ -97,7 +97,7 @@ export function DayCard({ dataset, day, isLatest, onOpenWorkout, onAdd }: DayCar
         </ul>
       )}
 
-      {!isLatest && <span className="text-caption text-mut">{shortDay(day)}</span>}
+      {!isLatest && <span className="text-caption text-mut">{formatDayShort(day)}</span>}
     </TodayCard>
   );
 }

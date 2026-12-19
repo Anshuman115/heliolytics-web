@@ -86,6 +86,8 @@ Installed once with the shadcn CLI (registries in `components.json`), restyled t
 | iPhone | device | https://magicui.design/docs/components/iphone | `@magicui/iphone` | MIT |
 | Contribution Graph | charts | https://www.kibo-ui.com/components/contribution-graph | `@kibo-ui/contribution-graph` | MIT |
 | Mini Calendar | charts | https://www.kibo-ui.com/components/mini-calendar | `@kibo-ui/mini-calendar` | MIT |
+| Chart Frame (`chart-frame.tsx`) | charts | Custom (this site) | — | — |
+| Hypnogram (`hypnogram.tsx`) | charts | Custom (this site) | — | — |
 | Snippet | docs | https://www.kibo-ui.com/components/snippet | `@kibo-ui/snippet` | MIT |
 | Code Block (`code-block.tsx`, `code-block-server.tsx`, `code-highlight.ts`) | docs | https://www.kibo-ui.com/components/code-block | `@kibo-ui/code-block` | MIT |
 | File Tree | docs | https://magicui.design/docs/components/file-tree | `@magicui/file-tree` | MIT |
@@ -95,7 +97,7 @@ Installed once with the shadcn CLI (registries in `components.json`), restyled t
 
 Adaptations made at install: shadcn CSS variables resolve to Heliolytics tokens; upstream default colours in Border Beam, Animated Beam, Magic Card, Light Rays, Dot Grid and Scroll Progress are token-backed; Code Block has no `react-icons` icon map, highlights only bash, dotenv, json and yaml, and uses a theme built from the tokens (the server variant highlights at build time).
 
-Custom components: `icons/icon-tile.tsx` (40x40, radius 13, `well` fill, 20 px Lucide icon in `acx`). Site chrome is in `components/site/` and the homepage sections in `components/home/`.
+Custom components: `charts/chart-frame.tsx` (the shared chart card and tooltip around the installed shadcn Chart), `charts/hypnogram.tsx` (the sleep-stage strip), and `icons/icon-tile.tsx` (40x40, radius 13, `well` fill, 20 px Lucide icon in `acx`). Site chrome is in `components/site/` and the homepage sections in `components/home/`.
 
 ## Fonts
 

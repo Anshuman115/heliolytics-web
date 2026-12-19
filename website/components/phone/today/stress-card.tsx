@@ -19,26 +19,12 @@ const BAR_MAX = 18;
 
 type HourlyBar = { hour: number; value: number | null };
 
-/** The half-hour series folded into hourly means; an hour with no reading stays empty. */
-function hourly(halfHours: readonly { slot: number; value: number | null }[]): (number | null)[] {
-  const hours: (number | null)[] = Array.from({ length: 24 }, () => null);
-  for (let hour = 0; hour < 24; hour += 1) {
-    const pair = halfHours.filter((entry) => Math.floor(entry.slot / 2) === hour);
-    const known = pair.flatMap((entry) => (entry.value === null ? [] : [entry.value]));
-    hours[hour] = known.length === 0 ? null : known.reduce((sum, value) => sum + value, 0) / known.length;
-  }
-  return hours;
-}
-
 /** The strip's bars, oldest first, ending at the latest hour with a reading. */
-function stressBars(halfHours: readonly { slot: number; value: number | null }[]): HourlyBar[] {
-  const hours = hourly(halfHours);
-  let end = 23;
-  while (end >= 0 && hours[end] === null) end -= 1;
-  if (end < 0) return [];
+function stressBars(hours: readonly (number | null)[], latestHour: number | null): HourlyBar[] {
+  if (latestHour === null) return [];
   return Array.from({ length: BARS }, (_, offset) => {
-    const hour = (end - (BARS - 1 - offset) + 24) % 24;
-    return { hour, value: hours[hour] };
+    const hour = (latestHour - (BARS - 1 - offset) + 24) % 24;
+    return { hour, value: hours[hour] ?? null };
   });
 }
 
@@ -46,7 +32,7 @@ function stressBars(halfHours: readonly { slot: number; value: number | null }[]
 export function StressCard({ dataset, day, onOpenStress }: StressCardProps) {
   const stress = stressView(dataset, day);
   const value = stress.status === 'ok' ? stress.value : null;
-  const bars = value ? stressBars(value.halfHours) : [];
+  const bars = value ? stressBars(value.hours, value.latestHour) : [];
   const peak = bars.reduce((max, bar) => (bar.value !== null && bar.value > max ? bar.value : max), 0);
   const zone = value ? stressZone(value.average) : null;
 

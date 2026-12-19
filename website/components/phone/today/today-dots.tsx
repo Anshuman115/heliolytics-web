@@ -3,24 +3,21 @@
 import { useRef, type PointerEvent } from 'react';
 import { ThirtyDots, type ThirtyDotsDay } from '@/components/dots/thirty-dots';
 import type { DemoDataset } from '@/lib/demo';
-import { addDays, diffDays } from '@/lib/demo';
+import { addDays } from '@/lib/demo';
 import { dayAt } from '@/lib/store';
 import { DOT_COUNT } from '@/lib/store';
-import { dotLabel } from '../format';
+import { dotLabel } from '../labels';
 
 const LONG_PRESS_MS = 450;
 
-/** The band mapping of one day dot; the displayed day keeps the app's halo. */
+/**
+ * The band mapping of one day dot. The displayed day is the app's "today" dot
+ * (filled `ac` inside a larger `ac` ring) whatever its band, so a day still
+ * scoring reads as the day being looked at rather than as a band.
+ */
 function kindFor(dataset: DemoDataset, date: string, displayed: boolean): ThirtyDotsDay['kind'] {
-  const day = dayAt(dataset, date);
-  const last = dataset.days.length - 1;
-  const isAnchor = diffDays(date, dataset.days[0]?.date ?? dataset.anchor) === last;
-  if (displayed) {
-    if (day?.readiness.status === 'pending' && isAnchor) return 'pending';
-    return day?.readiness.band ?? 'empty';
-  }
-  if (!day) return 'empty';
-  return day.readiness.band ?? 'empty';
+  if (displayed) return 'today';
+  return dayAt(dataset, date)?.readiness.band ?? 'empty';
 }
 
 export type TodayDotGridProps = {

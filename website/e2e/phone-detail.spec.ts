@@ -1,7 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { anchorFromDate, buildDemo, DEMO_SEED, parseDay, type DemoDay } from '../lib/demo';
 import { sleepScoreView } from '../lib/views';
-import { clockTime, count, dotLabel, load, longDay, shortDay } from '../components/phone/format';
+import { clockTime, count, decimal, formatDayLong, formatDayShort } from '../lib/format';
+import { dotLabel } from '../components/phone/labels';
 
 // Same anchor rule as next.config.mjs, so the expected values come from the dataset the build exported.
 const anchor = process.env.DEMO_ANCHOR ?? anchorFromDate(new Date());
@@ -58,9 +59,9 @@ async function stepTo(page: Page, date: string) {
   const previous = phone(page).getByRole('button', { name: 'Previous day' });
   for (let i = LAST - index; i > 0; i -= 1) {
     await previous.click();
-    if ((await header(page).innerText()).includes(longDay(date))) break;
+    if ((await header(page).innerText()).includes(formatDayLong(date))) break;
   }
-  await expect(header(page)).toContainText(longDay(date));
+  await expect(header(page)).toContainText(formatDayLong(date));
 }
 
 function ordinal(day: number): string {
@@ -85,7 +86,7 @@ async function pickDate(page: Page, date: string) {
   const label = new RegExp(`${MONTH_NAMES[month - 1]} ${ordinal(day)}, ${year}`);
   await dialog.getByRole('button', { name: label }).click();
   await expect(dialog).toBeHidden();
-  await expect(header(page)).toContainText(longDay(date));
+  await expect(header(page)).toContainText(formatDayLong(date));
 }
 
 async function openScreen(page: Page, id: string) {
@@ -106,10 +107,17 @@ function hoursMinutes(minutes: number): string {
   return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m`;
 }
 
+/** The scored nights in the 30 days before `endIndex`, excluding the day itself. */
+function baselineScores(endIndex: number): number[] {
+  return pre.days
+    .slice(Math.max(0, endIndex - 30), endIndex)
+    .flatMap((day) =>
+      day.readiness.status === 'scored' && day.readiness.score !== null ? [day.readiness.score] : [],
+    );
+}
+
 function readinessAverage(endIndex: number): number | null {
-  const values = pre.days
-    .slice(Math.max(0, endIndex - 29), endIndex + 1)
-    .flatMap((day) => (day.readiness.score === null ? [] : [day.readiness.score]));
+  const values = baselineScores(endIndex);
   if (values.length === 0) return null;
   return Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
 }
@@ -118,7 +126,7 @@ test('the Recovery card opens Recovery for the shown day, with its score, contri
   await open(page);
   const day = pre.days[LAST - 2]!;
   await stepTo(page, day.date);
-  await phone(page).getByRole('button', { name: `Open Recovery for ${shortDay(day.date)}` }).click();
+  await phone(page).getByRole('button', { name: `Open Recovery for ${formatDayShort(day.date)}` }).click();
 
   const panel = view(page);
   await expect(panel.getByRole('heading', { name: 'Recovery' })).toBeVisible();
@@ -132,7 +140,7 @@ test('the Recovery card opens Recovery for the shown day, with its score, contri
   const average = readinessAverage(LAST - 2);
   if (average !== null) await expect(panel.getByText(`${average} avg`, { exact: true })).toBeVisible();
   await expect(panel.getByText('Today', { exact: false }).first()).toBeVisible();
-  await expect(panel.getByText(`${day.readiness.baselineNights} nights scored.`, { exact: true })).toBeVisible();
+  await expect(panel.getByText(`${baselineScores(LAST - 2).length} nights scored.`, { exact: true })).toBeVisible();
 
   await panel.getByRole('button', { name: 'Back' }).click();
   await expect(phone(page).getByRole('button', { name: /^Open Recovery for/ })).toBeVisible();
@@ -189,7 +197,7 @@ test('a no-data day shows each detail screen’s empty state', async ({ page }) 
   // The Day screen for the same day, opened from its dot.
   await screen(page).getByRole('button', { name: dotLabel(day, day.date), exact: true }).click();
   const dayPanel = view(page);
-  await expect(dayPanel.getByRole('heading', { name: longDay(day.date) })).toBeVisible();
+  await expect(dayPanel.getByRole('heading', { name: formatDayLong(day.date) })).toBeVisible();
   await expect(dayPanel.getByText('Training load', { exact: false })).toBeVisible();
   await expect(dayPanel.getByText('No activities recorded', { exact: false })).toBeVisible();
   await expect(dayPanel.getByText('No trend data yet.', { exact: false })).toBeVisible();
@@ -198,13 +206,13 @@ test('a no-data day shows each detail screen’s empty state', async ({ page }) 
   await phone(page).getByRole('button', { name: /^Body:/ }).click();
   const body = view(page);
   await expect(body.getByText('No body data', { exact: false })).toBeVisible();
-  await expect(body.getByText(`${longDay(day.date)} has no readings.`, { exact: false })).toBeVisible();
+  await expect(body.getByText(`${formatDayLong(day.date)} has no readings.`, { exact: false })).toBeVisible();
   await body.getByRole('button', { name: 'Back' }).click();
 
   await phone(page).getByRole('button', { name: /^Stress:/ }).click();
   const stress = view(page);
   await expect(stress.getByText('No stress data', { exact: false })).toBeVisible();
-  await expect(stress.getByText(`Nothing recorded on ${shortDay(day.date)}.`, { exact: false })).toBeVisible();
+  await expect(stress.getByText(`Nothing recorded on ${formatDayShort(day.date)}.`, { exact: false })).toBeVisible();
   await stress.getByRole('button', { name: 'Back' }).click();
 
   await phone(page).getByRole('button', { name: /^Sleep:/ }).click();
@@ -235,7 +243,7 @@ test('a calibrating day shows Recovery learning its baseline, without a score', 
   const day = pre.days[3]!;
   expect(day.readiness.status).toBe('calibrating');
   await pickDate(page, day.date);
-  await phone(page).getByRole('button', { name: `Open Recovery for ${shortDay(day.date)}` }).click();
+  await phone(page).getByRole('button', { name: `Open Recovery for ${formatDayShort(day.date)}` }).click();
 
   const panel = view(page);
   await expect(panel.getByRole('heading', { name: 'Recovery' })).toBeVisible();
@@ -257,9 +265,9 @@ test('a dot opens Day for its own day, with the dataset values and the strain sh
   await screen(page).getByRole('button', { name: dotLabel(day, day.date), exact: true }).click();
 
   const panel = view(page);
-  await expect(panel.getByRole('heading', { name: longDay(day.date) })).toBeVisible();
+  await expect(panel.getByRole('heading', { name: formatDayLong(day.date) })).toBeVisible();
   await expect(panel.getByText('Training load', { exact: false })).toBeVisible();
-  await expect(panel.getByText(load(day.trimp), { exact: true })).toBeVisible();
+  await expect(panel.getByText(decimal(day.trimp, 1), { exact: true })).toBeVisible();
   await expect(panel.getByText('30-day avg', { exact: false })).toBeVisible();
   await expect(panel.getByText(count(day.steps!), { exact: true })).toBeVisible();
   await expect(panel.getByText('Activities', { exact: false }).first()).toBeVisible();
@@ -276,7 +284,7 @@ test('a dot opens Day for its own day, with the dataset values and the strain sh
 
   // The dot's day never moves Today's own day.
   await panel.getByRole('button', { name: 'Back' }).click();
-  await expect(header(page)).toContainText(longDay(LATEST.date));
+  await expect(header(page)).toContainText(formatDayLong(LATEST.date));
 });
 
 test('an activity opens workout detail with its heart-rate line, zones and key stats', async ({ page }) => {
@@ -326,7 +334,7 @@ test('the HRV week strip moves the night and stops at the latest day', async ({ 
   expect(yesterday.hrv).not.toBeNull();
   await panel
     .getByRole('group', { name: 'HRV week' })
-    .getByRole('button', { name: `${longDay(yesterday.date)}, HRV ${Math.round(yesterday.hrv!)} ms`, exact: true })
+    .getByRole('button', { name: `${formatDayLong(yesterday.date)}, HRV ${Math.round(yesterday.hrv!)} ms`, exact: true })
     .click();
   await expect(view(page).getByText(String(Math.round(yesterday.hrv!)), { exact: true }).first()).toBeVisible();
   await expect(
@@ -350,7 +358,7 @@ test('reload returns to Today', async ({ page }) => {
 
   await page.reload();
   await expect(phone(page)).toBeVisible();
-  await expect(header(page)).toContainText(longDay(LATEST.date));
+  await expect(header(page)).toContainText(formatDayLong(LATEST.date));
   await expect(phone(page).getByText('Recovery', { exact: true })).toBeVisible();
   await expect(view(page)).toHaveCount(0);
 });

@@ -6,7 +6,7 @@ import { DotDigits, dotSizeForFont } from '@/components/dots/dot-digits';
 import { SlidingNumber } from '@/components/motion/sliding-number';
 import type { DemoDataset, ReadinessVerdict } from '@/lib/demo';
 import { useDemoState } from '@/lib/store';
-import { shortDay } from '../format';
+import { formatDayShort } from '@/lib/format';
 import { Caption, Chip, TodayCard } from './today-card';
 import { TodayDotGrid } from './today-dots';
 
@@ -59,14 +59,14 @@ export function RecoveryHero({ dataset, day, isLatest, onOpenRecovery, onSelectD
       <div className="flex h-[22px] items-center justify-between">
         <Caption>Recovery</Caption>
         <span className="text-caption font-medium tracking-wider text-mut">
-          {isLatest ? 'Today' : shortDay(day)}
+          {isLatest ? 'Today' : formatDayShort(day)}
         </span>
       </div>
 
       <button
         type="button"
         onClick={onOpenRecovery}
-        aria-label={`Open Recovery for ${shortDay(day)}`}
+        aria-label={`Open Recovery for ${formatDayShort(day)}`}
         className="flex h-16 items-end justify-between text-left outline-none focus-visible:ring-2 focus-visible:ring-ac"
       >
         <span role="group" aria-label={spoken} className="flex h-16 items-center">

@@ -5,7 +5,7 @@ import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { DemoDay, ReadinessContributor, ReadinessContributorEffect } from '@/lib/demo';
 import { cn } from '@/lib/utils';
-import { formatDuration } from './format';
+import { formatDuration } from '@/lib/format';
 
 type Row = {
   label: string;

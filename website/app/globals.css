@@ -70,6 +70,8 @@
   --radius-pill: var(--r-pill);
 
   --text-caption: var(--fs-caption);
+  --text-tiny: var(--fs-tiny);
+  --text-xs: var(--fs-xs);
   --text-sm: var(--fs-sm);
   --text-label: var(--fs-label);
   --text-body: var(--fs-body);
@@ -81,6 +83,9 @@
   --text-h1: var(--fs-h1);
   --text-num-28: var(--fs-num-28);
   --text-num-34: var(--fs-num-34);
+  --text-num-36: var(--fs-num-36);
+  --text-num-60: var(--fs-num-60);
+  --text-num-76: var(--fs-num-76);
   --text-verdict: var(--fs-verdict);
   --text-display: var(--fs-display);
   --text-hero: var(--fs-hero);

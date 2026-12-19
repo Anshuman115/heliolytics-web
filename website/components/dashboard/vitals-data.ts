@@ -1,5 +1,5 @@
 import type { CompactSeries, DemoDay } from '@/lib/demo';
-import { formatDayLong, formatDayShort } from './format';
+import { clockAt, formatDayLong, formatDayShort, minuteOf } from '@/lib/format';
 
 /** An offset point of a compact series, placed on the clock: `minute` is minutes after midnight. */
 export type ClockPoint = { minute: number; clock: string; value: number };
@@ -14,31 +14,15 @@ export type RangePoint = {
   note?: string;
 };
 
-/**
- * Minutes after midnight from an IST timestamp, read from the string so no
- * time zone applies. `2026-12-20T07:30:00+05:30` is 450.
- */
-export function minutesOf(iso: string): number {
-  return Number(iso.slice(11, 13)) * 60 + Number(iso.slice(14, 16));
-}
-
-/** `07:30` for 450 minutes; wraps past midnight, so -120 reads `22:00`. */
-export function clockLabel(minute: number): string {
-  const local = ((minute % 1440) + 1440) % 1440;
-  const hours = String(Math.floor(local / 60)).padStart(2, '0');
-  const minutes = String(local % 60).padStart(2, '0');
-  return `${hours}:${minutes}`;
-}
-
 /** A compact series as clock points, keeping every sample. */
 export function clockPoints(series: CompactSeries): ClockPoint[] {
-  const start = minutesOf(series.start);
+  const start = minuteOf(series.start);
   const points: ClockPoint[] = [];
   series.offsets.forEach((offset, index) => {
     const value = series.values[index];
     if (value === undefined) return;
     const minute = start + offset;
-    points.push({ minute, clock: clockLabel(minute), value });
+    points.push({ minute, clock: clockAt(minute), value });
   });
   return points;
 }

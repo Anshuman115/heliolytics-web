@@ -90,21 +90,16 @@ export function StrapScreen({ onBack }: { onBack: (() => void) | null }) {
         <div
           className={`flex flex-col gap-3 rounded-card bg-ink ${compact ? 'px-[18px] py-4' : 'px-[22px] py-5'}`}
         >
-          <div
-            className="flex items-center justify-between gap-2 font-bold tracking-caps text-mut uppercase"
-            style={{ fontSize: 'var(--fs-tiny)' }}
-          >
+          <div className="flex items-center justify-between gap-2 text-tiny font-bold tracking-caps text-mut uppercase">
             <span className="truncate">{STRAP_LABEL}</span>
             <span>Battery</span>
           </div>
 
           <div className={`flex items-end gap-2 ${level === null ? 'h-9' : compact ? 'h-[76px]' : 'h-[86px]'}`}>
             <span
-              className="leading-none font-bold tracking-num text-bg"
-              style={{
-                fontSize:
-                  level === null ? 'var(--fs-num-36)' : compact ? 'var(--fs-num-76)' : 'var(--fs-display)',
-              }}
+              className={`leading-none font-bold tracking-num text-bg ${
+                level === null ? 'text-num-36' : compact ? 'text-num-76' : 'text-display'
+              }`}
             >
               {level === null ? 'Unknown' : level}
             </span>
@@ -163,10 +158,7 @@ export function StrapScreen({ onBack }: { onBack: (() => void) | null }) {
                 aria-label="Sync progress"
                 className={`h-2 rounded-xs bg-well ${reduced ? '[&_[data-slot=progress-indicator]]:transition-none' : ''}`}
               />
-              <div
-                className="flex h-[13px] items-center justify-between text-mut"
-                style={{ fontSize: 'var(--fs-xs)' }}
-              >
+              <div className="flex h-[13px] items-center justify-between text-xs text-mut">
                 <span>{pct}% pulled</span>
                 {eta !== null && <span>≈ {eta} min</span>}
               </div>

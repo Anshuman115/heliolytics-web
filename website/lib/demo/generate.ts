@@ -147,26 +147,58 @@ function buildMovement(date: string, index: number, rng: () => number): Movement
   const movement: Movement[] = [];
   for (let n = 0; n < count; n += 1) {
     const durationMin = 8 + Math.round(rng() * 27);
+    const steps = Math.round(durationMin * (85 + rng() * 65));
+    const calories = Math.round(durationMin * (4 + rng() * 3));
+    const min = 72 + Math.round(rng() * 20);
+    const avg = min + 15 + Math.round(rng() * 20);
+    const max = avg + 12 + Math.round(rng() * 15);
     movement.push({
       id: `movement-${index}-${n}`,
       kind: (index + n) % 2 === 0 ? 'Walk' : 'Run',
       start: isoAt(date, 8 * 60 + n * 170 + Math.round(rng() * 50)),
       durationMin,
-      steps: Math.round(durationMin * (85 + rng() * 65)),
+      steps,
+      calories,
+      hr: { min, avg, max },
     });
   }
   return movement;
 }
 
-function buildHeartRate(date: string, rng: () => number): CompactSeries {
+/** Minutes after midnight of an IST timestamp, read from the string. */
+function clockMinutes(iso: string): number {
+  return Number(iso.slice(11, 13)) * 60 + Number(iso.slice(14, 16));
+}
+
+/**
+ * The day's five-minute heart rate. A workout lifts the samples inside its
+ * window around the workout's own minimum, average and peak, so the line, the
+ * zone split and the workout's key stats tell the same story.
+ */
+function buildHeartRate(date: string, workouts: readonly Workout[], rng: () => number): CompactSeries {
   const offsets: number[] = [];
   const values: number[] = [];
   for (let point = 0; point < 288; point += 1) {
-    const hour = (point * 5) / 60;
+    const offset = point * 5;
+    const hour = offset / 60;
     const base = hour >= 7 ? 66 : 54;
     const drift = 9 * Math.sin((point / 288) * Math.PI * 2);
-    offsets.push(point * 5);
-    values.push(Math.round(base + drift + rng() * 10));
+    const rest = base + drift + rng() * 10;
+
+    let value = rest;
+    for (const workout of workouts) {
+      const start = clockMinutes(workout.start);
+      const share = (offset - start) / workout.durationMin;
+      if (share < 0 || share >= 1) continue;
+      const ramp = Math.min(1, share / 0.15) * Math.min(1, (1 - share) / 0.1);
+      const climb = workout.hr.min + (workout.hr.avg - workout.hr.min) * ramp;
+      const wave = Math.sin(share * Math.PI * 5) * (workout.hr.max - workout.hr.avg) * ramp;
+      value = clamp(climb + wave, workout.hr.min, workout.hr.max);
+      break;
+    }
+
+    offsets.push(offset);
+    values.push(Math.round(value));
   }
   return { start: isoAt(date, 0), offsets, values };
 }
@@ -360,7 +392,7 @@ function buildDay(date: string, index: number, seed: number, baselineNights: num
     sleep,
     workouts,
     movement,
-    heartRate: buildHeartRate(date, hrRng),
+    heartRate: buildHeartRate(date, workouts, hrRng),
     hrv,
     sdnn,
     respiration,

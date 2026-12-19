@@ -5,7 +5,7 @@ import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-f
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import type { ChartConfig } from '@/components/ui/chart';
 import type { DemoDay } from '@/lib/demo';
-import { formatDayLong, formatDayShort } from './format';
+import { formatDayLong, formatDayShort } from '@/lib/format';
 
 type Point = { date: string; tick: string; dateLabel: string; value: number | null };
 

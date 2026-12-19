@@ -6,15 +6,15 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import type { DemoDataset } from '@/lib/demo';
 import { dayAt, useDemoDataset } from '@/lib/store';
-import { toneForVerdict } from '../format';
+import { toneForVerdict } from '../labels';
 import { PhoneNumber } from '../phone-number';
 import { Caption } from '../today/today-card';
 
 export { Caption };
 
 /** The app's `data-tone` attribute: off days swap the accent for amber on this screen. */
-export function toneAttr(tone: 'on' | 'off'): { 'data-tone'?: 'off' } {
-  return tone === 'off' ? { 'data-tone': 'off' } : {};
+export function toneAttr(tone: 'on' | 'off'): { 'data-tone': 'on' | 'off' } {
+  return { 'data-tone': tone };
 }
 
 /** The day tone of a day, for a screen that sets its own. */

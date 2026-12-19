@@ -10,7 +10,7 @@ import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import { addDays, type DemoDataset } from '@/lib/demo';
 import { dayAt, demoActions, useDemoDataset } from '@/lib/store';
 import { nightVitalsView, sleepScoreView, trendsView, yourNormalView } from '@/lib/views';
-import { longDay, shortDay } from '../format';
+import { formatDayLong, formatDayShort } from '@/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { Caption, Card, DetailFrame, EmptyBox } from './common';
 
@@ -42,7 +42,7 @@ function stripDays(dataset: DemoDataset): StripDay[] {
       date,
       hrv,
       kind,
-      spoken: `${longDay(date)}, HRV ${hrv === null ? 'no reading' : `${Math.round(hrv)} ms`}`,
+      spoken: `${formatDayLong(date)}, HRV ${hrv === null ? 'no reading' : `${Math.round(hrv)} ms`}`,
     };
   });
 }
@@ -126,7 +126,7 @@ export function HrvScreen({ day, onBack }: HrvScreenProps) {
   const points =
     trendValue?.points.map((point) => ({
       date: point.date,
-      label: shortDay(point.date),
+      label: formatDayShort(point.date),
       value: point.value,
     })) ?? [];
   const known = points.flatMap((point) => (point.value === null ? [] : [point.value]));
@@ -171,7 +171,7 @@ export function HrvScreen({ day, onBack }: HrvScreenProps) {
       </div>
 
       <Card className="gap-2 px-5 py-4">
-        <Caption>{`HRV · ${selected === latest ? 'Last night' : longDay(selected).toUpperCase()}`}</Caption>
+        <Caption>{`HRV · ${selected === latest ? 'Last night' : formatDayLong(selected).toUpperCase()}`}</Caption>
         <div className="flex items-end justify-between gap-2">
           <span className="flex items-end gap-1.5">
             {reading === null ? (
@@ -203,8 +203,8 @@ export function HrvScreen({ day, onBack }: HrvScreenProps) {
       {trendValue !== null && known.length > 0 ? (
         <ChartFrame
           title="Seven nights"
-          description={`HRV to ${shortDay(selected)}${low !== null && high !== null ? `, usual band ${Math.round(low)}–${Math.round(high)}` : ''}`}
-          summary={`HRV for the seven nights to ${longDay(selected)}: ${known.length} readings, from ${Math.min(...known)} to ${Math.max(...known)} ms.`}
+          description={`HRV to ${formatDayShort(selected)}${low !== null && high !== null ? `, usual band ${Math.round(low)}–${Math.round(high)}` : ''}`}
+          summary={`HRV for the seven nights to ${formatDayLong(selected)}: ${known.length} readings, from ${Math.min(...known)} to ${Math.max(...known)} ms.`}
           config={CHART_CONFIG}
           className="px-4 py-3.5"
           chartClassName="h-32"

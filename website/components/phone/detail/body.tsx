@@ -7,11 +7,10 @@ import type { ChartConfig } from '@/components/ui/chart';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import type { DemoDataset } from '@/lib/demo';
 import { stressZone } from '@/lib/demo';
+import { clockAt, count, decimal, formatDayLong } from '@/lib/format';
 import { dayAt, demoActions, useDemoDataset } from '@/lib/store';
 import { energyView, nightVitalsView, stressView, yourNormalView } from '@/lib/views';
-import { longDay } from '../format';
 import { PhoneNumber } from '../phone-number';
-import { clockAt, grouped } from './format';
 import { Caption, Card, DetailFrame, EmptyBox, HandNote, SectionHead } from './common';
 
 const HEART_CONFIG = { value: { label: 'Heart rate', color: 'var(--dg)' } } satisfies ChartConfig;
@@ -118,15 +117,13 @@ function vitalsFor(dataset: DemoDataset, day: string) {
   const zone = stressValue === null ? null : stressZone(stressValue.average);
   const zoneWord = zone === null ? null : zone === 'low' ? 'Low' : zone === 'medium' ? 'Medium' : 'High';
 
-  const stringOf = (value: number | null | undefined, digits = 0) =>
-    value === null || value === undefined ? '—' : value.toFixed(digits);
   const deviation = record?.skinTemperature.deviation ?? null;
 
   const rows: Omit<VitalEntry, 'tone' | 'caption'>[] = [
-    { label: 'Breath', value: record?.respiration ?? null, text: stringOf(record?.respiration, 1), unit: 'rpm' },
-    { label: 'SpO2', value: opened?.spo2.value ?? null, text: stringOf(opened?.spo2.value), unit: '%' },
-    { label: 'RHR', value: opened?.restingHr ?? null, text: stringOf(opened?.restingHr), unit: 'bpm' },
-    { label: 'HRV', value: opened?.hrv ?? null, text: stringOf(opened?.hrv), unit: 'ms' },
+    { label: 'Breath', value: record?.respiration ?? null, text: decimal(record?.respiration, 1), unit: 'rpm' },
+    { label: 'SpO2', value: opened?.spo2.value ?? null, text: decimal(opened?.spo2.value), unit: '%' },
+    { label: 'RHR', value: opened?.restingHr ?? null, text: decimal(opened?.restingHr), unit: 'bpm' },
+    { label: 'HRV', value: opened?.hrv ?? null, text: decimal(opened?.hrv), unit: 'ms' },
     {
       label: 'Temp',
       value: deviation,
@@ -134,7 +131,7 @@ function vitalsFor(dataset: DemoDataset, day: string) {
       prefix: deviation === null ? undefined : deviation > 0 ? '+' : deviation < 0 ? '−' : '',
       unit: '°',
     },
-    { label: 'Stress', value: stressValue?.average ?? null, text: stringOf(stressValue?.average) },
+    { label: 'Stress', value: stressValue?.average ?? null, text: decimal(stressValue?.average) },
   ];
 
   const banded = (label: string) => label === 'Breath' || label === 'RHR' || label === 'HRV' || label === 'Temp';
@@ -190,7 +187,7 @@ export function BodyScreen({ day, onBack }: BodyScreenProps) {
   const energyLevel = energy.status === 'ok' ? energy.value.now : null;
   if (!record || record.steps === null) {
     return (
-      <DetailFrame day={day} title="Body" subtitle={longDay(day)} onBack={onBack}>
+      <DetailFrame day={day} title="Body" subtitle={formatDayLong(day)} onBack={onBack}>
         <Card className="items-center gap-3 px-4 py-8">
           <span aria-hidden className="grid grid-cols-10 gap-1.5">
             {Array.from({ length: 30 }, (_, index) => (
@@ -198,7 +195,7 @@ export function BodyScreen({ day, onBack }: BodyScreenProps) {
             ))}
           </span>
           <HandNote className="text-h3">No body data</HandNote>
-          <p className="text-sm text-mut">{longDay(day)} has no readings.</p>
+          <p className="text-sm text-mut">{formatDayLong(day)} has no readings.</p>
           <button
             type="button"
             onClick={() => demoActions.phonePush({ id: 'strap' })}
@@ -248,7 +245,7 @@ export function BodyScreen({ day, onBack }: BodyScreenProps) {
     <DetailFrame
       day={day}
       title="Body"
-      subtitle={`${longDay(day)}${energyLevel === null ? '' : ` · ${energyLevel}%`}`}
+      subtitle={`${formatDayLong(day)}${energyLevel === null ? '' : ` · ${energyLevel}%`}`}
       onBack={onBack}
       actions={
         <span aria-hidden className="flex size-8 items-center justify-center rounded-xl bg-card text-mut">
@@ -319,8 +316,8 @@ export function BodyScreen({ day, onBack }: BodyScreenProps) {
       {points.length > 0 && stats ? (
         <ChartFrame
           title="Minute heart rate"
-          description={`Avg ${stats.avg} bpm · Min ${stats.min} · Max ${stats.max} · Pts ${grouped(stats.count)}`}
-          summary={`Heart rate through ${longDay(day)}: ${stats.count} five-minute readings, from ${stats.min} to ${stats.max} bpm.`}
+          description={`Avg ${stats.avg} bpm · Min ${stats.min} · Max ${stats.max} · Pts ${count(stats.count)}`}
+          summary={`Heart rate through ${formatDayLong(day)}: ${stats.count} five-minute readings, from ${stats.min} to ${stats.max} bpm.`}
           config={HEART_CONFIG}
           className="px-4 py-3.5"
           chartClassName="h-32"

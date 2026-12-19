@@ -30,6 +30,22 @@ describe('stressView', () => {
     }
   });
 
+  it('folds each hour from its two half-hour means and ends on the last reading', () => {
+    const value = okValue(stressView(post, ANCHOR));
+    expect(value.hours).toHaveLength(24);
+    for (let hour = 0; hour < 24; hour += 1) {
+      const pair = value.halfHours.filter((entry) => Math.floor(entry.slot / 2) === hour);
+      const known = pair.flatMap((entry) => (entry.value === null ? [] : [entry.value]));
+      if (known.length === 0) {
+        expect(value.hours[hour]).toBeNull();
+      } else {
+        expect(value.hours[hour]).toBeCloseTo(known.reduce((sum, entry) => sum + entry, 0) / known.length);
+      }
+    }
+    expect(value.latestHour).toBe(21);
+    expect(value.hours[23]).toBeNull();
+  });
+
   it('keeps the half-hour mean close to the day average', () => {
     const value = okValue(stressView(post, ANCHOR));
     const filled = value.halfHours.filter((point) => point.value !== null);

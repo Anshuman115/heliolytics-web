@@ -14,7 +14,7 @@ import {
   useDemoState,
   windowDays,
 } from '@/lib/store';
-import { formatDayShort } from './format';
+import { formatDayShort } from '@/lib/format';
 import { READINESS_STATUS } from './readiness-status';
 
 const STRIP_DAYS = 7;

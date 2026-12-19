@@ -1,9 +1,9 @@
 'use client';
 
-import { clockTime } from '@/components/charts/hypnogram';
 import type { SleepSession } from '@/lib/demo';
+import { clockTime, formatDuration } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { formatDuration } from './format';
+import { asleepMinutes } from '@/lib/views';
 
 const STAGE_ROWS: { label: string; fill: string; pick: (session: SleepSession) => number }[] = [
   { label: 'Light', fill: 'bg-dl', pick: (session) => session.stages.light },
@@ -36,7 +36,7 @@ function NapStages({ session }: { session: SleepSession }) {
 
 /** The night's naps, listed apart from the main session; naps carry no score. */
 export function SleepNaps({ naps }: { naps: readonly SleepSession[] }) {
-  const asleep = naps.reduce((sum, nap) => sum + nap.stages.deep + nap.stages.light + nap.stages.rem, 0);
+  const asleep = naps.reduce((sum, nap) => sum + asleepMinutes(nap), 0);
   return (
     <section aria-label="Naps" className="flex min-w-0 flex-col gap-3 rounded-card bg-card p-4 md:p-5">
       <div className="flex items-baseline justify-between gap-3">

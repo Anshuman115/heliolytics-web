@@ -11,9 +11,9 @@ import {
 } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import type { DemoDataset } from '@/lib/demo';
-import { averageKnown, dayAt, demoActions, rangeDays, useDemoDataset, windowDays } from '@/lib/store';
-import { trendsView } from '@/lib/views';
-import { clockTime, count, load, longDay, shortDay } from '../format';
+import { dayAt, demoActions, useDemoDataset, windowDays } from '@/lib/store';
+import { loadView, trendsView } from '@/lib/views';
+import { clockTime, count, decimal, formatDayLong, formatDayShort } from '@/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { usePhonePortal } from '../phone-portal';
 import { Caption, Card, DetailFrame, EmptyBox, SectionHead, StatTile, toneAttr, toneOf } from './common';
@@ -109,7 +109,7 @@ function LoadTrend({ dataset, day, period }: { dataset: DemoDataset; day: string
   const points = trend.value.points;
   const max = Math.max(1, ...points.map((point) => point.value ?? 0));
   const known = points.filter((point) => point.value !== null);
-  const spoken = `Load: ${known.length} of ${points.length} values, highest ${known.length > 0 ? load(Math.max(...known.map((point) => point.value ?? 0))) : 'none'}.`;
+  const spoken = `Load: ${known.length} of ${points.length} values, highest ${known.length > 0 ? decimal(Math.max(...known.map((point) => point.value ?? 0)), 1) : 'none'}.`;
 
   return (
     <div className="flex flex-col gap-2">
@@ -136,8 +136,8 @@ function LoadTrend({ dataset, day, period }: { dataset: DemoDataset; day: string
         </div>
       ) : (
         <div className="flex justify-between text-caption text-mut">
-          <span>{shortDay(points[0]?.date ?? day)}</span>
-          <span>{shortDay(points[points.length - 1]?.date ?? day)}</span>
+          <span>{formatDayShort(points[0]?.date ?? day)}</span>
+          <span>{formatDayShort(points[points.length - 1]?.date ?? day)}</span>
         </div>
       )}
       <p className="sr-only">{spoken}</p>
@@ -156,9 +156,11 @@ export function DayScreen({ day, onBack }: DayScreenProps) {
   const tone = toneOf(dataset, day);
   const latest = dataset.anchor;
 
-  const value = record?.trimp ?? null;
-  const average = averageKnown(rangeDays(dataset, day, 30).map((entry) => entry.trimp));
-  const bigDay = value !== null && average !== null && value > average * 1.5;
+  const load = loadView(dataset, day);
+  const loadDay = load.status === 'ok' ? load.value : null;
+  const value = loadDay?.trimp ?? null;
+  const average = loadDay?.average ?? null;
+  const bigDay = loadDay?.bigDay ?? false;
   const steps = record?.steps ?? null;
   const kcal = record?.workoutCalories ?? null;
 
@@ -189,7 +191,7 @@ export function DayScreen({ day, onBack }: DayScreenProps) {
     <>
       <DetailFrame
         day={day}
-        title={longDay(day)}
+        title={formatDayLong(day)}
         onBack={onBack}
         actions={
           <button
@@ -231,9 +233,9 @@ export function DayScreen({ day, onBack }: DayScreenProps) {
               <span className="text-display leading-none font-bold tracking-num text-dim">—</span>
             ) : (
               <PhoneNumber
-                value={load(value)}
+                value={decimal(value, 1)}
                 fontSize={86}
-                label={`Training load ${load(value)}`}
+                label={`Training load ${decimal(value, 1)}`}
                 className="text-display leading-none font-bold tracking-num text-ink"
               />
             )}
@@ -243,9 +245,9 @@ export function DayScreen({ day, onBack }: DayScreenProps) {
                 <span className="text-value leading-none font-bold text-mut">—</span>
               ) : (
                 <PhoneNumber
-                  value={load(average)}
+                  value={decimal(average, 1)}
                   fontSize={19}
-                  label={`30-day average ${load(average)}`}
+                  label={`30-day average ${decimal(average, 1)}`}
                   className="text-value leading-none font-bold text-mut"
                 />
               )}

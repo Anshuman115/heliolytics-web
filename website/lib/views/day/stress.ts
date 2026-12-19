@@ -25,6 +25,10 @@ export type StressDay = {
   /** Minutes the zones cover: 960 across the waking window. */
   minutesCounted: number;
   halfHours: StressHalfHour[];
+  /** The 24 hourly means of the half hours; an hour with no reading is null. */
+  hours: (number | null)[];
+  /** The last hour with a reading, 0-23; null when the day has none. */
+  latestHour: number | null;
 };
 
 const SALT = 0x53545253;
@@ -115,6 +119,19 @@ export function stressView(dataset: DemoDataset, day: string): ViewResult<Stress
     };
   });
 
+  const hours: (number | null)[] = Array.from({ length: 24 }, (_, hour) => {
+    const known = halfHours.flatMap((entry) =>
+      Math.floor(entry.slot / 2) === hour && entry.value !== null ? [entry.value] : [],
+    );
+    return known.length === 0 ? null : known.reduce((sum, value) => sum + value, 0) / known.length;
+  });
+  let latestHour: number | null = null;
+  for (let hour = 23; hour >= 0; hour -= 1) {
+    if (hours[hour] === null) continue;
+    latestHour = hour;
+    break;
+  }
+
   return {
     status: 'ok',
     value: {
@@ -122,6 +139,8 @@ export function stressView(dataset: DemoDataset, day: string): ViewResult<Stress
       zones,
       minutesCounted: zones.low + zones.medium + zones.high,
       halfHours,
+      hours,
+      latestHour,
     },
   };
 }

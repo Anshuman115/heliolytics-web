@@ -1,10 +1,11 @@
 'use client';
 
-import { Hypnogram, clockTime, stageTimeline } from '@/components/charts/hypnogram';
+import { Hypnogram, stageTimeline } from '@/components/charts/hypnogram';
 import type { SleepSession } from '@/lib/demo';
+import { clockTime, formatDayShort, formatDuration, splitMinutes } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { asleepMinutes } from '@/lib/views';
 import { TriangleAlert } from 'lucide-react';
-import { formatDayShort, formatDuration, splitMinutes } from './format';
 import { Value } from './value';
 
 type StageRow = { label: string; minutes: number; fill: string };
@@ -29,7 +30,7 @@ function Meta({ label, value }: { label: string; value: string }) {
 export function SleepNight({ session, date }: { session: SleepSession; date: string }) {
   const rows: StageRow[] = STAGE_ROWS.map((row) => ({ label: row.label, fill: row.fill, minutes: row.pick(session) }));
   const longest = Math.max(1, ...rows.map((row) => row.minutes));
-  const asleep = rows.slice(0, 3).reduce((sum, row) => sum + row.minutes, 0);
+  const asleep = asleepMinutes(session);
   const { hours, minutes } = splitMinutes(asleep);
   const { cutAt } = stageTimeline(session);
 

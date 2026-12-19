@@ -2,7 +2,8 @@
 
 import { useMemo } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { hashSeed, isoAt, mulberry32, type SleepSession, type SleepStages } from '@/lib/demo';
+import { hashSeed, mulberry32, type SleepSession, type SleepStages } from '@/lib/demo';
+import { clockAt as clockFromMinutes, minuteOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 /** The four stages, top to bottom as the app's Night timeline draws them. */
@@ -54,17 +55,6 @@ const CYCLE_MIN = 90;
 
 /** Share of a truncated night the recorded stages are drawn over. */
 const TRUNCATED_SPAN = 0.7;
-
-/** `23:40`, from an IST timestamp, read from the string so no time zone applies. */
-export function clockTime(iso: string): string {
-  return iso.slice(11, 16);
-}
-
-/** `06:12`, `offset` minutes after an IST timestamp. */
-function clockAt(start: string, offset: number): string {
-  const fromMidnight = Number(start.slice(11, 13)) * 60 + Number(start.slice(14, 16));
-  return clockTime(isoAt(start.slice(0, 10), fromMidnight + offset));
-}
 
 function seedOf(session: SleepSession): number {
   const parts = [session.timeInBed, session.stages.deep, session.stages.light, session.stages.rem, session.stages.wake];
@@ -171,11 +161,13 @@ export function stageTimeline(session: SleepSession): StageTimeline {
   const span = Math.max(1, Math.round(total * (session.truncated ? TRUNCATED_SPAN : 1)));
   const minutes = stagePattern(span, Math.max(1, Math.min(6, Math.round(span / CYCLE_MIN))), mulberry32(seedOf(session)));
   repair(minutes, timelineTargets(session.stages, span));
-  const cutAt = session.truncated ? clockAt(session.start, span) : null;
+  const startMinute = minuteOf(session.start);
+  const clockOffset = (offset: number) => clockFromMinutes(startMinute + offset);
+  const cutAt = session.truncated ? clockOffset(span) : null;
   return {
     segments: segmentsOf(minutes),
     span,
-    clocks: [0, 1 / 3, 2 / 3, 1].map((share) => clockAt(session.start, Math.round(span * share))),
+    clocks: [0, 1 / 3, 2 / 3, 1].map((share) => clockOffset(Math.round(span * share))),
     cutAt,
   };
 }
@@ -220,8 +212,8 @@ export function Hypnogram({ session, compact = false }: { session: SleepSession;
           const left = x(segment.from);
           const width = Math.max(1.5, x(segment.to) - left - 0.75);
           const length = segment.to - segment.from;
-          const from = clockAt(session.start, segment.from);
-          const to = clockAt(session.start, segment.to);
+          const from = clockFromMinutes(minuteOf(session.start) + segment.from);
+          const to = clockFromMinutes(minuteOf(session.start) + segment.to);
           return (
             <Tooltip key={`${segment.stage}-${segment.from}`}>
               <TooltipTrigger asChild>

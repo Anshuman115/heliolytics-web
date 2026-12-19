@@ -11,11 +11,10 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import type { DemoDataset, Readiness, ReadinessContributor, ReadinessVerdict } from '@/lib/demo';
-import { dayAt, demoActions, minutesAsleep, overviewAverages, rangeDays, useDemoDataset } from '@/lib/store';
-import { nightVitalsView } from '@/lib/views';
-import { duration, load, shortDay } from '../format';
+import { dayAt, demoActions, minutesAsleep, useDemoDataset } from '@/lib/store';
+import { nightVitalsView, recoveryBaselineView } from '@/lib/views';
+import { compactDuration, decimal, formatDayShort, formatDurationPadded } from '@/lib/format';
 import { PhoneNumber } from '../phone-number';
-import { compactDuration, decimal } from './format';
 import { Caption, Card, DashRow, DetailFrame, EmptyBox, HandNote, SectionHead, WellPill } from './common';
 
 const CALIBRATION_NIGHTS = 14;
@@ -34,7 +33,7 @@ const CONTRIBUTOR: Record<
   hrv: { label: 'HRV', unit: 'ms', icon: Activity, format: (value) => String(Math.round(value)) },
   sleep: { label: 'Sleep', icon: Moon, format: compactDuration },
   sleeping_hr: { label: 'Resting HR', unit: 'bpm', icon: HeartPulse, format: (value) => String(Math.round(value)) },
-  load: { label: 'Load', icon: TrendingUp, format: (value) => load(value) },
+  load: { label: 'Load', icon: TrendingUp, format: (value) => decimal(value, 1) },
 };
 
 const EFFECT_WORD = { positive: 'Helping', neutral: 'Even', negative: 'Holding back' } as const;
@@ -144,7 +143,7 @@ function RawSignals({ dataset, day }: { dataset: DemoDataset; day: string }) {
       unit: 'bpm',
     },
     { label: 'Breath', value: decimal(record?.respiration ?? null, 1), unit: 'rpm' },
-    { label: 'Sleep', value: asleep === null ? '—' : duration(asleep), unit: '' },
+    { label: 'Sleep', value: asleep === null ? '—' : formatDurationPadded(asleep), unit: '' },
   ];
   return (
     <Card className="gap-1 px-4 py-4">
@@ -252,7 +251,7 @@ function StrapRead() {
 function WordHero({ day, word, note, chip }: { day: string; word: string; note?: string; chip?: string }) {
   return (
     <Card className="gap-2 px-5 py-4">
-      <SectionHead right={<span className="text-caption text-mut">{shortDay(day)}</span>}>
+      <SectionHead right={<span className="text-caption text-mut">{formatDayShort(day)}</span>}>
         <Caption>Recovery</Caption>
       </SectionHead>
       <div className="flex items-center justify-between gap-2">
@@ -278,7 +277,9 @@ export function RecoveryScreen({ day, onBack }: RecoveryScreenProps) {
   const readiness: Readiness | undefined = record?.readiness;
   const status = readiness?.status;
   const scored = status === 'scored' && readiness?.score !== null;
-  const average = overviewAverages(rangeDays(dataset, day, 30)).readiness;
+  const baselineResult = recoveryBaselineView(dataset, day);
+  const baseline = baselineResult.status === 'ok' ? baselineResult.value : null;
+  const average = baseline?.average ?? null;
   const push = (id: string) => demoActions.phonePush({ id, params: { day } });
 
   if (scored && readiness && readiness.score !== null) {
@@ -301,7 +302,7 @@ export function RecoveryScreen({ day, onBack }: RecoveryScreenProps) {
         }
       >
         <Card className="gap-2 px-5 py-4">
-          <SectionHead right={<span className="text-caption text-mut">{shortDay(day)}</span>}>
+          <SectionHead right={<span className="text-caption text-mut">{formatDayShort(day)}</span>}>
             <Caption>Recovery</Caption>
           </SectionHead>
           <div className="flex items-center justify-between gap-3">
@@ -338,7 +339,7 @@ export function RecoveryScreen({ day, onBack }: RecoveryScreenProps) {
 
         <BaselineCard average={average} score={readiness.score} head={average === null ? undefined : `${average} avg`} />
 
-        <StatusCard text={`${readiness.baselineNights} nights scored.`} flags={heldBackFlags(readiness)} />
+        <StatusCard text={`${baseline?.nightsScored ?? 0} nights scored.`} flags={heldBackFlags(readiness)} />
 
         <StrapRead />
       </DetailFrame>
@@ -374,7 +375,7 @@ export function RecoveryScreen({ day, onBack }: RecoveryScreenProps) {
   return (
     <DetailFrame day={day} title="Recovery" onBack={onBack}>
       <Card className="gap-2 px-5 py-4">
-        <SectionHead right={<span className="text-caption text-mut">{shortDay(day)}</span>}>
+        <SectionHead right={<span className="text-caption text-mut">{formatDayShort(day)}</span>}>
           <Caption>Recovery</Caption>
         </SectionHead>
         <span className="text-h1 leading-none font-bold tracking-num text-ink">Nothing stored</span>

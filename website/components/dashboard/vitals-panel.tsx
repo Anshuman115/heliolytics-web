@@ -2,7 +2,7 @@
 
 import { dayAt, rangeDays, useDemoDataset, useDemoState } from '@/lib/store';
 import { nightVitalsView } from '@/lib/views';
-import { formatDayLong } from './format';
+import { formatDayLong } from '@/lib/format';
 import { VitalsHeartRate, VitalsSeriesCharts, VitalsSkinTemperature } from './vitals-charts';
 import { VitalsChips } from './vitals-chips';
 

@@ -2,9 +2,9 @@
 
 import { TrendingUp } from 'lucide-react';
 import type { DemoDataset } from '@/lib/demo';
-import { sleepScoreView } from '@/lib/views';
+import { asleepMinutes, sleepScoreView } from '@/lib/views';
 import { dayAt, windowDays } from '@/lib/store';
-import { clockTime, count, duration, load } from '../format';
+import { clockTime, count, decimal, formatDurationPadded } from '@/lib/format';
 import { Caption, Chip } from './today-card';
 
 export type SleepLoadProps = {
@@ -30,9 +30,9 @@ export function SleepLoad({ dataset, day, onOpenNight, onOpenSteps }: SleepLoadP
   const record = dayAt(dataset, day);
   const main = record?.sleep.main ?? null;
   const score = sleepScoreView(dataset, day);
-  const asleep = main ? main.stages.deep + main.stages.light + main.stages.rem : null;
+  const asleep = main ? asleepMinutes(main) : null;
   const pending = record?.readiness.status === 'pending';
-  const sleepWord = main ? duration(asleep) : pending ? 'Not yet' : record ? 'Not worn' : 'No session';
+  const sleepWord = main ? formatDurationPadded(asleep) : pending ? 'Not yet' : record ? 'Not worn' : 'No session';
   const sleepFoot = main
     ? `${clockTime(main.start)} – ${clockTime(main.end)}`
     : pending
@@ -82,7 +82,7 @@ export function SleepLoad({ dataset, day, onOpenNight, onOpenSteps }: SleepLoadP
       <button
         type="button"
         onClick={onOpenSteps}
-        aria-label={`Load: ${record?.steps == null ? 'no steps' : `${count(record.steps)} steps`}, training load ${load(record?.trimp)}`}
+        aria-label={`Load: ${record?.steps == null ? 'no steps' : `${count(record.steps)} steps`}, training load ${decimal(record?.trimp, 1)}`}
         className="flex min-h-[118px] flex-col gap-2.5 rounded-card bg-card px-3 py-3.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ac"
       >
         <span className="flex h-[19px] items-center justify-between">
@@ -104,7 +104,7 @@ export function SleepLoad({ dataset, day, onOpenNight, onOpenSteps }: SleepLoadP
             />
           ))}
         </span>
-        <span className="text-caption text-mut">TRIMP {load(record?.trimp)}</span>
+        <span className="text-caption text-mut">TRIMP {decimal(record?.trimp, 1)}</span>
       </button>
     </div>
   );

@@ -6,7 +6,7 @@ import { SlidingNumber } from '@/components/motion/sliding-number';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import { SYNC_KINDS } from '@/lib/demo';
 import { useDemoDataset, useDemoState } from '@/lib/store';
-import { count } from '../format';
+import { count } from '@/lib/format';
 import { kindsDone, kindsPosition, syncedLine } from './copy';
 
 /**
@@ -46,8 +46,7 @@ export function SyncDetailsScreen({ onBack }: { onBack: (() => void) | null }) {
       <div className="flex items-end gap-2.5">
         <p
           role="group"
-          className="leading-none font-bold tracking-num text-ink"
-          style={{ fontSize: 'var(--fs-num-60)' }}
+          className="text-num-60 leading-none font-bold tracking-num text-ink"
           aria-label={`${done} of 16 kinds synced${chip ? `, ${chip}` : ''}`}
         >
           {reduced ? (

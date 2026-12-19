@@ -1,16 +1,13 @@
 'use client';
 
 import type { SleepSession } from '@/lib/demo';
+import { formatDayShort, formatDuration } from '@/lib/format';
 import { dayAt, rangeDays, useDemoDataset, useDemoState } from '@/lib/store';
+import { asleepMinutes } from '@/lib/views';
 import { DayPickerCard } from './day-picker-card';
-import { formatDayShort, formatDuration } from './format';
 import { SleepNaps } from './sleep-naps';
 import { SleepNight } from './sleep-night';
 import { SleepTrend } from './sleep-trend';
-
-function asleepMinutes(session: SleepSession): number {
-  return session.stages.deep + session.stages.light + session.stages.rem;
-}
 
 /** The day's sleep in three lines: the non-nap main session, the naps apart, and the whole day. */
 function SleepDayTotal({ main, naps, date }: { main: SleepSession; naps: readonly SleepSession[]; date: string }) {

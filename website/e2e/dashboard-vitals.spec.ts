@@ -122,6 +122,8 @@ test('a strap-off day inside the range stays a gap in every series chart', async
   let reached = false;
   for (let press = 0; press < 31 && !reached; press += 1) {
     await page.keyboard.press('ArrowRight');
+    // Wait for React to commit the new active point before reading the tooltip.
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const text = (await tooltip.textContent()) ?? '';
     if (text.includes(short(gap.date))) {
       expect(text).toContain('n/a');

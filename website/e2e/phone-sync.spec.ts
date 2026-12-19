@@ -132,8 +132,17 @@ test('J5 runs the stages in order, lands the post-sync morning and finds nothing
   await expect(screen(page).locator('[aria-current="date"]')).toHaveAttribute('aria-label', dotLabel(LATEST));
   const main = LATEST.sleep.main!;
   const asleep = main.stages.deep + main.stages.light + main.stages.rem;
-  await expect(phone(page).getByRole('button', { name: new RegExp(`^Sleep: ${duration(asleep)}`) })).toBeVisible();
+  const sleepButton = phone(page).getByRole('button', { name: new RegExp(`^Sleep: ${duration(asleep)}`) });
+  await expect(sleepButton).toBeVisible();
   await expect(phone(page).getByText('Scoring soon')).toHaveCount(0);
+
+  // The Night screen shows the night the sync just landed.
+  await sleepButton.click();
+  await expect(screen(page).getByRole('heading', { name: 'Night' })).toBeVisible();
+  await expect(screen(page).getByText(`${main.efficiency}% efficient`, { exact: false })).toBeVisible();
+  await expect(screen(page).getByRole('group', { name: 'Sleep cycle' })).toBeVisible();
+  await screen(page).getByRole('button', { name: 'Back' }).click();
+  await expect(phone(page).getByRole('button', { name: /^Sleep:/ })).toBeVisible();
 
   // A second sync connects and finds nothing new.
   await phone(page).getByRole('button', { name: /^Strap battery/ }).click();
@@ -238,14 +247,27 @@ test('reduced motion still runs every stage, with no beam', async ({ page }) => 
   await open(page);
   await expect(page.locator('[data-sync-beam]')).toHaveCount(0);
 
+  // Sample the visible stage and percentage, so no short stage can be missed.
+  await watchSync(page);
   await syncNow(page);
   const bar = progressBar(page);
   await expect(bar).toBeVisible();
-  await expect(screen(page).getByText('Connecting', { exact: true })).toBeVisible({ timeout: 5_000 });
-  await expect(screen(page).getByText('Syncing activity')).toBeVisible({ timeout: 5_000 });
   await expect(page.locator('[data-sync-beam]')).toHaveCount(0);
   const start = Number(await bar.getAttribute('aria-valuenow'));
   await expect.poll(async () => Number(await bar.getAttribute('aria-valuenow')), { timeout: 10_000 }).toBeGreaterThan(start);
   await expect(screen(page).getByText('Upload complete')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-sync-beam]')).toHaveCount(0);
+  const samples = await readSyncLog(page);
+  const first = (status: string) => samples.findIndex((sample) => sample.status === status);
+  expect(first('Connecting')).toBeGreaterThanOrEqual(0);
+  expect(first('Checking your key')).toBeGreaterThan(first('Connecting'));
+  let cursor = first('Checking your key');
+  for (const kind of SYNC_KINDS) {
+    const at = first(`Syncing ${kind.label.toLowerCase()}`);
+    expect(at, kind.label).toBeGreaterThan(cursor);
+    cursor = at;
+  }
+  expect(first('Uploading')).toBeGreaterThan(cursor);
+  expect(first('Synced just now')).toBeGreaterThan(first('Uploading'));
   await expect(screen(page).getByText('Synced just now').first()).toBeVisible();
 });

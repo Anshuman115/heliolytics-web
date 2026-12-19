@@ -14,7 +14,7 @@ import { YouScreens } from './groups/you-settings';
 import { PhonePortalContext } from './phone-portal';
 import { rootScreenFor, screenFor, type PhoneScreenDef } from './screen-registry';
 import { SyncToast } from './strap/sync-toast';
-import { toneForVerdict } from './format';
+import { toneForVerdict } from './labels';
 import { TodayScreen } from './today/today-screen';
 
 const variants = {

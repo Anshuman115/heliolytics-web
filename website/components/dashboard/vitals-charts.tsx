@@ -1,16 +1,14 @@
 'use client';
 
-import type { ReactNode } from 'react';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import { Area, AreaChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
-import { ChartFrame, frameAxis } from '@/components/charts/chart-frame';
-import { ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
+import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-frame';
+import type { ChartConfig } from '@/components/ui/chart';
 import type { DemoDay } from '@/lib/demo';
+import { clockAt, formatDayLong } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { formatDayLong } from './format';
 import {
   axisTicks,
-  clockLabel,
   clockPoints,
   formatDeviation,
   rangeLabel,
@@ -29,37 +27,6 @@ function ChartNotice({ title, text, className }: { title: string; text: string; 
       <figcaption className="text-caption font-medium tracking-caps text-mut uppercase">{title}</figcaption>
       <p className="flex min-h-24 items-center text-sm text-mut">{text}</p>
     </figure>
-  );
-}
-
-/**
- * A tooltip that keeps null points: a strap-off day reads "n/a" rather than
- * disappearing, and its sample count stays visible where one exists.
- */
-function seriesTooltip(unit: string): ReactNode {
-  return (
-    <ChartTooltip
-      filterNull={false}
-      cursor={{ strokeDasharray: '3 3' }}
-      content={
-        <ChartTooltipContent
-          hideIndicator
-          labelFormatter={(_, payload) => payload?.[0]?.payload?.dateLabel}
-          formatter={(value, name, item) => {
-            const note = (item?.payload as RangePoint | undefined)?.note;
-            return (
-              <div className="flex w-full items-center justify-between gap-3">
-                <span className="text-muted-foreground">{name}</span>
-                <span className="font-mono font-medium tabular-nums text-foreground">
-                  {typeof value === 'number' ? `${value} ${unit}` : 'n/a'}
-                  {note && <span className="ml-1.5 font-sans font-normal text-muted-foreground">{note}</span>}
-                </span>
-              </div>
-            );
-          }}
-        />
-      }
-    />
   );
 }
 
@@ -99,7 +66,7 @@ function SeriesChart({
         <CartesianGrid vertical={false} />
         <XAxis dataKey="tick" interval="preserveStartEnd" minTickGap={24} {...frameAxis} />
         <YAxis width={34} domain={ticks ? [ticks[0]!, ticks.at(-1)!] : undefined} ticks={ticks ?? undefined} {...frameAxis} />
-        {seriesTooltip(unit)}
+        {frameTooltip({ unit, noteKey: 'note', filterNull: false })}
         <Line
           dataKey="value"
           name={name}
@@ -118,6 +85,7 @@ function SeriesChart({
 
 /** The selected day's heart rate: 288 five-minute samples, or a labelled state with none. */
 export function VitalsHeartRate({ day }: { day: DemoDay }) {
+  const reduced = usePrefersReducedMotion();
   if (!day.heartRate) {
     return (
       <ChartNotice
@@ -148,27 +116,11 @@ export function VitalsHeartRate({ day }: { day: DemoDay }) {
           type="number"
           domain={[0, 1435]}
           ticks={[0, 360, 720, 1080, 1435]}
-          tickFormatter={(minute: number) => clockLabel(minute)}
+          tickFormatter={(minute: number) => clockAt(minute)}
           {...frameAxis}
         />
         <YAxis width={30} domain={[ticks[0]!, ticks.at(-1)!]} ticks={ticks} {...frameAxis} />
-        <ChartTooltip
-          cursor={{ strokeDasharray: '3 3' }}
-          content={
-            <ChartTooltipContent
-              hideIndicator
-              labelFormatter={(_, payload) => payload?.[0]?.payload?.clock}
-              formatter={(value, name) => (
-                <div className="flex w-full items-center justify-between gap-4">
-                  <span className="text-muted-foreground">{name}</span>
-                  <span className="font-mono font-medium tabular-nums text-foreground">
-                    {typeof value === 'number' ? `${value} bpm` : 'n/a'}
-                  </span>
-                </div>
-              )}
-            />
-          }
-        />
+        {frameTooltip({ unit: 'bpm', dateKey: 'clock' })}
         <Area
           dataKey="value"
           name="Heart rate"
@@ -179,6 +131,7 @@ export function VitalsHeartRate({ day }: { day: DemoDay }) {
           fillOpacity={0.16}
           dot={false}
           activeDot={{ r: 3 }}
+          isAnimationActive={!reduced}
         />
       </AreaChart>
     </ChartFrame>
@@ -208,6 +161,7 @@ export function VitalsSeriesCharts({ days, windowEnd }: { days: readonly DemoDay
 
 /** The selected night's skin temperature; the card states its deviation from normal. */
 export function VitalsSkinTemperature({ day }: { day: DemoDay }) {
+  const reduced = usePrefersReducedMotion();
   const series = day.skinTemperatureSeries;
   const { value, deviation } = day.skinTemperature;
   if (!series) {
@@ -247,7 +201,7 @@ export function VitalsSkinTemperature({ day }: { day: DemoDay }) {
           type="number"
           domain={['dataMin', 'dataMax']}
           ticks={clockTicks}
-          tickFormatter={(minute: number) => clockLabel(minute)}
+          tickFormatter={(minute: number) => clockAt(minute)}
           interval="preserveStartEnd"
           {...frameAxis}
         />
@@ -258,23 +212,7 @@ export function VitalsSkinTemperature({ day }: { day: DemoDay }) {
           tickFormatter={(next: number) => next.toFixed(1)}
           {...frameAxis}
         />
-        <ChartTooltip
-          cursor={{ strokeDasharray: '3 3' }}
-          content={
-            <ChartTooltipContent
-              hideIndicator
-              labelFormatter={(_, payload) => payload?.[0]?.payload?.clock}
-              formatter={(next) => (
-                <div className="flex w-full items-center justify-between gap-4">
-                  <span className="text-muted-foreground">Skin temperature</span>
-                  <span className="font-mono font-medium tabular-nums text-foreground">
-                    {typeof next === 'number' ? `${next.toFixed(1)} °C` : 'n/a'}
-                  </span>
-                </div>
-              )}
-            />
-          }
-        />
+        {frameTooltip({ unit: '°C', dateKey: 'clock', digits: 1 })}
         <Line
           dataKey="value"
           name="Skin temperature"
@@ -283,6 +221,7 @@ export function VitalsSkinTemperature({ day }: { day: DemoDay }) {
           strokeWidth={2}
           dot={false}
           activeDot={{ r: 3 }}
+          isAnimationActive={!reduced}
         />
       </LineChart>
     </ChartFrame>

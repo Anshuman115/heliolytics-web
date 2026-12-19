@@ -4,9 +4,8 @@ import { Moon, Pencil, Trash2 } from 'lucide-react';
 import { Hypnogram, stageTimeline } from '@/components/charts/hypnogram';
 import { dayAt, demoActions, minutesAsleep, useDemoDataset } from '@/lib/store';
 import { sleepScoreView } from '@/lib/views';
-import { clockTime, shortDay } from '../format';
+import { clockTime, compactDuration, formatDayShort } from '@/lib/format';
 import { PhoneNumber } from '../phone-number';
-import { compactDuration } from './format';
 import {
   Caption,
   Card,
@@ -83,7 +82,7 @@ export function NightScreen({ day, onBack }: NightScreenProps) {
           <span className="w-10 shrink-0">
             <Caption>Sleep</Caption>
           </span>
-          <span className="ml-auto text-sm text-mut">{shortDay(day)}</span>
+          <span className="ml-auto text-sm text-mut">{formatDayShort(day)}</span>
         </div>
 
         {main ? (

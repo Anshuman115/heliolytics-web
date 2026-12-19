@@ -192,9 +192,11 @@ test('workouts and automatic movement are listed apart, each with its own fields
     await expect(movement).toContainText(entry.kind);
     await expect(movement).toContainText(`${clock(entry.start)} – ${endClock(entry.start, entry.durationMin)}`);
     await expect(movement).toContainText(entry.steps.toLocaleString('en-US'));
+    await expect(movement).toContainText(entry.calories.toLocaleString('en-US'));
+    await expect(movement).toContainText(String(entry.hr.avg));
   }
   await expect(movement.getByRole('listitem').first()).toContainText('Heart rate');
-  await expect(movement.getByRole('listitem').first()).toContainText('n/a');
+  await expect(movement.getByRole('listitem').first()).toContainText('bpm');
 });
 
 test('a day with no workouts says so while automatic movement still lists', async ({ page }) => {

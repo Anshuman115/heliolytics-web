@@ -1,28 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { buildDemo, DEMO_SEED } from '@/lib/demo';
-import {
-  axisTicks,
-  clockLabel,
-  clockPoints,
-  formatDeviation,
-  minutesOf,
-  rangeSeries,
-  sampleWord,
-  seriesSummary,
-} from './vitals-data';
+import { axisTicks, clockPoints, formatDeviation, rangeSeries, sampleWord, seriesSummary } from './vitals-data';
 
 const { pre } = buildDemo({ seed: DEMO_SEED, anchor: '2026-12-20' });
 
-describe('clock helpers', () => {
-  it('reads minutes from an IST timestamp and wraps past midnight', () => {
-    expect(minutesOf('2026-12-20T07:30:00+05:30')).toBe(450);
-    expect(clockLabel(0)).toBe('00:00');
-    expect(clockLabel(450)).toBe('07:30');
-    expect(clockLabel(1435)).toBe('23:55');
-    expect(clockLabel(-120)).toBe('22:00');
-    expect(clockLabel(1500)).toBe('01:00');
-  });
-
+describe('clock points', () => {
   it('keeps every sample of a compact series at its clock position', () => {
     const points = clockPoints({ start: '2026-12-20T22:00:00+05:30', offsets: [0, 5, 10], values: [33.5, 34, 33.8] });
     expect(points.map((point) => point.clock)).toEqual(['22:00', '22:05', '22:10']);

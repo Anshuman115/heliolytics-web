@@ -5,13 +5,13 @@ import { BatteryMedium, CalendarDays, ChevronLeft, ChevronRight, LayoutGrid } fr
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { batteryView } from '@/lib/views';
 import { demoActions, useDemoDataset, useDemoState } from '@/lib/store';
-import { longDay } from '../format';
+import { formatDayLong } from '@/lib/format';
 import { BodyCard } from './body-card';
 import { CalendarSheet } from './calendar-sheet';
 import { DayCard } from './day-card';
 import { RecoveryHero } from './recovery-hero';
 import { SleepLoad } from './sleep-load';
-import { StrapStrip } from './strap-strip';
+import { StrapStrip, SyncRunBanner } from './strap-strip';
 import { StressCard } from './stress-card';
 
 const HeaderButton =
@@ -37,6 +37,7 @@ export function TodayScreen() {
 
   return (
     <div className="flex h-full flex-col gap-2.5 bg-bg px-4 pt-13 pb-3">
+      <SyncRunBanner />
       <header className="flex items-center justify-between gap-1">
         <div className="flex min-w-0 items-center">
           <button
@@ -48,7 +49,7 @@ export function TodayScreen() {
           >
             <ChevronLeft aria-hidden className="size-4" />
           </button>
-          <p className="truncate text-title font-bold whitespace-nowrap text-ink">{longDay(day)}</p>
+          <p className="truncate text-title font-bold whitespace-nowrap text-ink">{formatDayLong(day)}</p>
           <button
             type="button"
             aria-label="Next day"

@@ -3,9 +3,8 @@
 import { Pencil, Trash2 } from 'lucide-react';
 import { dayAt, demoActions, useDemoDataset } from '@/lib/store';
 import { SLEEP_NEED_MIN, sleepScoreView, type SleepFactorRating, type SleepScoreFactor } from '@/lib/views';
-import { shortDay } from '../format';
+import { formatDayShort, formatDurationPadded } from '@/lib/format';
 import { PhoneNumber } from '../phone-number';
-import { hoursMinutes } from './format';
 import {
   AccentPill,
   Caption,
@@ -49,7 +48,7 @@ function RatingDots({ filled }: { filled: number }) {
 
 function factorValue(factor: SleepScoreFactor): string {
   if (factor.key === 'awakeAfterOnset') return `${factor.value}m awake after falling asleep`;
-  return `${hoursMinutes(factor.value)} of ${hoursMinutes(factor.need ?? SLEEP_NEED_MIN)}`;
+  return `${formatDurationPadded(factor.value)} of ${formatDurationPadded(factor.need ?? SLEEP_NEED_MIN)}`;
 }
 
 /** One rated factor: the word, the value line, the dots and the meter with its axis. */
@@ -128,14 +127,14 @@ export function SleepScoreScreen({ day, onBack }: SleepScoreScreenProps) {
           ) : (
             <WellPill>No score</WellPill>
           )}
-          <span className="text-body text-mut">{shortDay(day)}</span>
+          <span className="text-body text-mut">{formatDayShort(day)}</span>
         </span>
         {!scored ? <p className="text-body text-ink">Strap wasn&apos;t worn</p> : null}
       </div>
 
       <Card className="gap-0 px-5 py-2">
         <div className="py-2">
-          <SectionHead right={<span className="text-label text-mut">{shortDay(day)}</span>}>
+          <SectionHead right={<span className="text-label text-mut">{formatDayShort(day)}</span>}>
             <Caption>What shaped it</Caption>
           </SectionHead>
         </div>

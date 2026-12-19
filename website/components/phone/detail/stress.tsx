@@ -18,8 +18,14 @@ import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import { stressZone, type StressZone } from '@/lib/demo';
 import { dayAt, demoActions, useDemoDataset } from '@/lib/store';
 import { energyView, stressView } from '@/lib/views';
-import { clockTime, longDay, shortDay } from '../format';
-import { clockAt, hoursMinutes, minuteOf } from './format';
+import {
+  clockAt,
+  clockTime,
+  formatDayLong,
+  formatDayShort,
+  formatDurationPadded,
+  minuteOf,
+} from '@/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { usePhonePortal } from '../phone-portal';
 import { Caption, Card, DetailFrame, EmptyBox, HandNote, SectionHead } from './common';
@@ -137,7 +143,7 @@ export function StressScreen({ day, onBack }: StressScreenProps) {
       <DetailFrame
         day={day}
         title="Stress"
-        subtitle={`${longDay(day)}${energyLevel === null ? '' : ` · ${energyLevel}%`}`}
+        subtitle={`${formatDayLong(day)}${energyLevel === null ? '' : ` · ${energyLevel}%`}`}
         onBack={onBack}
       >
         <Card className="items-center gap-3 px-4 py-8">
@@ -147,7 +153,7 @@ export function StressScreen({ day, onBack }: StressScreenProps) {
             ))}
           </span>
           <HandNote className="text-h3">No stress data</HandNote>
-          <p className="text-sm text-mut">Nothing recorded on {shortDay(day)}.</p>
+          <p className="text-sm text-mut">Nothing recorded on {formatDayShort(day)}.</p>
           <button
             type="button"
             onClick={() => push('strap')}
@@ -184,7 +190,7 @@ export function StressScreen({ day, onBack }: StressScreenProps) {
       <DetailFrame
         day={day}
         title="Stress"
-        subtitle={`${longDay(day)}${energyLevel === null ? '' : ` · ${energyLevel}%`}`}
+        subtitle={`${formatDayLong(day)}${energyLevel === null ? '' : ` · ${energyLevel}%`}`}
         onBack={onBack}
         actions={
           <button
@@ -233,7 +239,7 @@ export function StressScreen({ day, onBack }: StressScreenProps) {
         <ChartFrame
           title="Today"
           description={main ? `Half-hour readings, sleep from ${clockTime(main.start)} to ${clockTime(main.end)}.` : 'Half-hour readings through the day.'}
-          summary={`Stress through ${longDay(day)}: average ${average}, from ${value.halfHours.find((slot) => slot.value !== null)?.value ?? 'no'} to ${Math.max(...known.map((slot) => slot.value ?? 0))}.`}
+          summary={`Stress through ${formatDayLong(day)}: average ${average}, from ${value.halfHours.find((slot) => slot.value !== null)?.value ?? 'no'} to ${Math.max(...known.map((slot) => slot.value ?? 0))}.`}
           config={CHART_CONFIG}
           className="px-4 py-3.5"
           chartClassName="h-28"
@@ -322,7 +328,7 @@ export function StressScreen({ day, onBack }: StressScreenProps) {
             {(['low', 'medium', 'high'] as const).map((key) => (
               <span key={key} className="flex items-center gap-1.5 text-caption text-mut">
                 <span aria-hidden className={`size-2 rounded-pill ${ZONE_LEGEND[key]}`} />
-                {ZONE_WORD[key]} <span className="font-bold text-ink">{hoursMinutes(value.zones[key])}</span>
+                {ZONE_WORD[key]} <span className="font-bold text-ink">{formatDurationPadded(value.zones[key])}</span>
               </span>
             ))}
           </div>
