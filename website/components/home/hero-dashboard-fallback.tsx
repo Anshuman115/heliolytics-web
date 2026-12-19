@@ -1,3 +1,5 @@
+import { FRAME_HEIGHT } from '@/components/dashboard/frame-height';
+
 const TABS = ['Overview', 'Sleep', 'Activity', 'Vitals'];
 
 /** Static dashboard frame shown while the interactive bundle loads, or if it fails to load. */
@@ -6,12 +8,12 @@ export function HeroDashboardFallback() {
     <div
       role="img"
       aria-label="Dashboard preview (sample data)"
-      className="flex min-h-[520px] w-full flex-col gap-5 rounded-card border border-line bg-card p-6 md:h-[760px]"
+      className={`flex min-h-[520px] w-full flex-col gap-5 rounded-card border border-line bg-card p-4 sm:p-6 ${FRAME_HEIGHT}`}
     >
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex gap-1" aria-hidden>
           {TABS.map((tab, i) => (
-            <span key={tab} className={`rounded-pill px-4 py-2 text-body ${i === 0 ? 'bg-navon text-ink' : 'text-mut'}`}>
+            <span key={tab} className={`rounded-pill px-3 py-2 text-body sm:px-4 ${i === 0 ? 'bg-navon text-ink' : 'text-mut'}`}>
               {tab}
             </span>
           ))}

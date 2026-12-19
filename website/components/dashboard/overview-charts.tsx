@@ -44,6 +44,7 @@ export function OverviewCharts({ days, windowEnd }: { days: readonly DemoDay[]; 
         description={`Score out of 100, ${rangeLabel}`}
         summary={summarise('Readiness', 'points', readiness, rangeLabel)}
         config={READINESS_CONFIG}
+        chartClassName="lg:h-36"
       >
         <LineChart accessibilityLayer data={readiness} margin={{ left: 0, right: 8, top: 8 }}>
           <CartesianGrid vertical={false} />
@@ -67,6 +68,7 @@ export function OverviewCharts({ days, windowEnd }: { days: readonly DemoDay[]; 
         description={`Steps a day, ${rangeLabel}`}
         summary={summarise('Steps', 'steps', steps, rangeLabel)}
         config={STEPS_CONFIG}
+        chartClassName="lg:h-36"
       >
         <BarChart accessibilityLayer data={steps} margin={{ left: 0, right: 8, top: 8 }}>
           <CartesianGrid vertical={false} />

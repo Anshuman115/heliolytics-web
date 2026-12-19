@@ -88,7 +88,7 @@ export function HeroReveal({ children }: { children: ReactNode }) {
           {animated && revealed && (
             <motion.div
               aria-hidden
-              className="pointer-events-none absolute inset-0 rounded-card"
+              className="pointer-events-none absolute inset-0 overflow-clip rounded-card"
               initial={{ opacity: 0 }}
               animate={BEAM_FADE}
               transition={{ duration: BEAM_SECONDS, ease: 'linear' }}

@@ -17,7 +17,7 @@ export function SiteNav() {
   return (
     <header className="sticky top-0 z-50 h-nav border-b border-line bg-bg">
       <div className="mx-auto flex h-full max-w-content items-center justify-between gap-4 px-5">
-        <Link href={ROUTES.home} className="text-title font-bold tracking-tight text-ink">
+        <Link href={ROUTES.home} prefetch={false} className="text-title font-bold tracking-tight text-ink">
           Heliolytics
         </Link>
 

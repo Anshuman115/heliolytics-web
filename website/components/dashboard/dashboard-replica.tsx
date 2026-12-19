@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { demoActions, useDemoState, type DashboardRange, type DashboardTab } from '@/lib/store';
 import { ActivityPanel } from './activity-panel';
+import { FRAME_HEIGHT } from './frame-height';
 import { OverviewPanel } from './overview-panel';
 import { SleepPanel } from './sleep-panel';
 import { SyncStatus } from './sync-status';
@@ -40,10 +41,10 @@ export function DashboardReplica() {
   return (
     <section
       aria-label="Interactive demo dashboard (sample data)"
-      className="flex w-full min-w-0 flex-col gap-4 rounded-screen border border-line bg-bg p-3 text-ink md:p-5"
+      className={`flex w-full min-w-0 flex-col gap-4 rounded-screen border border-line bg-bg p-3 text-ink md:p-5 ${FRAME_HEIGHT}`}
     >
-      <Tabs value={tab} onValueChange={(value) => demoActions.setTab(value as DashboardTab)} className="gap-4">
-        <div className="flex flex-col gap-3">
+      <Tabs value={tab} onValueChange={(value) => demoActions.setTab(value as DashboardTab)} className="min-h-0 flex-1 gap-4 md:gap-1">
+        <div className="flex shrink-0 flex-col gap-3">
           <TabsList aria-label="Dashboard views" className="h-11 w-full gap-0 rounded-pill bg-well p-1 sm:w-fit">
             <AnimatedBackground
               defaultValue={tab}
@@ -89,14 +90,19 @@ export function DashboardReplica() {
           </div>
         </div>
 
-        <TabsContent value={tab} forceMount>
-          <TransitionPanel
-            activeIndex={activeIndex}
-            variants={reduced ? INSTANT_VARIANTS : PANEL_VARIANTS}
-            transition={reduced ? { duration: 0 } : { duration: 0.2, ease: 'easeOut' }}
-          >
-            {TABS.map((entry) => entry.panel)}
-          </TransitionPanel>
+        <TabsContent value={tab} forceMount className="min-h-0">
+          {/* From 768px the header stays put and the panel scrolls here; below that the frame takes its natural height.
+              The gutter puts the thin scrollbar in the frame padding and keeps focus rings from being clipped;
+              the edge fades show that the panel continues and soften the crop under the header. */}
+          <div className="md:-ml-1 md:-mr-3 md:h-full md:overflow-y-auto md:pt-3 md:pr-3 md:pb-7 md:pl-1 md:[mask-image:linear-gradient(to_bottom,transparent,black_12px,black_calc(100%-28px),transparent)] md:[scrollbar-color:color-mix(in_srgb,var(--mut)_40%,transparent)_transparent] md:[scrollbar-width:thin]">
+            <TransitionPanel
+              activeIndex={activeIndex}
+              variants={reduced ? INSTANT_VARIANTS : PANEL_VARIANTS}
+              transition={reduced ? { duration: 0 } : { duration: 0.2, ease: 'easeOut' }}
+            >
+              {TABS.map((entry) => entry.panel)}
+            </TransitionPanel>
+          </div>
         </TabsContent>
       </Tabs>
     </section>

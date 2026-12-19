@@ -7,7 +7,8 @@ type SiteLinkProps = Omit<ComponentProps<'a'>, 'href'> & { href: string; externa
 export function SiteLink({ href, external = false, children, ...props }: SiteLinkProps) {
   if (!external) {
     return (
-      <Link href={href} {...props}>
+      // A static export: the pages are tiny and prefetching adds requests on every scroll for little gain.
+      <Link href={href} prefetch={false} {...props}>
         {children}
       </Link>
     );

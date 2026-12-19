@@ -37,6 +37,9 @@ async function open(page: Page, width = 1440) {
   await page.setViewportSize({ width, height: 1000 });
   await page.goto('/');
   await expect(dash(page)).toBeVisible();
+  // The replica is server-rendered and then hydrated from its own lazy chunk; React tags the DOM once that has happened.
+  // Clicking earlier can be lost, and the chunk request must not land inside a "no network" assertion.
+  await expect.poll(() => dash(page).evaluate((el) => Object.keys(el).some((key) => key.startsWith('__reactFiber')))).toBe(true);
 }
 
 async function stepBack(page: Page, times: number) {

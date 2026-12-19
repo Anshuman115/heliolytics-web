@@ -22,6 +22,10 @@ const isFlat = (el: Locator) =>
     return true;
   });
 
+/** The replica is server-rendered and hydrated from its own lazy chunk; a click before that is lost. */
+const hydrated = (page: Page) =>
+  expect.poll(() => dashboard(page).evaluate((el) => Object.keys(el).some((key) => key.startsWith('__reactFiber')))).toBe(true);
+
 const scrollTo = (page: Page, y: number) => page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
 
 const centreDashboard = (page: Page) =>
@@ -59,6 +63,7 @@ for (const [width, height] of [
 
     test('the dashboard is interactive before and after the reveal', async ({ page }) => {
       await page.goto('/');
+      await hydrated(page);
       const tab = (name: string) => dashboard(page).getByRole('tab', { name });
       await tab('Sleep').click();
       await expect(tab('Sleep')).toHaveAttribute('aria-selected', 'true');
@@ -76,6 +81,7 @@ test.describe('reduced motion', () => {
   test('the dashboard is in its final state below the hero text with no transform', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+    await hydrated(page);
     const box = await dashboard(page).boundingBox();
     expect(box!.y).toBeLessThan(900 - 150);
     await expect.poll(() => isFlat(dashboard(page))).toBe(true);
