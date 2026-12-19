@@ -31,7 +31,8 @@ const SELECTED: Record<string, string[]> = {
     'transition-panel', 'animated-background',
   ],
   device: ['iphone'],
-  charts: ['contribution-graph', 'mini-calendar'],
+  // chart-frame is the dashboard's shared chart card (custom, wraps the installed shadcn Chart).
+  charts: ['contribution-graph', 'mini-calendar', 'chart-frame'],
   docs: ['snippet', 'code-block', 'code-block-server', 'code-highlight', 'file-tree', 'terminal', 'toc'],
   sections: ['features-with-panel'],
 };

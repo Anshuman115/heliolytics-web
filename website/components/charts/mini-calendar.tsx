@@ -1,7 +1,7 @@
 "use client";
 
 import { useControllableState } from "@radix-ui/react-use-controllable-state";
-import { addDays, format, isSameDay, isToday } from "date-fns";
+import { addDays, format, isSameDay } from "date-fns";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { Slot } from "radix-ui";
 import {
@@ -69,7 +69,7 @@ export const MiniCalendar = ({
   defaultValue,
   onValueChange,
   startDate,
-  defaultStartDate = new Date(),
+  defaultStartDate,
   onStartDateChange,
   days = 5,
   className,
@@ -191,40 +191,39 @@ export const MiniCalendarDays = ({
 
 export type MiniCalendarDayProps = ComponentProps<typeof Button> & {
   date: Date;
+  /** Drawn under the day number, e.g. the day's dot. */
+  marker?: ReactNode;
 };
 
 export const MiniCalendarDay = ({
   date,
+  marker,
   className,
   ...props
 }: MiniCalendarDayProps) => {
   const { selectedDate, onDateSelect } = useMiniCalendar();
   const { month, day } = formatDate(date);
   const isSelected = selectedDate && isSameDay(date, selectedDate);
-  const isTodayDate = isToday(date);
 
   return (
     <Button
       className={cn(
-        "h-auto min-w-[3rem] flex-col gap-0 p-2 text-xs",
-        isTodayDate && !isSelected && "bg-accent",
+        "h-auto min-w-0 flex-1 flex-col gap-0 p-2 text-xs",
+        isSelected && "bg-accent text-accent-foreground",
         className
       )}
+      aria-current={isSelected ? "date" : undefined}
       onClick={() => onDateSelect(date)}
       size="sm"
       type="button"
-      variant={isSelected ? "default" : "ghost"}
+      variant="ghost"
       {...props}
     >
-      <span
-        className={cn(
-          "font-medium text-[10px] text-muted-foreground",
-          isSelected && "text-primary-foreground/70"
-        )}
-      >
+      <span className="font-medium text-[10px] text-muted-foreground">
         {month}
       </span>
       <span className="font-semibold text-sm">{day}</span>
+      {marker}
     </Button>
   );
 };
