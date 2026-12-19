@@ -1,7 +1,6 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, Smartphone } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -11,10 +10,10 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
+import { Caption, INSTALLED_NOTE, InstalledNote, Pill, Row, ScreenBody, ScreenHeader } from '../chrome';
 import { PhoneNumber } from '../phone-number';
 
-/** The one line every tier 2 screen carries: the action runs in the app, not here. */
-export const INSTALLED_NOTE = 'Actions work in the installed app.';
+export { Caption, Card, InstalledNote, INSTALLED_NOTE, Pill, Row, SectionHead } from '../chrome';
 
 /** A screen of the layout-only group: a header, a scrolling body and the note. */
 export function LayoutScreen({
@@ -31,31 +30,14 @@ export function LayoutScreen({
   footer?: ReactNode;
 }) {
   return (
-    <div className="flex h-full flex-col bg-bg px-4 pt-13 pb-3">
-      <header className="flex h-7 shrink-0 items-center gap-1">
-        {onBack ? (
-          <button
-            type="button"
-            aria-label="Back"
-            onClick={onBack}
-            className="-ml-1 flex size-7 shrink-0 items-center justify-center rounded-pill text-mut outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-ac"
-          >
-            <ChevronLeft aria-hidden className="size-4" />
-          </button>
-        ) : null}
-        <p data-phone-title className="min-w-0 flex-1 truncate text-title font-bold text-ink">
-          {title}
-        </p>
-        {action}
-      </header>
+    <ScreenBody>
+      <ScreenHeader title={title} onBack={onBack} action={action} />
 
-      <div className="mt-2.5 flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto">
-        {children}
-      </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto">{children}</div>
 
-      {footer ? <div className="mt-2.5 flex shrink-0 flex-col gap-2">{footer}</div> : null}
+      {footer ? <div className="flex shrink-0 flex-col gap-2">{footer}</div> : null}
       <InstalledNote />
-    </div>
+    </ScreenBody>
   );
 }
 
@@ -73,19 +55,6 @@ export function IconAction({ icon: Icon, label }: { icon: LucideIcon; label: str
         <Icon aria-hidden className="size-4" />
       </Button>
     </Hint>
-  );
-}
-
-/** The shared installed-app note, pinned under the screen's content. */
-export function InstalledNote() {
-  return (
-    <p
-      data-installed-note
-      className="mt-2 flex shrink-0 items-center justify-center gap-1.5 rounded-pill bg-well px-2 py-1 text-caption text-mut"
-    >
-      <Smartphone aria-hidden className="size-3 text-acx" />
-      {INSTALLED_NOTE}
-    </p>
   );
 }
 
@@ -113,42 +82,6 @@ export function Hint({
         {reason}
       </TooltipContent>
     </Tooltip>
-  );
-}
-
-/** The app's card surface, at the app's radius and padding. */
-export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={cn('flex flex-col gap-2.5 rounded-card bg-card px-3.5 py-3', className)}>
-      {children}
-    </div>
-  );
-}
-
-/** The small tracked caption the app puts above a card. */
-export function Caption({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <span
-      className={cn('text-caption font-medium tracking-caps text-mut uppercase', className)}
-    >
-      {children}
-    </span>
-  );
-}
-
-/** A section caption over its card. */
-export function SectionHead({
-  children,
-  trailing,
-}: {
-  children: ReactNode;
-  trailing?: ReactNode;
-}) {
-  return (
-    <div className="flex items-center justify-between px-1">
-      <Caption>{children}</Caption>
-      {trailing ? <span className="text-caption text-mut">{trailing}</span> : null}
-    </div>
   );
 }
 
@@ -192,75 +125,12 @@ export function Hero({
   );
 }
 
-/** The app's pill: a small word or value in the well or the accent colour. */
-export function Pill({
-  children,
-  tone = 'well',
-  className,
-}: {
-  children: ReactNode;
-  tone?: 'well' | 'accent';
-  className?: string;
-}) {
-  return (
-    <span
-      className={cn(
-        'inline-flex shrink-0 items-center gap-1 rounded-pill px-2 py-0.5 text-caption font-bold',
-        tone === 'accent' ? 'bg-ac text-onac' : 'bg-well text-ink',
-        className,
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
 /** A rounded icon tile. */
 export function Tile({ icon: Icon }: { icon: LucideIcon }) {
   return (
     <span className="flex size-9 shrink-0 items-center justify-center rounded-tile bg-well">
       <Icon aria-hidden className="size-4 text-acx" />
     </span>
-  );
-}
-
-/** One row of a card: an optional icon, a label, an optional line and a value or control. */
-export function Row({
-  icon: Icon,
-  label,
-  sub,
-  value,
-  trailing,
-  divider = false,
-  muted = false,
-  chevron = false,
-}: {
-  icon?: LucideIcon;
-  label: string;
-  sub?: string;
-  value?: string;
-  trailing?: ReactNode;
-  divider?: boolean;
-  muted?: boolean;
-  chevron?: boolean;
-}) {
-  return (
-    <div
-      className={cn(
-        'flex min-h-11 items-center gap-3 py-2',
-        divider && 'border-t border-line',
-        muted && 'opacity-55',
-      )}
-    >
-      {Icon ? <Icon aria-hidden className="size-4 shrink-0 text-acx" /> : null}
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-body-lg font-medium text-ink">{label}</p>
-        {sub ? <p className="truncate text-caption text-mut">{sub}</p> : null}
-      </div>
-      {value ? <span className="shrink-0 text-label font-bold text-ink">{value}</span> : null}
-      {trailing}
-      {chevron ? <ChevronRight aria-hidden className="size-3.5 shrink-0 text-dim" /> : null}
-    </div>
   );
 }
 
@@ -347,27 +217,36 @@ export function Segments({
   );
 }
 
-/** The screen's main action: a shadcn button that is disabled with its reason. */
+/** The screen's main action: a shadcn button that is disabled with its reason, or opens the next screen. */
 export function ScreenButton({
   label,
   icon: Icon,
   kind = 'primary',
   className,
+  onPress,
 }: {
   label: string;
   icon?: LucideIcon;
   kind?: 'primary' | 'secondary';
   className?: string;
+  /** The next screen in the app's flow; without it the action stays disabled. */
+  onPress?: () => void;
 }) {
+  const classes = cn(
+    'h-10 w-full shrink rounded-button text-body-lg font-bold',
+    kind === 'primary' ? 'bg-ink text-bg' : 'bg-well text-ink',
+  );
+  if (onPress) {
+    return (
+      <Button data-phone-entry="" onClick={onPress} className={cn(classes, className)}>
+        {Icon ? <Icon aria-hidden className="size-4" /> : null}
+        {label}
+      </Button>
+    );
+  }
   return (
     <Hint className={cn('w-full', className)}>
-      <Button
-        disabled
-        className={cn(
-          'h-10 w-full rounded-button text-body-lg font-bold',
-          kind === 'primary' ? 'bg-ink text-bg' : 'bg-well text-ink',
-        )}
-      >
+      <Button disabled className={classes}>
         {Icon ? <Icon aria-hidden className="size-4" /> : null}
         {label}
       </Button>

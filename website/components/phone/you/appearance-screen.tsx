@@ -2,7 +2,7 @@ import { Check, Moon, Sun, SunMoon } from 'lucide-react';
 import { DotDigits, dotSizeForFont } from '@/components/dots/dot-digits';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { demoActions, useDemoState } from '@/lib/store';
-import { ScreenBody, ScreenHeader, ScreenScroll } from './chrome';
+import { InstalledNote, ScreenBody, ScreenHeader, ScreenScroll } from '../chrome';
 import { DisabledReason } from './controls';
 import { HubHero } from './settings-row';
 
@@ -116,6 +116,8 @@ export function AppearanceScreen({ onBack }: { onBack: (() => void) | null }) {
         </section>
 
         <p className="px-1 font-hand text-body leading-[17px] text-mut">number style lasts for this visit</p>
+
+        <InstalledNote sentence="Saving the theme happens in the installed app." />
       </ScreenScroll>
     </ScreenBody>
   );

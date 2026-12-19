@@ -1,4 +1,5 @@
 import type { TrendMetricId, TrendPeriodId, TrendsValue } from '@/lib/views';
+import { count, decimal } from '@/lib/format';
 
 /** Metrics the app prints with one decimal; the rest are whole readings. */
 const DECIMALS: Partial<Record<TrendMetricId, true>> = {
@@ -13,8 +14,7 @@ const DECIMALS: Partial<Record<TrendMetricId, true>> = {
 /** The app's number for one Trends reading; a gap stays the em dash. */
 export function trendValue(metric: TrendMetricId, value: number | null | undefined): string {
   if (value === null || value === undefined) return '—';
-  if (DECIMALS[metric]) return value.toFixed(1);
-  return Math.round(value).toLocaleString('en-US');
+  return DECIMALS[metric] ? decimal(value, 1) : count(value);
 }
 
 const PERIOD_CAPTION: Record<TrendPeriodId, string> = {

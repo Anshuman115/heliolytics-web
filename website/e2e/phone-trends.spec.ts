@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { addDays, anchorFromDate, buildDemo, DEMO_SEED, parseDay, type Workout } from '../lib/demo';
+import { addDays, anchorFromDate, buildDemo, DEMO_SEED, parseDay } from '../lib/demo';
 import { trendsView, TREND_METRICS, TREND_PERIODS, type TrendMetricId, type TrendPeriodId } from '../lib/views';
 import { count, formatDayLong } from '../lib/format';
 import { PERIOD_NAME, trendValue } from '../components/phone/trends/format';
@@ -60,17 +60,28 @@ function weekStart(date: string): string {
   return addDays(date, -((weekdayOf(date) + 6) % 7));
 }
 
-function lastThirtyDays(): { date: string; workouts: Workout[] }[] {
+type ListRow = { date: string; title: string; start: string; auto: boolean };
+
+/** Every row the list draws in the 30-day window: recorded workouts and automatic walks and runs. */
+function recordedRows(): ListRow[] {
   const from = addDays(LATEST.date, -29);
   return pre.days
     .filter((day) => day.date >= from && day.date <= LATEST.date)
-    .map((day) => ({ date: day.date, workouts: day.workouts }));
-}
-
-function recordedRows(): { date: string; workout: Workout }[] {
-  return lastThirtyDays()
-    .flatMap((day) => day.workouts.map((workout) => ({ date: day.date, workout })))
-    .sort((a, b) => b.workout.start.localeCompare(a.workout.start));
+    .flatMap((day): ListRow[] => [
+      ...day.workouts.map((workout) => ({
+        date: day.date,
+        title: workout.sport,
+        start: workout.start,
+        auto: false,
+      })),
+      ...day.movement.map((movement) => ({
+        date: day.date,
+        title: movement.kind,
+        start: movement.start,
+        auto: true,
+      })),
+    ])
+    .sort((a, b) => b.start.localeCompare(a.start));
 }
 
 test('every metric and period reads the trends view, keeping the other selection', async ({ page }) => {
@@ -150,6 +161,29 @@ test('the visit keeps metric and period; a reload resets them', async ({ page })
   await expectReading(page, 'recovery', 'week');
 });
 
+test('HRV’s M opens Trends on HRV for a month', async ({ page }) => {
+  await open(page, 'hrv');
+  await screen(page).getByRole('button', { name: 'M', exact: true }).click();
+  await expect(screen(page).getByRole('button', { name: 'HRV', exact: true }).last()).toHaveAttribute('aria-pressed', 'true');
+  await expect(screen(page).getByRole('radio', { name: 'M', exact: true })).toBeChecked();
+  await expectReading(page, 'hrv', 'month');
+});
+
+test('Stress’s See trends opens Trends on Stress', async ({ page }) => {
+  await open(page, 'stress');
+  await screen(page).getByRole('button', { name: 'See trends ›' }).click();
+  await expect(screen(page).getByRole('button', { name: 'Stress', exact: true }).last()).toHaveAttribute('aria-pressed', 'true');
+  await expectReading(page, 'stress', 'week');
+});
+
+test('an All metrics row without its own page opens its Trends metric', async ({ page }) => {
+  await open(page, 'all-metrics');
+  await screen(page).getByRole('button', { name: /^Resting HR/ }).click();
+  await expect(screen(page).getByRole('button', { name: 'RHR', exact: true }).last()).toHaveAttribute('aria-pressed', 'true');
+  await expect(screen(page).getByRole('radio', { name: 'W', exact: true })).toBeChecked();
+  await expectReading(page, 'rhr', 'week');
+});
+
 test('Your week shows the week rings, step dots and the week numbers', async ({ page }) => {
   await open(page, 'your-week');
   await expect(screen(page).getByText('Your week', { exact: true })).toBeVisible();
@@ -197,7 +231,7 @@ test('All workouts lists the last 30 days, filters and opens a workout', async (
   await expect(rowButtons).toHaveCount(all.length);
   await expect(screen(page).getByRole('group', { name: `${all.length} workouts in the last 30 days` })).toBeVisible();
 
-  const runs = all.filter((row) => row.workout.sport.toLowerCase().includes('run'));
+  const runs = all.filter((row) => row.title.toLowerCase().includes('run'));
   await screen(page).getByRole('button', { name: 'Run', exact: true }).click();
   await expect(screen(page).getByRole('button', { name: 'Run', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(screen(page).getByRole('group', { name: `${runs.length} runs in the last 30 days` })).toBeVisible();
@@ -210,13 +244,26 @@ test('All workouts lists the last 30 days, filters and opens a workout', async (
   await screen(page).getByRole('button', { name: 'Back' }).last().click();
   await expect(screen(page).getByText('Workouts', { exact: true }).last()).toBeVisible();
 
-  // Add and edit explain that the action works in the installed app.
+  // The editor is its own screen; adding and editing open it.
   await screen(page).getByRole('button', { name: 'Add workout' }).click();
-  await expect(screen(page).getByRole('status')).toContainText('installed app');
-  await screen(page).getByRole('button', { name: 'Dismiss note' }).click();
-  await expect(screen(page).getByRole('status')).toHaveCount(0);
+  await expect(screen(page).locator('[data-phone-title]').last()).toHaveText('Edit workout');
+  await screen(page).getByRole('button', { name: 'Back' }).last().click();
   await screen(page).getByRole('button', { name: /^Edit .* workout$/ }).first().click();
-  await expect(screen(page).getByRole('status')).toContainText('installed app');
+  await expect(screen(page).locator('[data-phone-title]').last()).toHaveText('Edit workout');
+});
+
+test('the Walk filter lists the strap’s automatic walks, marked Auto', async ({ page }) => {
+  await open(page, 'all-workouts');
+  const walks = recordedRows().filter((row) => row.title.toLowerCase().includes('walk'));
+  expect(walks.length).toBeGreaterThan(0);
+
+  await screen(page).getByRole('button', { name: 'Walk', exact: true }).click();
+  await expect(screen(page).getByRole('button', { name: 'Walk', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(screen(page).getByRole('group', { name: `${walks.length} walks in the last 30 days` })).toBeVisible();
+  const rows = screen(page).getByRole('button', { name: / kcal$/ });
+  await expect(rows).toHaveCount(walks.length);
+  await expect(rows.first()).toHaveAccessibleName(/^Walk automatic, /);
+  await expect(screen(page).getByText('Auto', { exact: true }).first()).toBeVisible();
 });
 
 for (const width of [390, 1440]) {

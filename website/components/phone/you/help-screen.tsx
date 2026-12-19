@@ -3,7 +3,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Dot, type DotKind } from '@/components/dots/dot';
-import { ScreenBody, ScreenHeader, ScreenScroll } from './chrome';
+import { InstalledNote, ScreenBody, ScreenHeader, ScreenScroll } from '../chrome';
 import { DisabledReason, SEGMENT_ITEM, SEGMENT_TRACK } from './controls';
 
 /** The 30 sample dots the app draws above its legend. */
@@ -22,18 +22,16 @@ const LEGEND: readonly { kind: DotKind; label: string; sub: string }[] = [
   { kind: 'empty', label: 'Empty', sub: 'No data' },
 ];
 
-/** The six questions the app bundles; only the first has answer text. */
-const FAQ: readonly { question: string; answer: string | null }[] = [
+/**
+ * The app's bundled FAQ, showing only the entries it has an answer for. The
+ * other five questions wait for their answers, so they stay out of the list.
+ */
+const FAQ: readonly { question: string; answer: string }[] = [
   {
     question: 'Why is today a ring?',
     answer:
       'A ring means fair: a steady day. Filled is good, pale is low. Today glows until sleep is scored.',
   },
-  { question: 'What does recovery mean?', answer: null },
-  { question: 'Why is my sleep score low?', answer: null },
-  { question: 'How does the strap sync?', answer: null },
-  { question: "Does it need my phone's GPS?", answer: null },
-  { question: 'Where is my data kept?', answer: null },
 ];
 
 const FEEDBACK_REASON = 'Sending feedback works in the installed app. The website sends nothing.';
@@ -84,7 +82,7 @@ export function HelpScreen({ onBack }: { onBack: (() => void) | null }) {
                   {question}
                 </AccordionTrigger>
                 <AccordionContent className="pb-3">
-                  <p className="text-sm leading-[18px] text-mut">{answer ?? 'Not written yet.'}</p>
+                  <p className="text-sm leading-[18px] text-mut">{answer}</p>
                 </AccordionContent>
               </AccordionItem>
             ))}
@@ -133,6 +131,8 @@ export function HelpScreen({ onBack }: { onBack: (() => void) | null }) {
             Sending feedback works in the installed app. The website sends nothing.
           </p>
         </section>
+
+        <InstalledNote sentence="Sending feedback happens in the installed app." />
       </ScreenScroll>
     </ScreenBody>
   );

@@ -4,7 +4,7 @@ import { Dumbbell, Footprints } from 'lucide-react';
 import type { DemoDataset } from '@/lib/demo';
 import { dayAt } from '@/lib/store';
 import { clockTime, count, formatDayShort } from '@/lib/format';
-import { Caption, TodayCard } from './today-card';
+import { Caption, Card } from '../chrome';
 
 export type DayCardProps = {
   dataset: DemoDataset;
@@ -45,7 +45,7 @@ export function DayCard({ dataset, day, isLatest, onOpenWorkout, onAdd }: DayCar
   const rows = rowsFor(dataset, day);
 
   return (
-    <TodayCard aria-label="Activities" className="gap-2.5 px-3.5 py-3.5">
+    <Card aria-label="Activities" className="gap-2.5 px-3.5 py-3.5">
       <div className="flex h-[27px] items-center justify-between">
         <Caption>{isLatest ? 'Day' : 'Activities'}</Caption>
         <span className="text-caption text-mut">
@@ -98,6 +98,6 @@ export function DayCard({ dataset, day, isLatest, onOpenWorkout, onAdd }: DayCar
       )}
 
       {!isLatest && <span className="text-caption text-mut">{formatDayShort(day)}</span>}
-    </TodayCard>
+    </Card>
   );
 }

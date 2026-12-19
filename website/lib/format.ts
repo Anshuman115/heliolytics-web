@@ -8,6 +8,7 @@ import { parseDay } from './demo';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+const WEEKDAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
 
 /** `20 Dec`, from a day key. Fixed English names: server and browser always agree. */
 export function formatDayShort(date: string): string {
@@ -19,6 +20,21 @@ export function formatDayShort(date: string): string {
 export function formatDayLong(date: string): string {
   const [year, month, day] = parseDay(date);
   return `${WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]} ${formatDayShort(date)}`;
+}
+
+/** `Sunday`, from a day key. */
+export function weekdayLong(date: string): string {
+  const [year, month, day] = parseDay(date);
+  return WEEKDAYS_LONG[new Date(Date.UTC(year, month - 1, day)).getUTCDay()] ?? '';
+}
+
+/** `20–26 Dec` inside one month, `28 Nov–4 Dec` across two. */
+export function formatDayRange(start: string, end: string): string {
+  const [, startMonth, startDay] = parseDay(start);
+  const [, endMonth, endDay] = parseDay(end);
+  return startMonth === endMonth
+    ? `${startDay}–${endDay} ${MONTHS[endMonth - 1]}`
+    : `${startDay} ${MONTHS[startMonth - 1]}–${endDay} ${MONTHS[endMonth - 1]}`;
 }
 
 /** `20 Dec, 07:30` from an IST ISO timestamp. */
@@ -66,9 +82,18 @@ export function compactDuration(minutes: number): string {
   return minutes < 60 ? `${minutes}m` : formatDurationPadded(minutes);
 }
 
-/** `1,204`, en-US grouping with no decimals. */
-export function count(value: number): string {
-  return value.toLocaleString('en-US');
+/** `45:00`, or `1:05:00` past an hour, the app's workout duration clock. */
+export function formatDurationClock(minutes: number): string {
+  const { hours, minutes: rest } = splitMinutes(minutes);
+  return hours > 0 ? `${hours}:${String(rest).padStart(2, '0')}:00` : `${minutes}:00`;
+}
+
+/** `1,204`, en-US grouping; `digits` decimals when a reading carries them. */
+export function count(value: number, digits = 0): string {
+  return value.toLocaleString('en-US', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
 }
 
 /** A number with the given decimal places; a missing value is the app's em dash. */
@@ -81,4 +106,10 @@ export function signed(value: number, digits = 0): string {
   if (value === 0) return `+${(0).toFixed(digits)}`;
   const text = Math.abs(value).toFixed(digits);
   return value > 0 ? `+${text}` : `−${text}`;
+}
+
+/** `0.3` or `38`, dropping a trailing `.0` as the app's band copy writes it. */
+export function decimalTrimmed(value: number): string {
+  const text = value.toFixed(1);
+  return text.endsWith('.0') ? text.slice(0, -2) : text;
 }

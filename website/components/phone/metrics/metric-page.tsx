@@ -1,16 +1,14 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { ChevronLeft } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import { formatDayLong } from '@/lib/format';
 import { PhoneNumber } from '../phone-number';
 import type { PhoneScreenDef } from '../screen-registry';
-import { Caption, Chip, TodayCard } from '../today/today-card';
+import { Caption, Card, DetailRow, Pill, ScreenHeader } from '../chrome';
 
-const HEADER_BUTTON =
-  'flex size-7 items-center justify-center rounded-pill text-mut outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-ac';
+export { DetailRow };
 
 export type MetricChip = { label: string; tone?: 'accent' | 'well' };
 
@@ -66,33 +64,10 @@ function EmptyCard({ title, subtitle }: { title: string; subtitle?: string }) {
 /** A card of labelled rows under a metric page's dots. */
 export function DetailCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <TodayCard className="gap-1.5 px-3.5 py-2.5">
+    <Card className="gap-1.5 px-3.5 py-2.5">
       <Caption>{title}</Caption>
       <div className="flex flex-col">{children}</div>
-    </TodayCard>
-  );
-}
-
-/** One labelled row of a detail card. */
-export function DetailRow({
-  label,
-  value,
-  first,
-}: {
-  label: ReactNode;
-  value: ReactNode;
-  first?: boolean;
-}) {
-  return (
-    <div
-      className={cn(
-        'flex min-h-7 items-center justify-between gap-2 py-1 text-sm',
-        !first && 'border-t border-line',
-      )}
-    >
-      <span className="truncate text-mut">{label}</span>
-      <span className="shrink-0 font-semibold text-ink">{value}</span>
-    </div>
+    </Card>
   );
 }
 
@@ -118,17 +93,13 @@ export function MetricPage({
 }: MetricPageProps) {
   return (
     <div className="flex h-full flex-col gap-2.5 bg-bg px-4 pt-13 pb-3">
-      <header className="flex h-7 items-center gap-1">
-        {onBack ? (
-          <button type="button" aria-label="Back" onClick={onBack} className={cn('-ml-1', HEADER_BUTTON)}>
-            <ChevronLeft aria-hidden className="size-4" />
-          </button>
-        ) : null}
-        <p className="truncate text-title font-bold text-ink">{screen.title}</p>
-        <span className="ml-auto shrink-0 text-caption font-medium tracking-wider text-mut">
-          {formatDayLong(day)}
-        </span>
-      </header>
+      <ScreenHeader
+        title={screen.title}
+        onBack={onBack}
+        action={
+          <span className="text-caption font-medium tracking-wider text-mut">{formatDayLong(day)}</span>
+        }
+      />
 
       <ScrollArea className="-mx-4 min-h-0 flex-1">
         <div className="flex flex-col gap-2.5 px-4 pb-1">
@@ -155,7 +126,7 @@ export function MetricPage({
                 </span>
               )}
               {chip && (
-                <Chip className={cn('mb-1', chip.tone === 'accent' && 'bg-ac text-onac')}>{chip.label}</Chip>
+                <Pill className={cn('mb-1', chip.tone === 'accent' && 'bg-ac text-onac')}>{chip.label}</Pill>
               )}
             </div>
           </div>

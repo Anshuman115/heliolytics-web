@@ -1,9 +1,8 @@
 import { BatteryMedium, Bell, Info, KeyRound, Plus, ScrollText, Settings, Stethoscope, Watch } from 'lucide-react';
 import { batteryView } from '@/lib/views';
 import { demoActions, useDemoDataset, useDemoState } from '@/lib/store';
-import { formatDayShort, formatDurationPadded } from '@/lib/format';
-import { Caption } from '../today/today-card';
-import { ScreenBody, ScreenHeader, ScreenScroll } from './chrome';
+import { decimal, formatDayShort, formatDurationPadded } from '@/lib/format';
+import { Caption, ScreenBody, ScreenHeader, ScreenScroll } from '../chrome';
 import { SettingsRow } from './settings-row';
 import { RECORD_MIN_DAYS, youBaselines, youRecords } from './you-data';
 
@@ -133,7 +132,7 @@ export function YouScreen({ onBack }: { onBack: (() => void) | null }) {
                 <div className="flex min-w-0 flex-col gap-0.5 rounded-lg bg-well px-2.5 py-3">
                   <span className="truncate text-caption leading-none font-bold tracking-caps text-mut">MAX LOAD</span>
                   <span className="truncate text-title leading-[19px] font-bold text-ink">
-                    {records.maxLoad ? records.maxLoad.value.toFixed(1) : '—'}
+                    {records.maxLoad ? decimal(records.maxLoad.value, 1) : '—'}
                   </span>
                   <span className="truncate text-caption leading-[11px] text-mut">
                     {records.maxLoad ? formatDayShort(records.maxLoad.date) : '—'}

@@ -1,6 +1,6 @@
 import { Check, Database, HeartPulse, Info, LifeBuoy, SlidersHorizontal } from 'lucide-react';
 import { demoActions } from '@/lib/store';
-import { ScreenBody, ScreenHeader } from './chrome';
+import { ScreenBody, ScreenHeader } from '../chrome';
 import { HubHero, SettingsRow } from './settings-row';
 
 type HubRow = {

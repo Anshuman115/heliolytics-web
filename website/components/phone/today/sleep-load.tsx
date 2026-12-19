@@ -6,7 +6,7 @@ import { asleepMinutes, sleepScoreView } from '@/lib/views';
 import { dayAt, windowDays } from '@/lib/store';
 import { clockTime, count, decimal, formatDurationPadded } from '@/lib/format';
 import { PhoneNumber } from '../phone-number';
-import { Caption, Chip } from './today-card';
+import { Caption, Pill } from '../chrome';
 
 export type SleepLoadProps = {
   dataset: DemoDataset;
@@ -57,7 +57,7 @@ export function SleepLoad({ dataset, day, onOpenNight, onOpenSteps }: SleepLoadP
       >
         <span className="flex h-[19px] items-center justify-between">
           <Caption>Sleep</Caption>
-          <Chip>{score.status === 'ok' ? score.value.score : '—'}</Chip>
+          <Pill>{score.status === 'ok' ? score.value.score : '—'}</Pill>
         </span>
         <span className="text-h3 leading-none font-bold tracking-num text-ink">{sleepWord}</span>
         {main ? (

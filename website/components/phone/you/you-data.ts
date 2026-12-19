@@ -1,5 +1,6 @@
 import type { DemoDataset } from '@/lib/demo';
 import { rangeDays } from '@/lib/store';
+import { decimalTrimmed } from '@/lib/format';
 import { asleepMinutes, sleepScoreView, yourNormalView } from '@/lib/views';
 
 /**
@@ -27,20 +28,16 @@ const BASELINE_LABELS: Record<YouBaseline['id'], string> = {
   temp: 'Temp',
 };
 
-/** A number without a trailing `.0`, as the app's band copy writes it. */
-function number(value: number): string {
-  const text = value.toFixed(1);
-  return text.endsWith('.0') ? text.slice(0, -2) : text;
-}
-
 function band(low: number | null, high: number | null): string {
-  return low === null || high === null ? '—' : `${number(low)}–${number(high)}`;
+  return low === null || high === null
+    ? '—'
+    : `${decimalTrimmed(low)}–${decimalTrimmed(high)}`;
 }
 
 /** A band either side of zero reads as `±0.3`, as the app's temperature baseline does. */
 function symmetricBand(low: number | null, high: number | null): string {
   if (low === null || high === null) return '—';
-  if (low < 0 && high > 0 && Math.abs(low + high) < 0.000001) return `±${number(high)}`;
+  if (low < 0 && high > 0 && Math.abs(low + high) < 0.000001) return `±${decimalTrimmed(high)}`;
   return band(low, high);
 }
 

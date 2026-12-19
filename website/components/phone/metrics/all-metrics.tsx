@@ -6,10 +6,10 @@ import { Dot } from '@/components/dots/dot';
 import { Input } from '@/components/ui/input';
 import type { DemoDataset } from '@/lib/demo';
 import { demoActions } from '@/lib/store';
-import { allMetricsView, type AllMetricId, type AllMetricRow } from '@/lib/views';
+import { allMetricsView, type AllMetricId, type AllMetricRow, type TrendMetricId } from '@/lib/views';
 import { formatDayLong } from '@/lib/format';
 import type { PhoneScreenDef } from '../screen-registry';
-import { TodayCard } from '../today/today-card';
+import { Card } from '../chrome';
 
 const HEADER_BUTTON =
   'flex size-7 items-center justify-center rounded-pill text-mut outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-ac';
@@ -31,6 +31,17 @@ const SCREEN_FOR: Partial<Record<AllMetricId, string>> = {
   onYourFeet: 'health-on-your-feet',
   hrv: 'hrv',
   stress: 'stress',
+};
+
+/** The Trends metric a row without its own page opens. */
+const TREND_FOR: Partial<Record<AllMetricId, TrendMetricId>> = {
+  calories: 'calories',
+  load: 'load',
+  heartRate: 'heartRate',
+  restingHr: 'rhr',
+  spo2: 'spo2',
+  skinTemp: 'temp',
+  breath: 'breath',
 };
 
 /** The search text survives opening a metric and coming back; a reload clears it. */
@@ -57,8 +68,10 @@ function MetricRow({
   bold: boolean;
 }) {
   const screen = SCREEN_FOR[row.id];
+  const trend = TREND_FOR[row.id];
   const open = () => {
     if (screen) demoActions.phonePush({ id: screen, params: { day } });
+    else if (trend) demoActions.phonePush({ id: 'trends', params: { metric: trend, day } });
     else demoActions.phoneSelectTab('trends');
   };
   return (
@@ -207,7 +220,7 @@ export function AllMetricsScreen({ screen, onBack, dataset, day }: AllMetricsScr
             return (
               <div className="flex flex-col gap-2.5 pb-1">
                 {groups.map(({ group, groupMatch, rows }) => (
-                  <TodayCard key={group.id} className="gap-1 px-4 py-2.5">
+                  <Card key={group.id} className="gap-1 px-4 py-2.5">
                     <div className="flex h-6 items-center justify-between gap-2">
                       <span className="text-caption font-medium tracking-caps text-mut">{group.caption}</span>
                       {groupMatch && (
@@ -224,7 +237,7 @@ export function AllMetricsScreen({ screen, onBack, dataset, day }: AllMetricsScr
                         bold={needle.length > 0 && matches === 1}
                       />
                     ))}
-                  </TodayCard>
+                  </Card>
                 ))}
               </div>
             );

@@ -1,21 +1,31 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronLeft, Dumbbell, Flower, Footprints, Hammer, Mountain, Pencil, Plus, Route, Wind, X, type LucideIcon } from 'lucide-react';
+import { Dumbbell, Flower, Footprints, Mountain, Pencil, Plus, Route, Wind, type LucideIcon } from 'lucide-react';
 import { Dot } from '@/components/dots/dot';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { addDays, type DemoDataset, type Workout } from '@/lib/demo';
+import { addDays, type DemoDataset } from '@/lib/demo';
 import { demoActions, rangeDays, useDemoDataset, useDemoState } from '@/lib/store';
-import { clockTime, count, formatDayLong } from '@/lib/format';
+import { clockAt, clockTime, count, formatDayLong, formatDurationClock, minuteOf } from '@/lib/format';
 import { PhoneNumber } from '../phone-number';
-import { Caption, TodayCard } from '../today/today-card';
+import { Caption, Card, InstalledNote, Pill, ScreenBody, ScreenHeader } from '../chrome';
 
 const WINDOW_DAYS = 30;
 const RECENT_DOTS = 10;
 const FILTERS = ['All', 'Run', 'Walk', 'Strength', 'Yoga'] as const;
 type Filter = (typeof FILTERS)[number];
 
-type WorkoutRow = { workout: Workout; date: string };
+/** One list row: a recorded workout, or the strap's automatic Walk or Run detection. */
+type WorkoutRow = {
+  id: string;
+  title: string;
+  start: string;
+  durationMin: number;
+  calories: number;
+  /** True for the strap's own Walk and Run detections, which the app marks Auto. */
+  auto: boolean;
+  date: string;
+};
 
 const FILTER_CAPTION: Record<Filter, string> = {
   All: 'RECORDED · 30 DAYS',
@@ -43,28 +53,30 @@ const SPORT_ICON: Record<string, LucideIcon> = {
   Yoga: Flower,
 };
 
-function wallClock(total: number): string {
-  const local = ((total % 1440) + 1440) % 1440;
-  return `${String(Math.floor(local / 60)).padStart(2, '0')}:${String(local % 60).padStart(2, '0')}`;
-}
-
-function endClock(start: string, minutes: number): string {
-  return wallClock(Number(start.slice(11, 13)) * 60 + Number(start.slice(14, 16)) + minutes);
-}
-
-function durationText(minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return hours > 0 ? `${hours}:${String(rest).padStart(2, '0')}:00` : `${minutes}:00`;
-}
-
 function rowsFor(dataset: DemoDataset, day: string, filter: Filter): WorkoutRow[] {
-  const rows = rangeDays(dataset, day, WINDOW_DAYS).flatMap((entry) =>
-    entry.workouts.map((workout) => ({ workout, date: entry.date })),
-  );
+  const rows = rangeDays(dataset, day, WINDOW_DAYS).flatMap((entry): WorkoutRow[] => [
+    ...entry.workouts.map((workout) => ({
+      id: workout.id,
+      title: workout.sport,
+      start: workout.start,
+      durationMin: workout.durationMin,
+      calories: workout.calories,
+      auto: false,
+      date: entry.date,
+    })),
+    ...entry.movement.map((movement) => ({
+      id: movement.id,
+      title: movement.kind,
+      start: movement.start,
+      durationMin: movement.durationMin,
+      calories: movement.calories,
+      auto: true,
+      date: entry.date,
+    })),
+  ]);
   return rows
-    .filter((row) => filter === 'All' || row.workout.sport.toLowerCase().includes(filter.toLowerCase()))
-    .sort((a, b) => b.workout.start.localeCompare(a.workout.start));
+    .filter((row) => filter === 'All' || row.title.toLowerCase().includes(filter.toLowerCase()))
+    .sort((a, b) => b.start.localeCompare(a.start));
 }
 
 /** Workouts › All workouts: the last 30 days, newest first, with a sport filter. */
@@ -72,7 +84,6 @@ export function AllWorkoutsScreen({ onBack }: { onBack: (() => void) | null }) {
   const dataset = useDemoDataset();
   const day = useDemoState((state) => state.phone.day);
   const [filter, setFilter] = useState<Filter>('All');
-  const [note, setNote] = useState(false);
 
   const rows = rowsFor(dataset, day, filter);
   const groups: { date: string; rows: WorkoutRow[] }[] = [];
@@ -87,47 +98,28 @@ export function AllWorkoutsScreen({ onBack }: { onBack: (() => void) | null }) {
     return { date, has: rows.some((row) => row.date === date) };
   });
 
-  return (
-    <div className="flex h-full flex-col gap-2.5 bg-bg px-4 pt-13 pb-3">
-      <header className="flex h-7 items-center justify-between gap-1">
-        <div className="flex min-w-0 items-center">
-          {onBack && (
-            <button type="button" aria-label="Back" onClick={onBack} className="-ml-1 flex size-7 items-center justify-center rounded-pill text-mut outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ac">
-              <ChevronLeft aria-hidden className="size-4" />
-            </button>
-          )}
-          <p className="truncate text-title font-bold text-ink">Workouts</p>
-        </div>
-        <button
-          type="button"
-          aria-label="Add workout"
-          onClick={() => setNote(true)}
-          className="flex size-7 items-center justify-center rounded-pill text-mut outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ac"
-        >
-          <Plus aria-hidden className="size-4" />
-        </button>
-      </header>
+  const openEditor = () => demoActions.phonePush({ id: 'edit-workout' });
 
-      {note && (
-        <div role="status" className="flex items-start gap-2 rounded-card bg-card px-3 py-2.5">
-          <Hammer aria-hidden className="mt-0.5 size-3.5 shrink-0 text-acx" />
-          <p className="min-w-0 flex-1 text-caption text-mut">
-            <span className="font-bold text-ink">In the installed app.</span> Adding and editing a workout works there.
-          </p>
+  return (
+    <ScreenBody>
+      <ScreenHeader
+        title="Workouts"
+        onBack={onBack}
+        action={
           <button
             type="button"
-            aria-label="Dismiss note"
-            onClick={() => setNote(false)}
-            className="flex size-4 shrink-0 items-center justify-center rounded-pill text-mut outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ac"
+            aria-label="Add workout"
+            onClick={openEditor}
+            className="flex size-7 items-center justify-center rounded-pill text-mut outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ac"
           >
-            <X aria-hidden className="size-3" />
+            <Plus aria-hidden className="size-4" />
           </button>
-        </div>
-      )}
+        }
+      />
 
       <ScrollArea className="-mx-4 min-h-0 flex-1">
         <div className="flex flex-col gap-2.5 px-4 pb-1">
-          <TodayCard className="gap-1.5 px-3.5 py-3">
+          <Card className="gap-1.5 px-3.5 py-3">
             <Caption>{FILTER_CAPTION[filter]}</Caption>
             <div
               role="group"
@@ -153,7 +145,7 @@ export function AllWorkoutsScreen({ onBack }: { onBack: (() => void) | null }) {
                 </span>
               ))}
             </div>
-          </TodayCard>
+          </Card>
 
           <div role="group" aria-label="Sport filter" className="flex flex-wrap gap-1.5">
             {FILTERS.map((entry) => (
@@ -170,52 +162,55 @@ export function AllWorkoutsScreen({ onBack }: { onBack: (() => void) | null }) {
           </div>
 
           {rows.length === 0 ? (
-            <TodayCard className="items-center gap-2 py-6 text-center">
+            <Card className="items-center gap-2 py-6 text-center">
               <span className="text-title font-bold text-ink">No workouts yet</span>
               <span className="text-body text-mut">Yours and the strap&apos;s show here.</span>
               <button
                 type="button"
-                onClick={() => setNote(true)}
+                onClick={openEditor}
                 className="rounded-pill bg-ink px-3 py-1 text-caption font-bold text-bg outline-none focus-visible:ring-2 focus-visible:ring-ac"
               >
                 Add one
               </button>
-            </TodayCard>
+            </Card>
           ) : (
-            <TodayCard className="gap-1 px-3.5 py-3">
+            <Card className="gap-1 px-3.5 py-3">
               {groups.map((group) => (
                 <div key={group.date} className="flex flex-col gap-0.5">
                   <span className="pb-0.5 text-caption font-medium tracking-caps text-mut uppercase">
                     {formatDayLong(group.date).toUpperCase()}
                   </span>
-                  {group.rows.map(({ workout, date }) => {
-                    const span = `${clockTime(workout.start)}–${endClock(workout.start, workout.durationMin)}`;
-                    const duration = durationText(workout.durationMin);
-                    const SportIcon = SPORT_ICON[workout.sport] ?? Dumbbell;
+                  {group.rows.map((row) => {
+                    const span = `${clockTime(row.start)}–${clockAt(minuteOf(row.start) + row.durationMin)}`;
+                    const duration = formatDurationClock(row.durationMin);
+                    const SportIcon = SPORT_ICON[row.title] ?? Dumbbell;
                     return (
-                      <div key={workout.id} className="flex items-center gap-1">
+                      <div key={row.id} className="flex items-center gap-1">
                         <button
                           type="button"
-                          onClick={() => demoActions.phonePush({ id: 'workout', params: { id: workout.id, day: date } })}
-                          aria-label={`${workout.sport}, ${formatDayLong(date)}, ${span}, ${duration}, ${count(workout.calories)} kcal`}
+                          onClick={() => demoActions.phonePush({ id: 'workout', params: { id: row.id, day: row.date } })}
+                          aria-label={`${row.title}${row.auto ? ' automatic' : ''}, ${formatDayLong(row.date)}, ${span}, ${duration}, ${count(row.calories)} kcal`}
                           className="flex min-w-0 flex-1 items-center gap-2.5 rounded-tile py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ac"
                         >
                           <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-toggle bg-well">
                             <SportIcon className="size-4 text-acx" />
                           </span>
                           <span className="flex min-w-0 flex-1 flex-col">
-                            <span className="truncate text-body-lg leading-tight font-bold text-ink">{workout.sport}</span>
+                            <span className="flex min-w-0 items-center gap-1.5">
+                              <span className="truncate text-body-lg leading-tight font-bold text-ink">{row.title}</span>
+                              {row.auto && <Pill>Auto</Pill>}
+                            </span>
                             <span className="truncate text-caption leading-tight text-mut">{span}</span>
                           </span>
                           <span className="flex shrink-0 flex-col items-end">
                             <span className="text-body-lg leading-tight font-bold text-ink">{duration}</span>
-                            <span className="text-caption leading-tight text-mut">{count(workout.calories)} kcal</span>
+                            <span className="text-caption leading-tight text-mut">{count(row.calories)} kcal</span>
                           </span>
                         </button>
                         <button
                           type="button"
-                          aria-label={`Edit ${workout.sport} workout`}
-                          onClick={() => setNote(true)}
+                          aria-label={`Edit ${row.title} workout`}
+                          onClick={openEditor}
                           className="flex size-6 shrink-0 items-center justify-center rounded-pill text-mut outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ac"
                         >
                           <Pencil aria-hidden className="size-3" />
@@ -225,10 +220,11 @@ export function AllWorkoutsScreen({ onBack }: { onBack: (() => void) | null }) {
                   })}
                 </div>
               ))}
-            </TodayCard>
+            </Card>
           )}
         </div>
       </ScrollArea>
-    </div>
+      <InstalledNote sentence="Saving a workout happens in the installed app." />
+    </ScreenBody>
   );
 }

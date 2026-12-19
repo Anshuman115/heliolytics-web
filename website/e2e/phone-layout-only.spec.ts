@@ -53,6 +53,78 @@ test.describe('phone layout-only screens', () => {
     }
   });
 
+  test('root tabs reach every tier 2 entry cluster', async ({ page }) => {
+    test.setTimeout(120_000);
+    await openDeepLink(page, 'today');
+    const current = () => screen(page);
+    const title = (text: string) => expect(current().locator('[data-phone-title]').last()).toHaveText(text);
+
+    // Today → Strap → Battery.
+    await phone(page).getByRole('button', { name: /^Strap:/ }).click();
+    await current().getByRole('button', { name: 'Battery', exact: true }).click();
+    await title('Strap battery');
+    await phone(page).getByRole('button', { name: 'Back', exact: true }).last().click();
+    await phone(page).getByRole('button', { name: 'Back', exact: true }).last().click();
+
+    // Today (one day back, where the night is scored) → Sleep → Night → Delete sleep → Deleted sleep.
+    await phone(page).getByRole('button', { name: 'Previous day' }).click();
+    await phone(page).getByRole('button', { name: /^Sleep:/ }).click();
+    await current().getByRole('button', { name: 'Delete this sleep' }).click();
+    await title('Delete sleep');
+    await current().getByRole('button', { name: 'Delete', exact: true }).click();
+    await title('Deleted sleep');
+    await phone(page).getByRole('button', { name: 'Back', exact: true }).last().click();
+    await phone(page).getByRole('button', { name: 'Back', exact: true }).last().click();
+    await phone(page).getByRole('button', { name: 'Back', exact: true }).last().click();
+
+    // Today → Sleep → Night → Plan → Sleep plan → Wake buzz.
+    await phone(page).getByRole('button', { name: /^Sleep:/ }).click();
+    await current().getByRole('button', { name: 'Plan', exact: true }).click();
+    await title('Sleep plan');
+    await current().getByRole('button', { name: /^Wake buzz/ }).click();
+    await title('Wake buzz');
+    await phone(page).getByRole('button', { name: 'Back', exact: true }).last().click();
+    await current().getByRole('button', { name: /^Wind-down/ }).click();
+    await title('Wind-down reminder');
+    await phone(page).getByRole('button', { name: 'Back', exact: true }).last().click();
+    await phone(page).getByRole('button', { name: 'Back', exact: true }).last().click();
+    await phone(page).getByRole('button', { name: 'Back', exact: true }).last().click();
+
+    // Today → Trends → Your week → All workouts → Add workout → Edit workout.
+    const nav = phone(page).getByRole('navigation', { name: 'Phone tabs' });
+    await nav.getByRole('button', { name: 'Trends' }).click();
+    await current().getByRole('button', { name: 'Your week' }).click();
+    await current().getByRole('button', { name: 'All workouts' }).click();
+    await current().getByRole('button', { name: 'Add workout' }).click();
+    await title('Edit workout');
+    await phone(page).getByRole('button', { name: 'Back', exact: true }).last().click();
+    await phone(page).getByRole('button', { name: 'Back', exact: true }).last().click();
+    await phone(page).getByRole('button', { name: 'Back', exact: true }).last().click();
+
+    // You → Goals.
+    await nav.getByRole('button', { name: 'You' }).click();
+    await current().getByRole('button', { name: 'Goals', exact: true }).click();
+    await title('Goals');
+    await phone(page).getByRole('button', { name: 'Back', exact: true }).last().click();
+
+    // You → Band alerts → Allowed apps → App buzz pattern.
+    await current().getByRole('button', { name: /^Band alerts/ }).click();
+    await title('Band alerts');
+    await current().getByRole('button', { name: /^Allowed apps/ }).click();
+    await title('Allowed apps');
+    await current().getByRole('button', { name: 'WhatsApp buzz pattern' }).click();
+    await title('App buzz pattern');
+    await phone(page).getByRole('button', { name: 'Back', exact: true }).last().click();
+    await phone(page).getByRole('button', { name: 'Back', exact: true }).last().click();
+    await phone(page).getByRole('button', { name: 'Back', exact: true }).last().click();
+
+    // You → Settings → Data → Backup.
+    await nav.getByRole('button', { name: 'You' }).click();
+    await current().getByRole('button', { name: 'Settings' }).click();
+    await current().getByRole('button', { name: /^Data Backup/ }).click();
+    await title('Backup');
+  });
+
   for (let index = 0; index < LAYOUT_ONLY.length; index += CHUNK) {
     const chunk = LAYOUT_ONLY.slice(index, index + CHUNK);
     const name = `${chunk[0]!.id} … ${chunk[chunk.length - 1]!.id}`;
@@ -71,11 +143,13 @@ test.describe('phone layout-only screens', () => {
         await expect(current.getByText(NOTE)).toHaveCount(1);
         await expect(current.getByText(NOTE)).toBeVisible();
 
-        // Every control but Back is disabled, so nothing can look as if it saved.
+        // Every control but Back and the entries that open another screen is
+        // disabled, so nothing can look as if it saved.
         const enabled = await current.evaluate((el) =>
           Array.from(el.querySelectorAll<HTMLElement>('button, input, [role="switch"], [role="radio"]'))
             .filter((node) => {
               if (node.getAttribute('aria-label') === 'Back') return false;
+              if (node.closest('[data-phone-entry]')) return false;
               if ((node as HTMLButtonElement).disabled) return false;
               return node.getAttribute('aria-disabled') !== 'true';
             })
@@ -92,7 +166,7 @@ test.describe('phone layout-only screens', () => {
         expect(overflow.page).toBeLessThanOrEqual(1);
 
         // Back returns to the root tab the visitor came from.
-        await phone(page).getByRole('button', { name: 'Back', exact: true }).click();
+        await phone(page).getByRole('button', { name: 'Back', exact: true }).last().click();
         await expect(current.locator('[data-phone-title]')).toHaveCount(0);
         const nav = phone(page).getByRole('navigation', { name: 'Phone tabs' });
         await expect(nav).toBeVisible();

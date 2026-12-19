@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { demoActions } from '@/lib/store';
 
 import {
   Caption,
@@ -58,7 +59,13 @@ function SportChooser({ onBack }: Props) {
           Strap ready
         </span>
       }
-      footer={<ScreenButton label="Start running" icon={Play} />}
+      footer={
+        <ScreenButton
+          label="Start running"
+          icon={Play}
+          onPress={() => demoActions.phonePush({ id: 'workout-ready' })}
+        />
+      }
     >
       <Field label="Search" value="" hint="Search all sports" />
 
@@ -116,7 +123,13 @@ function Ready({ onBack }: Props) {
           Run
         </span>
       }
-      footer={<ScreenButton label="Start run" icon={Play} />}
+      footer={
+        <ScreenButton
+          label="Start run"
+          icon={Play}
+          onPress={() => demoActions.phonePush({ id: 'workout-live' })}
+        />
+      }
     >
       <Segments items={['Distance', 'Time', 'Zone', 'Intervals']} value="Distance" label="Goal" />
 
@@ -168,11 +181,15 @@ function LiveWorkout({ onBack }: Props) {
               <Pause aria-hidden className="size-6" />
             </Button>
           </Hint>
-          <Hint className="rounded-full">
-            <Button disabled size="icon-lg" aria-label="Hold to stop" className="rounded-full bg-card text-ink">
-              <Trash2 aria-hidden className="size-5" />
-            </Button>
-          </Hint>
+          <Button
+            data-phone-entry=""
+            size="icon-lg"
+            aria-label="Hold to stop"
+            onClick={() => demoActions.phonePush({ id: 'workout-summary' })}
+            className="rounded-full bg-card text-ink"
+          >
+            <Trash2 aria-hidden className="size-5" />
+          </Button>
         </div>
       }
     >

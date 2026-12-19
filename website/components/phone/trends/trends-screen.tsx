@@ -1,20 +1,24 @@
 'use client';
 
 import { useState } from 'react';
-import { CalendarDays, ChevronLeft } from 'lucide-react';
+import { CalendarDays } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { trendsView, type TrendMetricId, type TrendPeriodId, type TrendsValue } from '@/lib/views';
+import {
+  TREND_METRICS,
+  TREND_PERIODS,
+  trendsView,
+  type TrendMetricId,
+  type TrendPeriodId,
+  type TrendsValue,
+} from '@/lib/views';
 import { demoActions, useDemoDataset, useDemoState } from '@/lib/store';
 import { formatDayLong } from '@/lib/format';
 import { PhoneNumber } from '../phone-number';
-import { TodayCard } from '../today/today-card';
+import { Card, ScreenBody, ScreenHeader } from '../chrome';
 import { MetricSwitcher } from './metric-switcher';
 import { PeriodToggle } from './period-toggle';
 import { TrendChart } from './trend-chart';
 import { PERIOD_NAME, metricCaption, trendCoverage, trendValue } from './format';
-
-const HEADER_BUTTON =
-  'flex size-7 shrink-0 items-center justify-center rounded-pill text-mut outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-ac';
 
 /** Bands the app counts for the five banded metrics, in good/fair/low order. */
 const BAND_LABELS: Partial<Record<TrendMetricId, readonly [string, string, string]>> = {
@@ -49,9 +53,18 @@ export type TrendsScreenProps = {
 /** The Trends tab: metric switcher, period control, the selected metric body. */
 export function TrendsScreen({ onBack }: TrendsScreenProps) {
   const dataset = useDemoDataset();
-  const day = useDemoState((state) => state.phone.day);
-  const [metric, setMetric] = useState<TrendMetricId>(() => saved.metric);
-  const [period, setPeriod] = useState<TrendPeriodId>(() => saved.period);
+  const route = useDemoState((state) => state.phone.stack.at(-1));
+  const phoneDay = useDemoState((state) => state.phone.day);
+  // A screen that opens Trends hands it its metric, period and day; the tab
+  // itself falls back to the visit's saved selection and the phone's day.
+  const params = route?.id === 'trends' ? route.params : undefined;
+  const day = params?.day ?? phoneDay;
+  const [metric, setMetric] = useState<TrendMetricId>(() =>
+    TREND_METRICS.some((entry) => entry.id === params?.metric) ? (params?.metric as TrendMetricId) : saved.metric,
+  );
+  const [period, setPeriod] = useState<TrendPeriodId>(() =>
+    TREND_PERIODS.some((entry) => entry.id === params?.period) ? (params?.period as TrendPeriodId) : saved.period,
+  );
 
   const selectMetric = (next: TrendMetricId) => {
     saved.metric = next;
@@ -66,25 +79,21 @@ export function TrendsScreen({ onBack }: TrendsScreenProps) {
   const isLatest = day === dataset.anchor;
 
   return (
-    <div className="flex h-full flex-col gap-2.5 bg-bg px-4 pt-13 pb-3">
-      <header className="flex h-7 items-center justify-between gap-1">
-        <div className="flex min-w-0 items-center">
-          {onBack && (
-            <button type="button" aria-label="Back" onClick={onBack} className={`${HEADER_BUTTON} -ml-1`}>
-              <ChevronLeft aria-hidden className="size-4" />
-            </button>
-          )}
-          <p className="truncate text-title font-bold text-ink">Trends</p>
-        </div>
-        <button
-          type="button"
-          aria-label="Your week"
-          onClick={() => demoActions.phonePush({ id: 'your-week', params: { day } })}
-          className={HEADER_BUTTON}
-        >
-          <CalendarDays aria-hidden className="size-4" />
-        </button>
-      </header>
+    <ScreenBody>
+      <ScreenHeader
+        title="Trends"
+        onBack={onBack}
+        action={
+          <button
+            type="button"
+            aria-label="Your week"
+            onClick={() => demoActions.phonePush({ id: 'your-week', params: { day } })}
+            className="flex size-7 items-center justify-center rounded-pill text-mut outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-ac"
+          >
+            <CalendarDays aria-hidden className="size-4" />
+          </button>
+        }
+      />
 
       <MetricSwitcher metric={metric} onSelect={selectMetric} />
       <PeriodToggle period={period} onSelect={selectPeriod} />
@@ -92,10 +101,10 @@ export function TrendsScreen({ onBack }: TrendsScreenProps) {
       <ScrollArea className="-mx-4 min-h-0 flex-1">
         <div className="flex flex-col gap-2.5 px-4 pb-1">
           {view.status !== 'ok' ? (
-            <TodayCard className="items-center gap-2 py-6 text-center">
+            <Card className="items-center gap-2 py-6 text-center">
               <span className="text-title font-bold text-ink">No trend data yet</span>
               <span className="text-body text-mut">A few more nights will fill this.</span>
-            </TodayCard>
+            </Card>
           ) : (
             <TrendBody
               value={view.value}
@@ -106,7 +115,7 @@ export function TrendsScreen({ onBack }: TrendsScreenProps) {
           )}
         </div>
       </ScrollArea>
-    </div>
+    </ScreenBody>
   );
 }
 
@@ -167,7 +176,7 @@ function TrendBody({
         <TrendChart value={value} />
       </div>
 
-      <TodayCard className="gap-2 px-3.5 py-3">
+      <Card className="gap-2 px-3.5 py-3">
         <span className="text-caption font-medium tracking-caps text-mut uppercase">Summary</span>
         <div className="grid grid-cols-3 gap-2">
           {stats.map(([name, reading]) => (
@@ -186,10 +195,10 @@ function TrendBody({
           ))}
         </div>
         <span className="text-caption text-mut">{trendCoverage(value)}</span>
-      </TodayCard>
+      </Card>
 
       {bandLabels && bandCounts && (
-        <TodayCard className="gap-2 px-3.5 py-3">
+        <Card className="gap-2 px-3.5 py-3">
           <span className="text-caption font-medium tracking-caps text-mut uppercase">
             {BAND_TITLES[value.period]}
           </span>
@@ -209,7 +218,7 @@ function TrendBody({
               );
             })}
           </div>
-        </TodayCard>
+        </Card>
       )}
     </>
   );

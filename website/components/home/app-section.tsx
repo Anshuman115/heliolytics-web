@@ -6,7 +6,8 @@ import { IconTile } from '@/components/icons/icon-tile';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import { FeatureList } from '@/components/phone-section/feature-list';
 import { PhoneStage } from '@/components/phone-section/phone-stage';
- import { usePhoneFeatureSync } from '@/components/phone-section/use-phone-feature-sync';
+import { usePhoneFeatureSync } from '@/components/phone-section/use-phone-feature-sync';
+import FeaturesWithPanel from '@/components/sections/features-with-panel';
 
 /** Without scripts the entrance never runs, so keep the descriptions readable. */
 const NO_SCRIPT_CSS =
@@ -22,45 +23,57 @@ export function AppSection() {
   const { currentScreen, activeId, regions, activate, leave } = usePhoneFeatureSync();
 
   return (
-    <section
+    <FeaturesWithPanel
       id="app"
-      aria-labelledby="app-title"
-      data-phone-feature-screen={currentScreen}
-      className="relative mx-auto max-w-content px-5 py-section"
-    >
-      <noscript>
-        <style>{NO_SCRIPT_CSS}</style>
-      </noscript>
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-start lg:gap-16">
+      labelledBy="app-title"
+      screen={currentScreen}
+      className="mx-auto max-w-content px-5 py-section"
+      head={
+        <>
+          <noscript>
+            <style>{NO_SCRIPT_CSS}</style>
+          </noscript>
+          <BlurFade
+            inView
+            direction="up"
+            offset={reduced ? 0 : 14}
+            duration={reduced ? 0 : 0.5}
+            className="app-reveal"
+          >
+            <header className="flex flex-col items-center gap-4 text-center lg:items-start lg:text-left">
+              <IconTile icon={Smartphone} />
+              <h2 id="app-title" className="text-m-h2 font-bold">
+                Android app
+              </h2>
+              <p className="max-w-prose text-m-lead text-mut">
+                The app runs on Android. Tap through the replica with sample data; the real app talks to your own
+                server.
+              </p>
+            </header>
+          </BlurFade>
+        </>
+      }
+      items={
         <BlurFade
           inView
           direction="up"
           offset={reduced ? 0 : 14}
           duration={reduced ? 0 : 0.5}
-          className="app-reveal min-w-0"
+          className="app-reveal"
         >
-          <header className="flex flex-col items-center gap-4 text-center lg:items-start lg:text-left">
-            <IconTile icon={Smartphone} />
-            <h2 id="app-title" className="text-m-h2 font-bold">
-              Android app
-            </h2>
-            <p className="max-w-prose text-m-lead text-mut">
-              The app runs on Android. Tap through the replica with sample data; the real app talks to your own
-              server.
-            </p>
-          </header>
           <div className="mt-8">
             <FeatureList activeId={activeId} onActivate={activate} onLeave={leave} />
           </div>
         </BlurFade>
-
-        <div className="min-w-0 lg:sticky lg:top-24">
+      }
+      panel={
+        <>
           <PhoneStage regions={regions} onInteract={leave} />
           <p className="mx-auto mt-5 max-w-[420px] text-center text-caption text-mut">
             Sample data. The app is for Android; this frame is presentation only.
           </p>
-        </div>
-      </div>
-    </section>
+        </>
+      }
+    />
   );
 }

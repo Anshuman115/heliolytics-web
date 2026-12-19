@@ -4,20 +4,18 @@ import { useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Dumbbell, Star } from 'lucide-react';
 import { Dot } from '@/components/dots/dot';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { activeMinutesView, STEP_GOAL, stepsView } from '@/lib/views';
+import { activeMinutesView, asleepMinutes, STEP_GOAL, stepsView } from '@/lib/views';
 import { addDays, parseDay, type DemoDataset } from '@/lib/demo';
 import { dayAt, demoActions, useDemoDataset, useDemoState } from '@/lib/store';
-import { count, formatDurationPadded, formatDayLong } from '@/lib/format';
+import { count, formatDayLong, formatDayRange, formatDurationPadded, weekdayLong } from '@/lib/format';
 import { PhoneNumber } from '../phone-number';
-import { Caption, TodayCard } from '../today/today-card';
+import { Caption, Card, ScreenBody, ScreenHeader } from '../chrome';
 import { WeekRing } from './week-ring';
 
 const WEEK_DAYS = 7;
 const STEP_DOTS = 7;
 const STEPS_PER_DOT = 2000;
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as const;
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEK_HEADER = 'flex size-6 items-center justify-center rounded-pill text-mut outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ac disabled:opacity-40 disabled:hover:text-mut';
 
 type WeekCell = {
@@ -31,14 +29,6 @@ type WeekCell = {
 function weekdayOf(date: string): number {
   const [year, month, day] = parseDay(date);
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-}
-
-function weekRange(start: string, end: string): string {
-  const [, startMonth, startDay] = parseDay(start);
-  const [, endMonth, endDay] = parseDay(end);
-  return startMonth === endMonth
-    ? `${startDay}–${endDay} ${MONTHS[endMonth - 1]}`
-    : `${startDay} ${MONTHS[startMonth - 1]}–${endDay} ${MONTHS[endMonth - 1]}`;
 }
 
 function cellsFor(dataset: DemoDataset, start: string): WeekCell[] {
@@ -84,10 +74,10 @@ export function YourWeekScreen({ onBack }: { onBack: (() => void) | null }) {
     return sum + (result.status === 'ok' ? result.value.total : 0);
   }, 0);
 
-  // Sleep is keyed by the morning it ended, so the night after a day is the next day's session.
+  // Sleep is keyed by the morning it ended, so a day holds the night that ended on it.
   const nights = cells.flatMap((cell) => {
-    const main = dayAt(dataset, addDays(cell.date, 1))?.sleep.main;
-    return main ? [main.stages.deep + main.stages.light + main.stages.rem] : [];
+    const main = dayAt(dataset, cell.date)?.sleep.main;
+    return main ? [asleepMinutes(main)] : [];
   });
   const avgAsleep = nights.length === 0
     ? null
@@ -120,31 +110,22 @@ export function YourWeekScreen({ onBack }: { onBack: (() => void) | null }) {
             : `${Math.abs(workoutsDelta)} fewer workouts`,
     });
   }
-  if (busiest) lines.push({ icon: Star, text: `Busiest on ${WEEKDAYS[weekdayOf(busiest.date)]}` });
+  if (busiest) lines.push({ icon: Star, text: `Busiest on ${weekdayLong(busiest.date)}` });
 
   return (
-    <div className="flex h-full flex-col gap-2.5 bg-bg px-4 pt-13 pb-3">
-      <header className="flex h-7 items-center justify-between gap-1">
-        <div className="flex min-w-0 items-center">
-          {onBack && (
-            <button type="button" aria-label="Back" onClick={onBack} className="-ml-1 flex size-7 items-center justify-center rounded-pill text-mut outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ac">
-              <ChevronLeft aria-hidden className="size-4" />
-            </button>
-          )}
-          <p className="truncate text-title font-bold text-ink">Your week</p>
-        </div>
-      </header>
+    <ScreenBody>
+      <ScreenHeader title="Your week" onBack={onBack} />
 
       <ScrollArea className="-mx-4 min-h-0 flex-1">
         <div className="flex flex-col gap-2.5 px-4 pb-1">
-          <TodayCard className="gap-2 px-3.5 py-3">
+          <Card className="gap-2 px-3.5 py-3">
             <div className="flex h-[22px] items-center justify-between gap-2">
               <Caption>Steps a day</Caption>
               <div className="flex items-center gap-1">
                 <button type="button" aria-label="Previous week" onClick={() => setShift((value) => value - 1)} className={WEEK_HEADER}>
                   <ChevronLeft aria-hidden className="size-3.5" />
                 </button>
-                <span className="text-caption font-bold whitespace-nowrap text-ink">{weekRange(start, end)}</span>
+                <span className="text-caption font-bold whitespace-nowrap text-ink">{formatDayRange(start, end)}</span>
                 <button
                   type="button"
                   aria-label="Next week"
@@ -204,9 +185,9 @@ export function YourWeekScreen({ onBack }: { onBack: (() => void) | null }) {
               ))}
             </div>
             <span className="text-caption text-mut">1 dot = 2,000 steps</span>
-          </TodayCard>
+          </Card>
 
-          <TodayCard className="gap-2 px-3.5 py-3">
+          <Card className="gap-2 px-3.5 py-3">
             <Caption>The week in numbers</Caption>
             <div className="grid grid-cols-3 gap-2">
               <div className="flex flex-col gap-0.5 rounded-tile bg-well px-2.5 py-2">
@@ -237,9 +218,9 @@ export function YourWeekScreen({ onBack }: { onBack: (() => void) | null }) {
                 <span className="truncate text-value leading-none font-bold text-ink">{formatDurationPadded(avgAsleep)}</span>
               </div>
             </div>
-          </TodayCard>
+          </Card>
 
-          <TodayCard className="gap-2 px-3.5 py-3">
+          <Card className="gap-2 px-3.5 py-3">
             <Caption>Against last week</Caption>
             {lines.length === 0 ? (
               <span className="text-caption text-mut">Too few days to compare</span>
@@ -253,9 +234,9 @@ export function YourWeekScreen({ onBack }: { onBack: (() => void) | null }) {
                 ))}
               </ul>
             )}
-          </TodayCard>
+          </Card>
         </div>
       </ScrollArea>
-    </div>
+    </ScreenBody>
   );
 }

@@ -2,6 +2,7 @@
 
 import {
   Archive,
+  AudioWaveform,
   Bell,
   Check,
   Database,
@@ -17,7 +18,7 @@ import {
 import { Input } from '@/components/ui/input';
 
 import { batteryView, wearView } from '@/lib/views';
-import { useDemoDataset, useDemoState } from '@/lib/store';
+import { demoActions, useDemoDataset, useDemoState } from '@/lib/store';
 
 import {
   Caption,
@@ -74,8 +75,18 @@ function BandAlerts({ onBack }: Props) {
       <Card>
         <Caption>Forwarding</Caption>
         <SwitchRow label="Forward calls" sub="Two buzzes" checked />
-        <Row label="Call pattern" value="Two buzzes" divider chevron />
-        <Row label="Allowed apps" value="2 selected" divider chevron />
+        <Row
+          label="Call pattern"
+          value="Two buzzes"
+          divider
+          onPress={() => demoActions.phonePush({ id: 'band-alert-call-pattern' })}
+        />
+        <Row
+          label="Allowed apps"
+          value="2 selected"
+          divider
+          onPress={() => demoActions.phonePush({ id: 'band-alert-apps' })}
+        />
       </Card>
     </LayoutScreen>
   );
@@ -103,11 +114,22 @@ function AllowedApps({ onBack }: Props) {
             sub={selected ? 'Can buzz the strap' : 'Not allowed'}
             divider={index > 0}
             trailing={
-              selected ? (
-                <Check aria-hidden className="size-4 text-acx" />
-              ) : (
-                <span className="size-4 rounded-xs border border-line" aria-hidden />
-              )
+              <span className="flex items-center gap-2">
+                {selected ? (
+                  <Check aria-hidden className="size-4 text-acx" />
+                ) : (
+                  <span className="size-4 rounded-xs border border-line" aria-hidden />
+                )}
+                <button
+                  type="button"
+                  data-phone-entry=""
+                  aria-label={`${name} buzz pattern`}
+                  onClick={() => demoActions.phonePush({ id: 'band-alert-app-pattern' })}
+                  className="flex size-6 items-center justify-center rounded-pill text-mut outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ac"
+                >
+                  <AudioWaveform aria-hidden className="size-3.5" />
+                </button>
+              </span>
             }
           />
         ))}

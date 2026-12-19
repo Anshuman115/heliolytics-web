@@ -4,7 +4,7 @@ import { Dot, type DotKind } from '@/components/dots/dot';
 import { ThirtyDots, type ThirtyDotsDay } from '@/components/dots/thirty-dots';
 import type { MetricBand } from '@/lib/views';
 import { formatDayShort } from '@/lib/format';
-import { Caption, TodayCard } from '../today/today-card';
+import { Caption, Card } from '../chrome';
 import type { MetricPoint } from './series';
 
 const BAND_KIND: Record<MetricBand, DotKind> = { good: 'good', fair: 'fair', low: 'low' };
@@ -41,15 +41,13 @@ export function dotsFor(
 }
 
 /** The dots for a page that counts coverage rather than bands, e.g. nights worn. */
-export function coverageDays(points: readonly MetricPoint[], counted: number): ThirtyDotsDay[] {
-  const filled = Math.min(counted, points.length);
+export function coverageDays(points: readonly MetricPoint[]): ThirtyDotsDay[] {
   return points.map((point, index) => {
     const last = index === points.length - 1;
-    const on = index >= points.length - filled;
     return {
       date: point.date,
-      kind: last && on ? 'today' : on ? 'good' : 'empty',
-      label: `${formatDayShort(point.date)}, ${on ? 'counted' : 'not counted'}`,
+      kind: last && point.exists ? 'today' : point.exists ? 'good' : 'empty',
+      label: `${formatDayShort(point.date)}, ${point.exists ? 'counted' : 'not counted'}`,
       selected: last,
       disabled: !point.exists,
     };
@@ -81,7 +79,7 @@ export function MetricDots({
   const resolved =
     days ?? (points && words && formatValue ? dotsFor(points, words, formatValue) : []);
   return (
-    <TodayCard className="gap-2 px-3.5 py-2.5">
+    <Card className="gap-2 px-3.5 py-2.5">
       <div className="flex flex-col gap-1">
         <Caption>{caption}</Caption>
         <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -94,6 +92,6 @@ export function MetricDots({
         </span>
       </div>
       <ThirtyDots days={resolved} label={label} legend={false} dotSize={20} />
-    </TodayCard>
+    </Card>
   );
 }

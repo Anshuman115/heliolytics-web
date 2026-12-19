@@ -24,7 +24,7 @@ import {
   type AllMetricId,
   type MetricBand,
 } from '@/lib/views';
-import { formatDayShort, count, formatDurationPadded } from '@/lib/format';
+import { count, decimal, formatDayShort, formatDurationPadded, signed } from '@/lib/format';
 import type { PhoneScreenDef } from '../screen-registry';
 import { DetailCard, DetailRow, MetricPage } from './metric-page';
 import { MetricChart } from './metric-chart';
@@ -73,9 +73,6 @@ const LEGEND_LONG: readonly MetricLegend[] = [
 ];
 
 const NOTHING = { title: 'Nothing to show', subtitle: 'Try again in a moment.' };
-const int = (value: number) => count(Math.round(value));
-const one = (value: number) => value.toFixed(1);
-const signed = (value: number) => `${value < 0 ? '−' : '+'}${Math.abs(value).toFixed(1)}`;
 
 /** A chart for one metric's last 30 days. */
 function chartFor(points: readonly MetricPoint[], title: string, label: string, unit: string) {
@@ -154,7 +151,7 @@ export function StepsPage({ screen, onBack, dataset, day }: MetricPageProps) {
       legend={LEGEND_MET}
       label="Steps over the last 30 days"
       words={MET}
-      formatValue={int}
+      formatValue={count}
     />
   );
 
@@ -181,8 +178,8 @@ export function StepsPage({ screen, onBack, dataset, day }: MetricPageProps) {
       onBack={onBack}
       day={day}
       caption="STEPS · TODAY"
-      value={int(value.total)}
-      spoken={`${int(value.total)} steps`}
+      value={count(value.total)}
+      spoken={`${count(value.total)} steps`}
       chip={{
         label: value.goalMet ? 'Goal met' : value.aheadOfUsual ? 'Ahead' : 'Behind usual',
         tone: value.goalMet || value.aheadOfUsual ? 'accent' : 'well',
@@ -191,8 +188,8 @@ export function StepsPage({ screen, onBack, dataset, day }: MetricPageProps) {
       dots={dots}
     >
       <DetailCard title="TODAY">
-        <DetailRow first label="Goal" value={int(value.goal)} />
-        <DetailRow label="Usual by now" value={value.usualByNow === null ? '—' : int(value.usualByNow)} />
+        <DetailRow first label="Goal" value={count(value.goal)} />
+        <DetailRow label="Usual by now" value={value.usualByNow === null ? '—' : count(value.usualByNow)} />
         <DetailRow label="Of goal" value={`${value.percentOfGoal}%`} />
       </DetailCard>
     </MetricPage>
@@ -210,7 +207,7 @@ export function HeartPointsPage({ screen, onBack, dataset, day }: MetricPageProp
       legend={LEGEND_MET}
       label="Heart points over the last 30 days"
       words={MET}
-      formatValue={int}
+      formatValue={count}
     />
   );
 
@@ -346,7 +343,7 @@ export function FloorsPage({ screen, onBack, dataset, day }: MetricPageProps) {
       legend={LEGEND_MET}
       label="Floors over the last 30 days"
       words={MET}
-      formatValue={int}
+      formatValue={count}
     />
   );
 
@@ -373,7 +370,7 @@ export function FloorsPage({ screen, onBack, dataset, day }: MetricPageProps) {
       onBack={onBack}
       day={day}
       caption="FLOORS · TODAY"
-      value={int(value.total)}
+      value={count(value.total)}
       spoken={`${value.total} floors`}
       unit="floors"
       chip={value.goalMet ? { label: 'Goal met', tone: 'accent' } : undefined}
@@ -381,7 +378,7 @@ export function FloorsPage({ screen, onBack, dataset, day }: MetricPageProps) {
       dots={dots}
     >
       <DetailCard title="TODAY">
-        <DetailRow first label="Goal" value={int(value.goal)} />
+        <DetailRow first label="Goal" value={count(value.goal)} />
         <DetailRow label="Of goal" value={`${value.percentOfGoal}%`} />
       </DetailCard>
     </MetricPage>
@@ -455,7 +452,7 @@ export function DistancePage({ screen, onBack, dataset, day }: MetricPageProps) 
       legend={LEGEND_LONG}
       label="Distance over the last 30 days"
       words={LONG}
-      formatValue={(value) => `${one(value)} km`}
+      formatValue={(value) => `${decimal(value, 1)} km`}
     />
   );
 
@@ -483,17 +480,17 @@ export function DistancePage({ screen, onBack, dataset, day }: MetricPageProps) 
       onBack={onBack}
       day={day}
       caption="DISTANCE · TODAY"
-      value={one(value.km)}
-      spoken={`${one(value.km)} kilometres`}
+      value={decimal(value.km, 1)}
+      spoken={`${decimal(value.km, 1)} kilometres`}
       unit="km"
       chip={{ label: 'Strap only', tone: 'well' }}
       chart={chart}
       dots={dots}
     >
       <DetailCard title="TODAY">
-        <DetailRow first label="From steps" value={steps === null ? '—' : `${int(steps)} steps`} />
+        <DetailRow first label="From steps" value={steps === null ? '—' : `${count(steps)} steps`} />
         <DetailRow label="Source" value="Measured by your strap" />
-        <DetailRow label="Total" value={`${int(value.totalM)} m`} />
+        <DetailRow label="Total" value={`${count(value.totalM)} m`} />
       </DetailCard>
     </MetricPage>
   );
@@ -568,7 +565,7 @@ export function Vo2MaxPage({ screen, onBack, dataset, day }: MetricPageProps) {
       legend={LEGEND_GOOD}
       label="VO2 max over the last 30 days"
       words={GOOD}
-      formatValue={one}
+      formatValue={(value) => decimal(value, 1)}
     />
   );
 
@@ -595,8 +592,8 @@ export function Vo2MaxPage({ screen, onBack, dataset, day }: MetricPageProps) {
       onBack={onBack}
       day={day}
       caption="VO2 MAX · LATEST"
-      value={one(value.value)}
-      spoken={`VO2 max ${one(value.value)} millilitres per kilogram per minute`}
+      value={decimal(value.value, 1)}
+      spoken={`VO2 max ${decimal(value.value, 1)} millilitres per kilogram per minute`}
       unit="ml/kg/min"
       chip={{ label: `Good for ${value.fitnessAgeYears}`, tone: 'accent' }}
       chart={chart}
@@ -614,14 +611,14 @@ export function Vo2MaxPage({ screen, onBack, dataset, day }: MetricPageProps) {
 const SIGNAL_UNIT: Record<string, string> = { hrv: 'ms', rhr: 'bpm', breath: 'rpm', temp: '°C' };
 
 function signalValue(id: string, value: number): string {
-  if (id === 'temp') return `${signed(value)} °C`;
-  if (id === 'breath') return `${one(value)} rpm`;
+  if (id === 'temp') return `${signed(value, 1)} °C`;
+  if (id === 'breath') return `${decimal(value, 1)} rpm`;
   return `${Math.round(value)} ${SIGNAL_UNIT[id] ?? ''}`.trim();
 }
 
 function signalBand(id: string, low: number, high: number): string {
-  if (id === 'temp') return `${signed(low)} to ${signed(high)} °C`;
-  if (id === 'breath') return `${one(low)}–${one(high)} rpm`;
+  if (id === 'temp') return `${signed(low, 1)} to ${signed(high, 1)} °C`;
+  if (id === 'breath') return `${decimal(low, 1)}–${decimal(high, 1)} rpm`;
   return `${Math.round(low)}–${Math.round(high)} ${SIGNAL_UNIT[id] ?? ''}`.trim();
 }
 
@@ -647,7 +644,7 @@ export function YourNormalPage({ screen, onBack, dataset, day }: MetricPageProps
         empty={{ title: 'Ranges so far', subtitle: `Range after ${view.needed} nights` }}
         dots={
           <MetricDots
-            days={coverageDays(points, view.have)}
+            days={coverageDays(points)}
             caption="BASELINE NIGHTS"
             legend={[{ kind: 'good', word: 'Counted' }]}
             label="Baseline nights counted over the last 30 nights"
@@ -669,7 +666,7 @@ export function YourNormalPage({ screen, onBack, dataset, day }: MetricPageProps
         empty={NOTHING}
         dots={
           <MetricDots
-            days={coverageDays(points, 0)}
+            days={coverageDays(points)}
             caption="BASELINE NIGHTS"
             legend={[{ kind: 'good', word: 'Counted' }]}
             label="Baseline nights counted over the last 30 nights"
@@ -694,7 +691,7 @@ export function YourNormalPage({ screen, onBack, dataset, day }: MetricPageProps
       chart={chart}
       dots={
         <MetricDots
-          days={coverageDays(points, value.baseline.nights)}
+          days={coverageDays(points)}
           caption="BUILT FROM 30 NIGHTS"
           legend={[{ kind: 'good', word: 'Counted' }]}
           label="Nights counted towards your normal"
@@ -950,7 +947,7 @@ export function NightVitalsPage({ screen, onBack, dataset, day }: MetricPageProp
         <DetailRow label="SDNN" value={value.sdnn === null ? '—' : `${Math.round(value.sdnn)} ms`} />
         <DetailRow
           label="Breathing"
-          value={value.respiration === null ? '—' : `${one(value.respiration)} rpm`}
+          value={value.respiration === null ? '—' : `${decimal(value.respiration, 1)} rpm`}
         />
         <DetailRow
           label="SpO2"
@@ -958,7 +955,7 @@ export function NightVitalsPage({ screen, onBack, dataset, day }: MetricPageProp
         />
         <DetailRow
           label="Skin temp"
-          value={value.skinTemperature.deviation === null ? '—' : `${signed(value.skinTemperature.deviation)} °C`}
+          value={value.skinTemperature.deviation === null ? '—' : `${signed(value.skinTemperature.deviation, 1)} °C`}
         />
       </DetailCard>
     </MetricPage>
@@ -986,7 +983,7 @@ export function HabitAgePage({ screen, onBack, dataset, day }: MetricPageProps) 
         empty={{ title: 'Needs 30 days of wear.', subtitle: `${view.have} of ${view.needed} days worn` }}
         dots={
           <MetricDots
-            days={coverageDays(points, view.have)}
+            days={coverageDays(points)}
             caption="DAYS WORN"
             legend={[{ kind: 'good', word: 'Worn' }]}
             label="Days worn over the last 30 days"
@@ -1008,7 +1005,7 @@ export function HabitAgePage({ screen, onBack, dataset, day }: MetricPageProps) 
         empty={{ title: 'Not enough data', subtitle: 'Needs 30 days of wear.' }}
         dots={
           <MetricDots
-            days={coverageDays(points, 0)}
+            days={coverageDays(points)}
             caption="DAYS WORN"
             legend={[{ kind: 'good', word: 'Worn' }]}
             label="Days worn over the last 30 days"
@@ -1025,14 +1022,14 @@ export function HabitAgePage({ screen, onBack, dataset, day }: MetricPageProps) 
       onBack={onBack}
       day={day}
       caption="HABIT AGE"
-      value={one(value.age)}
-      spoken={`Habit Age ${one(value.age)} years`}
+      value={decimal(value.age, 1)}
+      spoken={`Habit Age ${decimal(value.age, 1)} years`}
       unit="years"
       chip={{ label: `Likely ${Math.round(value.low)}–${Math.round(value.high)}`, tone: 'well' }}
       chart={chart}
       dots={
         <MetricDots
-          days={coverageDays(points, value.wornDays.n)}
+          days={coverageDays(points)}
           caption="DAYS WORN"
           legend={[{ kind: 'good', word: 'Worn' }]}
           label="Days worn over the last 30 days"
@@ -1040,7 +1037,7 @@ export function HabitAgePage({ screen, onBack, dataset, day }: MetricPageProps) 
       }
     >
       <DetailCard title="PACE OF AGING">
-        <DetailRow first label="Pace" value={`${PACE_WORD[value.paceWord]} · ${one(value.pace)}x`} />
+        <DetailRow first label="Pace" value={`${PACE_WORD[value.paceWord]} · ${decimal(value.pace, 1)}x`} />
         <DetailRow label="You" value={`${value.realAge} years`} />
         <DetailRow label="Next update" value={weekdayFullOf(value.nextUpdate)} />
       </DetailCard>
@@ -1081,7 +1078,7 @@ export function BreathingPage({ screen, onBack, dataset, day }: MetricPageProps)
       ]}
       label="Breathing disturbances over the last 30 nights"
       words={BREATH}
-      formatValue={(value) => `${one(value)}/h`}
+      formatValue={(value) => `${decimal(value, 1)}/h`}
     />
   );
 
@@ -1109,7 +1106,7 @@ export function BreathingPage({ screen, onBack, dataset, day }: MetricPageProps)
     normal.status === 'ok' ? normal.value.signals.find((signal) => signal.id === 'breath') : undefined;
   const bandText =
     breathBand && breathBand.low !== null && breathBand.high !== null
-      ? `Your band ${one(breathBand.low)}–${one(breathBand.high)} rpm`
+      ? `Your band ${decimal(breathBand.low, 1)}–${decimal(breathBand.high, 1)} rpm`
       : `Usual range needs ${normal.status === 'insufficient' ? normal.needed : 14} nights`;
   const value = row?.value ?? null;
   const band: MetricBand | null = row?.band ?? null;
@@ -1120,8 +1117,8 @@ export function BreathingPage({ screen, onBack, dataset, day }: MetricPageProps)
       onBack={onBack}
       day={day}
       caption="LAST NIGHT"
-      value={value === null ? null : one(value)}
-      spoken={`Breathing disturbances ${value === null ? 'unavailable' : one(value)} an hour`}
+      value={value === null ? null : decimal(value, 1)}
+      spoken={`Breathing disturbances ${value === null ? 'unavailable' : decimal(value, 1)} an hour`}
       unit="an hour"
       chip={
         band
@@ -1137,7 +1134,7 @@ export function BreathingPage({ screen, onBack, dataset, day }: MetricPageProps)
           label="Breathing rate"
           value={
             vitals.status === 'ok' && vitals.value.respiration !== null
-              ? `${one(vitals.value.respiration)} rpm`
+              ? `${decimal(vitals.value.respiration, 1)} rpm`
               : '—'
           }
         />

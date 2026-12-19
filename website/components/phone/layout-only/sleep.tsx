@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { demoActions } from '@/lib/store';
 
 import {
   Card,
@@ -57,14 +58,25 @@ function SleepPlan({ onBack }: Props) {
         <Row label="Weekend" value="07:30" divider />
       </Card>
 
-      <SectionHead trailing="7 of 7">Last 7 nights</SectionHead>
+      <SectionHead right={<span className="text-caption text-mut">7 of 7</span>}>Last 7 nights</SectionHead>
       <div className="px-1">
         <Dots filled={7} total={7} />
       </div>
 
       <Card>
-        <Row icon={AlarmClock} label="Wake buzz" value="On" chevron />
-        <Row icon={Sunset} label="Wind-down" value="22:15 · On" divider chevron />
+        <Row
+          icon={AlarmClock}
+          label="Wake buzz"
+          value="On"
+          onPress={() => demoActions.phonePush({ id: 'sleep-wake-buzz' })}
+        />
+        <Row
+          icon={Sunset}
+          label="Wind-down"
+          value="22:15 · On"
+          divider
+          onPress={() => demoActions.phonePush({ id: 'wind-down' })}
+        />
       </Card>
     </LayoutScreen>
   );
@@ -337,7 +349,11 @@ function DeleteSleep({ onBack }: Props) {
       footer={
         <div className="flex gap-2">
           <ScreenButton label="Keep it" kind="secondary" />
-          <ScreenButton label="Delete" icon={Trash2} />
+          <ScreenButton
+            label="Delete"
+            icon={Trash2}
+            onPress={() => demoActions.phonePush({ id: 'sleep-deleted' })}
+          />
         </div>
       }
     >

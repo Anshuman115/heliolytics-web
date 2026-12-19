@@ -5,12 +5,16 @@ import {
   compactDuration,
   count,
   decimal,
+  decimalTrimmed,
   formatDayLong,
+  formatDayRange,
   formatDayShort,
   formatDuration,
+  formatDurationClock,
   formatDurationPadded,
   formatIst,
   signed,
+  weekdayLong,
 } from './format';
 
 describe('day and clock labels', () => {
@@ -28,6 +32,12 @@ describe('day and clock labels', () => {
     expect(clockAt(-120)).toBe('22:00');
     expect(clockAt(1500)).toBe('01:00');
   });
+
+  it('writes a week range and a weekday name', () => {
+    expect(weekdayLong('2026-12-20')).toBe('Sunday');
+    expect(formatDayRange('2026-12-20', '2026-12-26')).toBe('20–26 Dec');
+    expect(formatDayRange('2026-11-28', '2026-12-04')).toBe('28 Nov–4 Dec');
+  });
 });
 
 describe('durations', () => {
@@ -43,15 +53,25 @@ describe('durations', () => {
     expect(compactDuration(25)).toBe('25m');
     expect(compactDuration(466)).toBe('7h 46m');
   });
+
+  it('writes the workout duration clock', () => {
+    expect(formatDurationClock(45)).toBe('45:00');
+    expect(formatDurationClock(65)).toBe('1:05:00');
+  });
 });
 
 describe('numbers', () => {
   it('groups, rounds and marks a missing value', () => {
     expect(count(1204)).toBe('1,204');
+    expect(count(1204.4)).toBe('1,204');
+    expect(count(84.25, 1)).toBe('84.3');
+    expect(count(1204.4, 1)).toBe('1,204.4');
     expect(decimal(84.25, 1)).toBe('84.3');
     expect(decimal(null)).toBe('—');
     expect(signed(2)).toBe('+2');
     expect(signed(-3)).toBe('−3');
     expect(signed(0, 1)).toBe('+0.0');
+    expect(signed(-1.24, 1)).toBe('−1.2');
+    expect(decimalTrimmed(0.3)).toBe('0.3');
   });
 });

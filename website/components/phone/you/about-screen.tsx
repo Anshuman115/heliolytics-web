@@ -2,7 +2,7 @@ import { Check, ChevronRight, PackageOpen } from 'lucide-react';
 import { Brand } from '@/components/brand';
 import { Dot, type DotKind } from '@/components/dots/dot';
 import { demoActions } from '@/lib/store';
-import { ScreenBody, ScreenHeader, ScreenScroll } from './chrome';
+import { ScreenBody, ScreenHeader, ScreenScroll } from '../chrome';
 
 /** Version and build from the app's pubspec (`1.0.2+3`). */
 const VERSION = '1.0.2';

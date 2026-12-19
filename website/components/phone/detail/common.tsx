@@ -1,16 +1,15 @@
 'use client';
 
-import { ChevronLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import type { DemoDataset } from '@/lib/demo';
 import { dayAt, useDemoDataset } from '@/lib/store';
+import { Caption, Card as ChromeCard, ScreenHeader, SectionHead } from '../chrome';
 import { toneForVerdict } from '../labels';
 import { PhoneNumber } from '../phone-number';
-import { Caption } from '../today/today-card';
 
-export { Caption };
+export { Caption, ScreenHeader, SectionHead };
 
 /** The app's `data-tone` attribute: off days swap the accent for amber on this screen. */
 export function toneAttr(tone: 'on' | 'off'): { 'data-tone': 'on' | 'off' } {
@@ -50,25 +49,7 @@ export function DetailFrame({ day, tone: toneProp, title, subtitle, onBack, acti
       data-phone-detail={title.toLowerCase()}
       className="flex h-full flex-col bg-bg px-4 pt-13 pb-3"
     >
-      <header className="flex min-h-[42px] shrink-0 items-center gap-2">
-        {onBack ? (
-          <button
-            type="button"
-            aria-label="Back"
-            onClick={onBack}
-            className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-card text-ink outline-none transition-colors hover:text-acx focus-visible:ring-2 focus-visible:ring-ac"
-          >
-            <ChevronLeft aria-hidden className="size-5" />
-          </button>
-        ) : (
-          <span className="size-9 shrink-0" />
-        )}
-        <div className="flex min-w-0 flex-1 flex-col justify-center">
-          <h1 className="truncate text-title leading-tight font-bold text-ink">{title}</h1>
-          {subtitle ? <span className="truncate text-caption text-mut">{subtitle}</span> : null}
-        </div>
-        {actions ? <div className="flex shrink-0 items-center gap-1.5">{actions}</div> : null}
-      </header>
+      <ScreenHeader title={title} subtitle={subtitle} onBack={onBack} action={actions} />
 
       <ScrollArea className="-mx-4 min-h-0 flex-1">
         <div className="flex flex-col gap-2.5 px-4 pb-2">{children}</div>
@@ -77,26 +58,16 @@ export function DetailFrame({ day, tone: toneProp, title, subtitle, onBack, acti
   );
 }
 
-/** A card of the app: the card fill, the 26 px card radius and its inner padding. */
+/** A detail page's card: the shared card surface at the roomier detail padding. */
 export function Card({
   children,
   className,
   ...props
 }: { children: ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('flex flex-col gap-2.5 rounded-card bg-card p-4', className)} {...props}>
+    <ChromeCard pad="roomy" className={className} {...props}>
       {children}
-    </div>
-  );
-}
-
-/** A caption on the left of a card head and an optional value or action on the right. */
-export function SectionHead({ children, right }: { children: ReactNode; right?: ReactNode }) {
-  return (
-    <div className="flex min-h-[15px] items-center justify-between gap-2">
-      {children}
-      {right}
-    </div>
+    </ChromeCard>
   );
 }
 

@@ -5,7 +5,7 @@ import { Dot } from '@/components/dots/dot';
 import type { DemoDataset, ReadinessVerdict } from '@/lib/demo';
 import { formatDayShort } from '@/lib/format';
 import { PhoneNumber } from '../phone-number';
-import { Caption, Chip, TodayCard } from './today-card';
+import { Caption, Card, Pill } from '../chrome';
 import { TodayDotGrid } from './today-dots';
 
 const SCORE_FONT = 64;
@@ -52,7 +52,7 @@ export function RecoveryHero({ dataset, day, isLatest, onOpenRecovery, onSelectD
     : `Readiness score: not available${readiness ? `, ${readiness.status.replace('_', ' ')}` : ''}`;
 
   return (
-    <TodayCard aria-label="Recovery" className="gap-1.5 px-4 py-3">
+    <Card aria-label="Recovery" className="gap-1.5 px-4 py-3">
       <div className="flex h-[22px] items-center justify-between">
         <Caption>Recovery</Caption>
         <span className="text-caption font-medium tracking-wider text-mut">
@@ -93,7 +93,7 @@ export function RecoveryHero({ dataset, day, isLatest, onOpenRecovery, onSelectD
             {readiness.verdict}
           </span>
         ) : (
-          <Chip>{readiness?.status === 'calibrating' ? 'Calibrating' : readiness?.status === 'pending' ? 'Scoring soon' : 'No score'}</Chip>
+          <Pill>{readiness?.status === 'calibrating' ? 'Calibrating' : readiness?.status === 'pending' ? 'Scoring soon' : 'No score'}</Pill>
         )}
       </button>
 
@@ -109,6 +109,6 @@ export function RecoveryHero({ dataset, day, isLatest, onOpenRecovery, onSelectD
           </span>
         )}
       </div>
-    </TodayCard>
+    </Card>
   );
 }
