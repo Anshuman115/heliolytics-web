@@ -1,6 +1,7 @@
 import { Smartphone } from 'lucide-react';
 import { Iphone } from '@/components/device/iphone';
 import { PhoneShell } from '@/components/phone/phone-shell';
+import { SyncBeam } from '@/components/phone/strap/sync-beam';
 import { IconTile } from '@/components/icons/icon-tile';
 
 export function AppSection() {
@@ -17,12 +18,13 @@ export function AppSection() {
       <p className="max-w-prose text-center text-m-lead text-mut">
         The app runs on Android. Tap through the replica below with sample data; the real app talks to your own server.
       </p>
-      <div className="w-full max-w-[420px]">
+      <div className="relative w-full max-w-[420px]">
         <Iphone
           role="region"
           aria-label="Interactive demo of the Heliolytics Android app (sample data)"
           screen={<PhoneShell />}
         />
+        <SyncBeam />
       </div>
     </section>
   );

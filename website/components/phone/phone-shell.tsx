@@ -13,6 +13,7 @@ import { TrendsScreens } from './groups/trends';
 import { YouScreens } from './groups/you-settings';
 import { PhonePortalContext } from './phone-portal';
 import { rootScreenFor, screenFor, type PhoneScreenDef } from './screen-registry';
+import { SyncToast } from './strap/sync-toast';
 import { toneForVerdict } from './format';
 import { TodayScreen } from './today/today-screen';
 
@@ -126,6 +127,7 @@ export function PhoneShell() {
               ))}
             </TransitionPanel>
           </div>
+          <SyncToast />
           {depth === 0 && <PhoneNav />}
         </PhonePortalContext.Provider>
       </div>

@@ -208,6 +208,8 @@ test('every registry id opens without throwing', async ({ page }) => {
   test.setTimeout(180_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  // Screens whose package has filled them no longer show the placeholder.
+  const filled: Record<string, true> = { strap: true, 'sync-details': true };
 
   for (const entry of SCREENS) {
     await page.goto(`/#phone=${entry.id}`);
@@ -217,7 +219,7 @@ test('every registry id opens without throwing', async ({ page }) => {
       await expect(phone(page).getByText('Recovery', { exact: true })).toBeVisible();
     } else {
       await expect(phone(page).getByText(entry.title, { exact: true }).first()).toBeVisible();
-      await expect(phone(page).getByText('Screen in progress')).toBeVisible();
+      if (!filled[entry.id]) await expect(phone(page).getByText('Screen in progress')).toBeVisible();
     }
   }
   expect(errors).toEqual([]);
