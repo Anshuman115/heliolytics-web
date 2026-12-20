@@ -1,7 +1,7 @@
 'use client';
 
 import { tokens } from '@/lib/theme/tokens';
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 const VERTEX = `#version 300 es
 precision highp float;
@@ -207,7 +207,21 @@ const DotGrid = ({
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
 
+  // The dot field is atmosphere, so its WebGL setup waits for the first idle moment:
+  // the hero text paints without competing for the main thread.
+  const [ready, setReady] = useState(false);
+
   useEffect(() => {
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(() => setReady(true), { timeout: 500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(() => setReady(true), 200);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
@@ -656,7 +670,7 @@ const DotGrid = ({
       gl.deleteProgram(program);
       engineRef.current = null;
     };
-  }, []);
+  }, [ready]);
 
   useEffect(() => {
     engineRef.current?.rebuild();

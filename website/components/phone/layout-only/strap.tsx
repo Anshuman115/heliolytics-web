@@ -529,7 +529,7 @@ function StrapActions({ onBack }: Props) {
 
       <Card>
         <Row label="Disconnect" sub="Pause sync for now" chevron />
-        <Row label="Restart strap" sub="Back in about 30 s" divider chevron />
+        <Row label="Restart strap" divider chevron />
         <Row label="Forget this strap" sub="Removes its key from this phone" divider chevron />
       </Card>
 

@@ -2,6 +2,20 @@
 
 Standalone Next.js (App Router) site, statically exported. It has its own `package.json`, lockfile, TypeScript, lint and test setup, and imports nothing from the dashboard in the repository root.
 
+The site is the homepage (hero, dashboard and phone replicas, capabilities, architecture, self-hosting summary), the self-hosting guide at `/self-hosting/`, and a 404 page. Everything is sample data: no backend, account, strap or network call.
+
+## Provenance
+
+The replicas and the guide copy releases that are not on `main` yet, so these are the commits they were built from:
+
+| Source | Branch | Commit | What reads it |
+|---|---|---|---|
+| App (`heliolytics-app`) | `upgrades-v4` | `22c1bd19` | Dashboard and phone replicas: screens, rows, copy and health rules |
+| Backend (`heliolytics`) | `upgrades-v4` | `5a00ca09` | Self-hosting guide: commands, files, environment variables and troubleshooting |
+| Root dashboard (this repository) | `new-website` | `39461f2` | Dashboard replica layout and chart treatments |
+
+Re-check the app commit before a release: the phone replica follows the app's visible copy, and a renamed row or entry makes the replica stale.
+
 ## Commands
 
 Node 24 and npm.
@@ -14,7 +28,8 @@ npm run typecheck    # next typegen + tsc
 npm test             # Vitest (unit tests, theme and component conformance)
 npm run build        # static export to out/
 npx serve out        # serve the export with any static server
-npm run test:e2e     # Playwright against out/ (build first; run `npx playwright install chromium` once)
+npx playwright install chromium   # once, for the journeys below
+npm run test:e2e     # Playwright against out/ (build first)
 ```
 
 `out/` holds `index.html`, `self-hosting/index.html` and `404.html`; any static host that serves `404.html` for unknown paths works.
@@ -79,7 +94,6 @@ Installed once with the shadcn CLI (registries in `components.json`), restyled t
 | Blur Fade | motion | https://magicui.design/docs/components/blur-fade | `@magicui/blur-fade` | MIT |
 | Animated List | motion | https://magicui.design/docs/components/animated-list | `@magicui/animated-list` | MIT |
 | Scroll Progress | motion | https://magicui.design/docs/components/scroll-progress | `@magicui/scroll-progress` | MIT |
-| Text Effect | motion | https://motion-primitives.com/docs/text-effect | `@motion-primitives/text-effect` | MIT |
 | Sliding Number | motion | https://motion-primitives.com/docs/sliding-number | `@motion-primitives/sliding-number` | MIT |
 | Transition Panel | motion | https://motion-primitives.com/docs/transition-panel | `@motion-primitives/transition-panel` | MIT |
 | Animated Background | motion | https://motion-primitives.com/docs/animated-background | `@motion-primitives/animated-background` | MIT |
@@ -94,11 +108,67 @@ Installed once with the shadcn CLI (registries in `components.json`), restyled t
 | Terminal | docs | https://magicui.design/docs/components/terminal | `@magicui/terminal` | MIT |
 | Table of Contents (`toc.tsx`) | docs | https://21st.dev/@mohammadshehadeh/components/toc | 21st id `18113` | MIT (hirael) |
 | Features With Panel (`features-with-panel.tsx`) | sections | https://21st.dev/@scrollxui/components/features-with-panel | 21st id `29767` | MIT + Commons Clause (ScrollX UI) |
+| 30-dot grid (`thirty-dots.tsx`, `dot.tsx`) | dots | Custom (this site) | — | — |
+| Dot digits (`dot-digits.tsx`) | dots | Custom (this site) | — | — |
+| Icon tile (`icon-tile.tsx`) | icons | Custom (this site) | — | — |
+| Brand (`brand.tsx`) | brand | Custom (this site); renders the owner's supplied logo files | — | — |
 
-Adaptations made at install: shadcn CSS variables resolve to Heliolytics tokens; upstream default colours in Border Beam, Animated Beam, Magic Card, Light Rays, Dot Grid and Scroll Progress are token-backed; Code Block has no `react-icons` icon map, highlights only bash, dotenv, json and yaml, and uses a theme built from the tokens (the server variant highlights at build time).
+Adaptations made in place:
 
-Custom components: `charts/chart-frame.tsx` (the shared chart card and tooltip around the installed shadcn Chart), `charts/hypnogram.tsx` (the sleep-stage strip), and `icons/icon-tile.tsx` (40x40, radius 13, `well` fill, 20 px Lucide icon in `acx`). Site chrome is in `components/site/` and the homepage sections in `components/home/`.
+- shadcn CSS variables resolve to Heliolytics tokens; upstream default colours in Border Beam, Animated Beam, Magic Card, Light Rays, Dot Grid and Scroll Progress are token-backed.
+- iPhone: the upstream frame takes only `src`/`videoSrc` and is `pointer-events-none`. It gains a `screen` children slot over the screen rect, so the live phone keeps pointer events, its own scroll container and the screen radius; the frame keeps its 433x882 geometry and is clipped away from the slot.
+- Sheet: gains a `container` prop, so a phone sheet portals into the phone screen instead of the document body.
+- Snippet: gains the clipboard-denied fallback (the block's text is selected and "Clipboard denied. Text selected." shows), so a copy still works without the Clipboard API.
+- Code Block: the client `CodeBlockContent` was removed; `code-block-server.tsx` highlights at build time for the static export, the `react-icons` language-icon map is gone, and languages are limited to bash, dotenv, json and yaml with a theme built from the tokens.
+- Features With Panel: keeps the upstream scrolling list with its sticky panel, but the panel is the one live phone (no image swap), the items are the phone-section descriptions that select screens, and the list becomes a horizontal selector on small screens.
+- Tabs and Table: the tab panel and the table's scroll container take a visible focus ring, and the table container takes focus so it scrolls by keyboard; highlighted code comments use `mut`, not `dim`, so they meet 4.5:1 on the page background.
+
+Custom components: `charts/chart-frame.tsx` (the shared chart card and tooltip around the installed shadcn Chart), `charts/chart-card.tsx` and `charts/chart-preview.tsx` (the same card without the chart library, plus the static SVG each capability chart shows until its module loads), `charts/lazy-chart.tsx` (mounts a chart module once its card comes near the viewport), `charts/hypnogram.tsx` (the sleep-stage strip; Recharts has no hypnogram), `icons/icon-tile.tsx` (40x40, radius 13, `well` fill, 20 px Lucide icon in `acx`), `dots/` (the app's 30-dot grid and 3x5 dot digits), and `brand/` (the one owner of the logo paths; see Branding). `lib/use-near-view.ts` is the one loader for modules that must stay off the first request (capability charts, phone screen groups, the diagram's beams, the typed terminal and the dashboard replica). Demo data, the sync reducer, the shared store, the health views and the replica screens are product code, listed in `lib/` and `components/phone/`. Site chrome is in `components/site/` and the homepage sections in `components/home/`.
+
+Every component above is free and MIT or MIT + Commons Clause; none is paid, and `@magicui`, `@shadcn`, `@motion-primitives`, `@kibo-ui`, React Bits and the two 21st items are the only sources. `lib/conformance.test.ts` pins the list: it fails if a foundation folder holds a file outside the table or an upstream default colour survives.
 
 ## Fonts
 
-Space Grotesk, Space Mono and Caveat, self-hosted from `app/fonts/` (SIL Open Font License; license texts alongside the files).
+Space Grotesk (400, 500, 600, 700), Space Mono (400, 700) and Caveat (400, 700), self-hosted from `app/fonts/` (SIL Open Font License; license texts alongside the files). `app/layout.tsx` loads them with `next/font/local` and the `--font-grotesk`, `--font-spacemono` and `--font-caveat` variables. The Grotesk faces carry the hero copy, so they preload; Space Mono and Caveat set `preload: false` because their first text is below the fold.
+
+The files are per-weight static instances from the Google Fonts releases, subset per family with fontTools (`pip install fonttools brotli`) and written as WOFF2 with the layout features and hinting kept. Regenerate one weight with:
+
+```bash
+pyftsubset SpaceGrotesk-Regular.ttf \
+  --flavor=woff2 \
+  --layout-features='*' \
+  --unicodes='U+0020-007E,U+00A0-00FF,U+2007-200B,U+2010,U+2012-2015,U+2018-201A,U+201C-201E,U+2020-2022,U+2026,U+2030,U+2032-2033,U+2039-203A,U+2044,U+2052,U+2190-2193,U+2212,U+2248' \
+  --output-file=SpaceGrotesk-Regular.woff2
+```
+
+The four Grotesk weights share that list. Space Mono drops the space/punctuation block and the single U+2010 (its dashes are U+2013-U+2014):
+
+```bash
+pyftsubset SpaceMono-Regular.ttf \
+  --flavor=woff2 \
+  --layout-features='*' \
+  --unicodes='U+0020-007E,U+00A0-00AC,U+00AE-00FF,U+2013-2014,U+2018-201A,U+201C-201E,U+2020-2022,U+2026,U+2030,U+2032-2033,U+2039-203A,U+2044,U+2190-2193,U+2212,U+2248' \
+  --output-file=SpaceMono-Regular.woff2
+```
+
+Caveat keeps the punctuation but no arrows or U+2007-U+200B:
+
+```bash
+pyftsubset Caveat-Regular.ttf \
+  --flavor=woff2 \
+  --layout-features='*' \
+  --unicodes='U+0020-007E,U+00A0-00FF,U+2010,U+2013-2014,U+2018-201A,U+201C-201E,U+2020-2022,U+2026,U+2030,U+2032-2033,U+2039-203A,U+2044,U+2052,U+2212,U+2248' \
+  --output-file=Caveat-Regular.woff2
+```
+
+The subset sizes are 14-16 kB per Grotesk weight, 18-19 kB per Space Mono weight and 48-51 kB per Caveat weight. Adding a character to the site's copy means adding its codepoint to the family's list; a glyph missing from the subset falls back to the system font.
+
+## Known limitations
+
+- Sample data only. The demo data is generated by a seeded module anchored to the build date in IST, so a rebuild on a later day moves every date; the values never come from a real strap or server.
+- The sync always succeeds, stage by stage; failures are documented in the guide's troubleshooting instead of being staged on the homepage.
+- The phone replica is tiered: Today, Trends, You and the detail screens are interactive; layout-only screens (Tier 2) keep their rows but their actions say "Actions work in the installed app."; first-run setup, strap alarm and heart-alert pages and Zepp sign-in are not drawn.
+- Number style (Dots) and the reduced-motion answer live for the visit only; settings are not persisted, and the site ships no light theme.
+- No app download: the App entry leads to the guide's build step, because the app's API URL and phone key are compiled in.
+- The site is a static export with no server: the 404 page is a file (`out/404.html`), so the host must serve it for unknown paths.
+- The guide's commands copy the backend and app at the commits above; if those branches move, the guide is stale until it is rebuilt.

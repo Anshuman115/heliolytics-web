@@ -5,17 +5,13 @@ import { TransitionPanel } from '@/components/motion/transition-panel';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import { dayAt, demoActions, useDemoDataset, useDemoState, type PhoneDirection } from '@/lib/store';
 import { PhoneNav } from './bottom-nav';
-import { DetailScreens } from './groups/detail';
-import { LayoutOnlyScreens } from './groups/layout-only';
-import { MetricScreens } from './groups/metrics';
-import { StrapScreens } from './groups/strap-sync';
-import { TrendsScreens } from './groups/trends';
-import { YouScreens } from './groups/you-settings';
+import { ScreenBody as ScreenChrome, ScreenHeader } from './chrome';
 import { PhonePortalContext } from './phone-portal';
 import { rootScreenFor, screenFor, type PhoneScreenDef } from './screen-registry';
 import { SyncToast } from './strap/sync-toast';
 import { toneForVerdict } from './labels';
 import { TodayScreen } from './today/today-screen';
+import { useScreenGroups, type ScreenGroups } from './use-screen-groups';
 
 const variants = {
   enter: (direction: PhoneDirection) => ({
@@ -29,22 +25,43 @@ const variants = {
   }),
 };
 
-function ScreenBody({ screen, onBack }: { screen: PhoneScreenDef; onBack: (() => void) | null }) {
+/**
+ * The current screen. Groups outside the Today tab arrive with their own chunk
+ * once the phone is near the viewport; until then the panel keeps its size.
+ */
+function ScreenBody({
+  screen,
+  onBack,
+  groups,
+}: {
+  screen: PhoneScreenDef;
+  onBack: (() => void) | null;
+  groups: ScreenGroups | null;
+}) {
+  if (screen.group === 'today') return <TodayScreen />;
+  // A screen can open before its group's code has loaded; its header (with Back)
+  // keeps the push transition whole, and the real screen takes over in the same slot.
+  if (!groups) {
+    return (
+      <ScreenChrome>
+        <ScreenHeader title={screen.title} onBack={onBack} />
+      </ScreenChrome>
+    );
+  }
+
   switch (screen.group) {
-    case 'today':
-      return <TodayScreen />;
     case 'detail':
-      return <DetailScreens screen={screen} onBack={onBack} />;
+      return <groups.DetailScreens screen={screen} onBack={onBack} />;
     case 'trends':
-      return <TrendsScreens screen={screen} onBack={onBack} />;
+      return <groups.TrendsScreens screen={screen} onBack={onBack} />;
     case 'metrics':
-      return <MetricScreens screen={screen} onBack={onBack} />;
+      return <groups.MetricScreens screen={screen} onBack={onBack} />;
     case 'you-settings':
-      return <YouScreens screen={screen} onBack={onBack} />;
+      return <groups.YouScreens screen={screen} onBack={onBack} />;
     case 'strap-sync':
-      return <StrapScreens screen={screen} onBack={onBack} />;
+      return <groups.StrapScreens screen={screen} onBack={onBack} />;
     default:
-      return <LayoutOnlyScreens screen={screen} onBack={onBack} />;
+      return <groups.LayoutOnlyScreens screen={screen} onBack={onBack} />;
   }
 }
 
@@ -66,6 +83,7 @@ export function PhoneShell() {
   const [portal, setPortal] = useState<HTMLElement | null>(null);
   const [scale, setScale] = useState(1);
   const linked = useRef(false);
+  const groups = useScreenGroups(hostRef);
 
   useEffect(() => {
     setPortal(screenRef.current);
@@ -122,6 +140,7 @@ export function PhoneShell() {
                 <ScreenBody
                   key={index}
                   screen={screen}
+                  groups={groups}
                   onBack={index > 0 || phone.tab !== 'today' ? () => demoActions.phonePop() : null}
                 />
               ))}

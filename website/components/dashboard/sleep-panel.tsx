@@ -23,9 +23,9 @@ function SleepDayTotal({ main, naps, date }: { main: SleepSession; naps: readonl
         <h3 className="text-caption font-medium tracking-caps text-mut uppercase">Day total</h3>
         <span className="text-sm text-mut">{formatDayShort(date)}</span>
       </div>
-      <dl className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2">
         {rows.map((row, index) => (
-          <div
+          <dl
             key={row.label}
             className={
               index === rows.length - 1
@@ -35,9 +35,9 @@ function SleepDayTotal({ main, naps, date }: { main: SleepSession; naps: readonl
           >
             <dt className="text-sm text-mut">{row.label}</dt>
             <dd className="text-body font-bold tabular-nums text-ink">{formatDuration(row.value)}</dd>
-          </div>
+          </dl>
         ))}
-      </dl>
+      </div>
     </section>
   );
 }

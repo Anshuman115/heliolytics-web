@@ -76,7 +76,7 @@ export function DayCard({ dataset, day, isLatest, onOpenWorkout, onAdd }: DayCar
                 type="button"
                 onClick={() => onOpenWorkout(row.id)}
                 aria-label={`${row.title} at ${clockTime(row.start)}, ${row.minutes} minutes`}
-                className="flex min-h-[25px] w-full items-center gap-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ac"
+                className="flex min-h-[30px] w-full items-center gap-2 py-0.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ac"
               >
                 {row.kind === 'workout' ? (
                   <Dumbbell aria-hidden className="size-3.5 text-acx" />

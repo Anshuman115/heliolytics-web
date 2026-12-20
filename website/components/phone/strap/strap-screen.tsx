@@ -59,6 +59,7 @@ const STRAP_ENTRIES: readonly (readonly [string, string])[] = [
   ['Wear', 'strap-wear'],
   ['Upload queue', 'upload-queue'],
   ['Manage', 'manage-strap'],
+  ['Phone alerts', 'band-alerts'],
   ['Actions', 'strap-actions'],
 ];
 

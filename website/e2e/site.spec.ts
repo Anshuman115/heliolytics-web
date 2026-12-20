@@ -92,8 +92,15 @@ test('every image on the pages loads', async ({ page }) => {
   for (const path of ['/', '/self-hosting/', '/no-such-page/']) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
-    const broken = await page.locator('img').evaluateAll((images) =>
-      images.filter((image) => (image as HTMLImageElement).naturalWidth === 0).map((image) => image.getAttribute('src') ?? ''),
+    const images = page.locator('img');
+    // Next Image loads below-the-fold images lazily; bring each one into view and
+    // wait for its decode so the assertion covers every image, lazy ones included.
+    for (const image of await images.all()) {
+      await image.scrollIntoViewIfNeeded();
+      await image.evaluate((img: HTMLImageElement) => img.decode().catch(() => undefined));
+    }
+    const broken = await images.evaluateAll((elements) =>
+      elements.filter((image) => (image as HTMLImageElement).naturalWidth === 0).map((image) => image.getAttribute('src') ?? ''),
     );
     expect(broken, path).toEqual([]);
   }

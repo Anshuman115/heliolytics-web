@@ -18,7 +18,7 @@ export function SiteFooter() {
             </li>
           ))}
         </ul>
-        <p className="max-w-2xl text-sm text-dim">{INDEPENDENCE_STATEMENT}</p>
+        <p className="max-w-2xl text-sm text-mut">{INDEPENDENCE_STATEMENT}</p>
       </div>
     </footer>
   );

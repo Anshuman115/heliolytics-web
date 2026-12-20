@@ -9,6 +9,7 @@ const LAST = pre.days.length - 1;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const short = (date: string) => `${Number(date.slice(8, 10))} ${MONTHS[Number(date.slice(5, 7)) - 1]}`;
+
 const BAND = { good: 'good', fair: 'fair', low: 'low' } as const;
 
 function dotLabel(day: DemoDay): string {

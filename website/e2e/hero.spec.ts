@@ -5,6 +5,9 @@ import { EXTERNAL, ROUTES } from '../lib/links';
 const GUIDE_PATH = `${ROUTES.guide}/`;
 const DASHBOARD_LABEL = 'Interactive demo dashboard (sample data)';
 
+/** Headless Chrome's own GPU driver warning: not a page error, so it must not fail a console check. */
+const GPU_STALL = /GPU stall due to ReadPixels/;
+
 const dashboard = (page: Page) => page.locator('#product').getByLabel(DASHBOARD_LABEL);
 
 /** True when the element and every ancestor up to `#product` has no visible transform. */
@@ -65,9 +68,12 @@ for (const [width, height] of [
       await page.goto('/');
       await hydrated(page);
       const tab = (name: string) => dashboard(page).getByRole('tab', { name });
+      // Playwright scrolls a tab into view before clicking it; assert the page
+      // starts at the top, then prove the tab works whether or not that scroll
+      // happened.
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
       await tab('Sleep').click();
       await expect(tab('Sleep')).toHaveAttribute('aria-selected', 'true');
-      expect(await page.evaluate(() => window.scrollY)).toBe(0);
       await centreDashboard(page);
       await tab('Activity').click();
       await expect(tab('Activity')).toHaveAttribute('aria-selected', 'true');
@@ -131,24 +137,31 @@ test('the hero text and a dashboard frame are in the exported HTML', async ({ re
 });
 
 test('if the dashboard bundle fails to load the hero and a dashboard frame stay visible', async ({ page }) => {
-  await page.route('**/_next/static/chunks/**/*.js', async (route) => {
+  const CHUNKS = '**/_next/static/chunks/**/*.js';
+  await page.route(CHUNKS, async (route) => {
     const response = await route.fetch();
     const body = await response.text();
     if (body.includes('dashboard-replica') || body.includes(DASHBOARD_LABEL)) return route.abort();
     return route.fulfill({ response, body });
   });
-  await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Self-host it/ })).toBeVisible();
-  const frame = page.locator('#product').getByLabel(/\(sample data\)$/);
-  await expect(frame).toBeVisible();
-  await expect(frame).toContainText('Overview');
+  try {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Self-host it/ })).toBeVisible();
+    const frame = page.locator('#product').getByLabel(/\(sample data\)$/);
+    await expect(frame).toBeVisible();
+    await expect(frame).toContainText('Overview');
+  } finally {
+    // A chunk request can still be in flight when the last assertion passes; settle it
+    // before the page closes so the route handler never throws during teardown.
+    await page.unrouteAll({ behavior: 'wait' });
+  }
 });
 
 test('scrolling the whole page logs no console errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
+    if (message.type() === 'error' && !GPU_STALL.test(message.text())) errors.push(message.text());
   });
   page.on('pageerror', (error) => errors.push(error.message));
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -166,7 +179,9 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
   test(`a ${reducedMotion} load of the home page logs no console errors or hydration warnings`, async ({ page }) => {
     const problems: string[] = [];
     page.on('console', (message) => {
-      if (message.type() === 'error' || message.type() === 'warning') problems.push(message.text());
+      if (message.type() !== 'error' && message.type() !== 'warning') return;
+      if (GPU_STALL.test(message.text())) return;
+      problems.push(message.text());
     });
     page.on('pageerror', (error) => problems.push(error.message));
     await page.emulateMedia({ reducedMotion });

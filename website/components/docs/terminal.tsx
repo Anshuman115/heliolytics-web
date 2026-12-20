@@ -19,6 +19,7 @@ import {
   type MotionProps,
 } from "motion/react"
 
+import { TerminalFrame } from "@/components/docs/terminal-frame"
 import { cn } from "@/lib/utils"
 
 interface SequenceContextValue {
@@ -272,24 +273,9 @@ export const Terminal = ({
   }, [children, sequence])
 
   const content = (
-    <div
-      ref={containerRef}
-      className={cn(
-        "border-border bg-background z-0 h-full max-h-100 w-full max-w-lg rounded-xl border",
-        className
-      )}
-    >
-      <div className="border-border flex flex-col gap-y-2 border-b p-4">
-        <div className="flex flex-row gap-x-2">
-          <div className="h-2 w-2 rounded-full bg-dl"></div>
-          <div className="h-2 w-2 rounded-full bg-df"></div>
-          <div className="h-2 w-2 rounded-full bg-dg"></div>
-        </div>
-      </div>
-      <pre className="p-4">
-        <code className="grid gap-y-1 overflow-auto">{wrappedChildren}</code>
-      </pre>
-    </div>
+    <TerminalFrame frameRef={containerRef} className={className}>
+      {wrappedChildren}
+    </TerminalFrame>
   )
 
   if (!sequence) return content
