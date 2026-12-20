@@ -39,7 +39,11 @@ export function ChartFrame({
         role="group"
         aria-label={`${title} chart`}
         aria-describedby={summaryId}
-        className={cn('aspect-auto h-44 w-full', chartClassName)}
+        className={cn(
+          'aspect-auto h-44 w-full',
+          '[&_.recharts-surface:focus-visible]:outline-solid [&_.recharts-surface:focus-visible]:outline-2 [&_.recharts-surface:focus-visible]:outline-offset-2 [&_.recharts-surface:focus-visible]:outline-ac',
+          chartClassName,
+        )}
       >
         {children}
       </ChartContainer>

@@ -134,21 +134,21 @@ export function StressSection() {
               <h4 className="text-caption font-medium tracking-caps text-mut uppercase">Night vitals</h4>
               {vitals && <span className="text-sm text-mut">{formatDayLong(vitals.date)}</span>}
             </div>
-            <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {signals.map((signal) => (
                 <div key={signal.id} className="flex items-start gap-3 rounded-md bg-well/50 p-3">
                   <IconTile icon={signal.icon} />
-                  <div className="min-w-0">
+                  <dl className="min-w-0">
                     <dt className="text-caption font-medium tracking-caps text-mut uppercase">{signal.label}</dt>
                     <dd className="mt-0.5 font-mono text-value tabular-nums text-ink">
                       {signal.value}
                       <span className="ml-1 text-caption text-mut">{signal.unit}</span>
                     </dd>
                     <dd className="text-caption text-mut">{signal.note}</dd>
-                  </div>
+                  </dl>
                 </div>
               ))}
-            </dl>
+            </div>
           </div>
         </MagicCard>
       </section>

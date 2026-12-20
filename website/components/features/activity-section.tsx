@@ -54,18 +54,18 @@ export function ActivitySection() {
               Moderate and vigorous zone minutes from recorded workouts and automatic movement.
             </CapabilityHeading>
 
-            <dl className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               {[
                 { label: 'This week', value: value ? `${value.total7} min` : 'n/a' },
                 { label: 'Weekly aim', value: value ? `${value.aim} min` : 'n/a' },
                 { label: 'Remaining', value: value ? (value.aimMet ? 'Aim met' : `${value.remaining} min`) : 'n/a' },
               ].map((stat) => (
-                <div key={stat.label} className="min-w-[5.5rem] rounded-card bg-card p-3">
+                <dl key={stat.label} className="min-w-[5.5rem] rounded-card bg-card p-3">
                   <dt className="text-caption font-medium tracking-caps text-mut uppercase">{stat.label}</dt>
                   <dd className="mt-1 font-mono text-value tabular-nums text-ink">{stat.value}</dd>
-                </div>
+                </dl>
               ))}
-            </dl>
+            </div>
           </div>
 
           <ul aria-label="Sport families" className="grid grid-cols-3 gap-2 sm:grid-cols-6">

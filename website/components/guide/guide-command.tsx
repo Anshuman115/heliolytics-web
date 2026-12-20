@@ -33,7 +33,12 @@ export function GuideCommand({ block, instance }: { block: CommandBlock; instanc
           />
         </SnippetHeader>
         <TabsContent value="command" className="mt-0 bg-card">
-          <pre id={codeId} className="overflow-x-auto p-4 font-mono text-sm leading-relaxed text-ink">
+          <pre
+            id={codeId}
+            tabIndex={0}
+            aria-label={`${block.label} command`}
+            className="overflow-x-auto p-4 font-mono text-sm leading-relaxed text-ink"
+          >
             <code>{block.code}</code>
           </pre>
         </TabsContent>
@@ -45,7 +50,7 @@ export function GuideCommand({ block, instance }: { block: CommandBlock; instanc
 
 function SourceLine({ block }: { block: CommandBlock }) {
   return (
-    <p className="mt-1 font-mono text-caption text-dim">
+    <p className="mt-1 font-mono text-caption text-mut">
       {block.source.repo}/{block.source.path} · {block.source.sha.slice(0, 8)}
     </p>
   );

@@ -88,25 +88,25 @@ export function HeartSection() {
               Continuous heart rate, overnight HRV and SDNN, read against your own usual range.
             </CapabilityHeading>
 
-            <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {stats.map((stat) => (
-                <div key={stat.label} className="rounded-card bg-card p-3.5">
+                <dl key={stat.label} className="rounded-card bg-card p-3.5">
                   <dt className="text-caption font-medium tracking-caps text-mut uppercase">{stat.label}</dt>
                   <dd className="mt-1 font-mono text-value tabular-nums text-ink">
                     {stat.value ?? 'n/a'}
                     {stat.value !== null && <span className="ml-1 text-caption text-mut">{stat.unit}</span>}
                   </dd>
-                </div>
+                </dl>
               ))}
-              <div className="rounded-card bg-card p-3.5">
+              <dl className="rounded-card bg-card p-3.5">
                 <dt className="text-caption font-medium tracking-caps text-mut uppercase">Usual range</dt>
                 <dd className="mt-1 font-mono text-value tabular-nums text-ink">
                   {latest?.band ? `${latest.band[0]}–${latest.band[1]}` : 'n/a'}
                   {latest?.band && <span className="ml-1 text-caption text-mut">ms</span>}
                 </dd>
                 <dd className="mt-0.5 text-caption text-mut">{latest?.zone ? ZONE_WORD[latest.zone] : 'No band yet'}</dd>
-              </div>
-            </dl>
+              </dl>
+            </div>
           </div>
 
           <ChartFrame

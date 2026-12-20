@@ -37,7 +37,7 @@ export function GuideConfig({ block, instance }: { block: ConfigBlock; instance:
           </div>
         </CodeBlockItem>
       </CodeBlock>
-      <p className="mt-1 font-mono text-caption text-dim">
+      <p className="mt-1 font-mono text-caption text-mut">
         {block.source.repo}/{block.source.path} · {block.source.sha.slice(0, 8)}
       </p>
     </div>

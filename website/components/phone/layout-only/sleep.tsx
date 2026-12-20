@@ -4,6 +4,7 @@ import {
   AlarmClock,
   AudioWaveform,
   BellOff,
+  Check,
   Moon,
   RefreshCw,
   Smartphone,
@@ -21,7 +22,6 @@ import {
   Dots,
   Hero,
   Hint,
-  IconAction,
   LayoutScreen,
   Pill,
   QuietSwitch,
@@ -82,18 +82,19 @@ function SleepPlan({ onBack }: Props) {
   );
 }
 
+/** The strap's alarms, first enabled one first, as the app lists them. */
+const WAKE_ALARMS: ReadonlyArray<readonly [string, string, boolean]> = [
+  ['06:45', 'Weekdays', true],
+  ['07:30', '2 days', false],
+];
+
 function WakeBuzz({ onBack }: Props) {
   return (
-    <LayoutScreen
-      title="Wake buzz"
-      onBack={onBack}
-      action={<IconAction icon={Trash2} label="Remove alarm" />}
-    >
+    <LayoutScreen title="Wake buzz" onBack={onBack}>
       <Hero word="06:45" chip="weekdays" sub="Tap the strap to stop it" numeric fontSize={96} />
 
-      <Card>
-        <SwitchRow icon={Vibrate} label="Wake buzz" sub="On the strap" checked />
-      </Card>
+      <SwitchRow label="Wake buzz" sub="06:45 · Weekdays" checked />
+      <SwitchRow label="Smart wake" sub="For this alarm" checked />
 
       <Card>
         <div className="flex items-center justify-between">
@@ -114,30 +115,17 @@ function WakeBuzz({ onBack }: Props) {
             </span>
           ))}
         </div>
-        <Row icon={AlarmClock} label="Time" value="06:45" chevron />
-        <Row
-          icon={AudioWaveform}
-          label="Pattern"
-          divider
-          chevron
-          trailing={
-            <span className="flex items-center gap-2">
-              <span className="flex items-end gap-0.5" aria-hidden>
-                <span className="h-3.5 w-2 rounded-xs bg-ac" />
-                <span className="h-3.5 w-1.5 rounded-xs bg-well" />
-                <span className="h-3.5 w-3 rounded-xs bg-ac" />
-              </span>
-              <span className="text-label font-bold text-ink">Rise</span>
-            </span>
-          }
-        />
-        <div className="border-t border-line">
-          <Row
-            icon={Vibrate}
-            label="Follow plan"
-            trailing={<QuietSwitch checked label="Follow plan" />}
-          />
-        </div>
+      </Card>
+
+      <Card>
+        <Caption>Alarm</Caption>
+        {WAKE_ALARMS.map(([time, days, selected]) => (
+          <div key={time} className="flex h-9 items-center gap-3">
+            <span className="text-body-lg font-bold text-ink">{time}</span>
+            <span className="flex-1 text-label text-mut">{days}</span>
+            {selected ? <Check aria-hidden className="size-[18px] text-acx" /> : null}
+          </div>
+        ))}
       </Card>
     </LayoutScreen>
   );

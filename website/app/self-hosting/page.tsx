@@ -34,7 +34,7 @@ export default function SelfHostingPage() {
             Twelve steps take one Linux host from prerequisites to your own dashboard. Every
             command below is quoted from the project repositories.
           </p>
-          <p className="font-mono text-caption text-dim">
+          <p className="font-mono text-caption text-mut">
             Backend {SOURCE_COMMITS.backend.slice(0, 8)} · App {SOURCE_COMMITS.app.slice(0, 8)} ·
             Website {SOURCE_COMMITS.website.slice(0, 8)}
           </p>
@@ -56,7 +56,7 @@ export default function SelfHostingPage() {
                   className="scroll-mt-24"
                 >
                   <div className="flex items-center gap-3 border-t border-line pt-4">
-                    <span className="font-mono text-caption tracking-caps text-dim">
+                    <span className="font-mono text-caption tracking-caps text-mut">
                       {step >= 0 ? String(step + 1).padStart(2, '0') : 'Reference'}
                     </span>
                   </div>

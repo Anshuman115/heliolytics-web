@@ -23,7 +23,8 @@ const heliolyticsTheme = {
   colors: { "editor.foreground": c.ink, "editor.background": c.card },
   settings: [
     { settings: { foreground: c.ink, background: c.card } },
-    { scope: ["comment", "punctuation.definition.comment"], settings: { foreground: c.dim } },
+    // `mut`, not `dim`: comments are small text on the page background, and `dim` misses 4.5:1 there.
+    { scope: ["comment", "punctuation.definition.comment"], settings: { foreground: c.mut } },
     { scope: ["string", "string.quoted"], settings: { foreground: c.ac } },
     { scope: ["constant.numeric", "constant.language", "constant.character.escape"], settings: { foreground: c.dg } },
     { scope: ["keyword", "storage", "support.function", "entity.name.function", "variable.parameter"], settings: { foreground: c.dg } },
@@ -48,6 +49,12 @@ export async function highlightCode(code: string, language: CodeLanguage = "bash
       transformerNotationWordHighlight({ matchAlgorithm: "v3" }),
       transformerNotationFocus({ matchAlgorithm: "v3" }),
       transformerNotationErrorLevel({ matchAlgorithm: "v3" }),
+      {
+        // The code element scrolls sideways on narrow screens, so it must take focus to scroll by keyboard.
+        code(node) {
+          node.properties.tabindex = "0";
+        },
+      },
     ],
   });
 }

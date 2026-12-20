@@ -48,17 +48,17 @@ export function ArchitectureSection() {
 
       <div className="mt-10 rounded-card border border-line bg-card p-5 sm:p-6">
         <h3 className="text-title font-semibold">What can still leave the server</h3>
-        <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {EGRESS_FACTS.map((fact) => (
             <div key={fact.id} className="flex gap-3">
               <IconTile icon={fact.icon} className="size-9" />
-              <div>
+              <dl className="min-w-0">
                 <dt className="text-label font-medium text-ink">{fact.title}</dt>
                 <dd className="mt-1 text-body text-mut">{fact.body}</dd>
-              </div>
+              </dl>
             </div>
           ))}
-        </dl>
+        </div>
         <p className="mt-5 max-w-prose text-body text-mut">{EGRESS_STATEMENT}</p>
       </div>
     </section>

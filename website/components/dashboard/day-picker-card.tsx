@@ -1,6 +1,7 @@
 'use client';
 
 import { useId } from 'react';
+import { format } from 'date-fns';
 import { MiniCalendar, MiniCalendarDay, MiniCalendarDays, MiniCalendarNavigation } from '@/components/charts/mini-calendar';
 import { Dot, type DotKind } from '@/components/dots/dot';
 import { ThirtyDots, type ThirtyDotsDay } from '@/components/dots/thirty-dots';
@@ -25,10 +26,22 @@ function dotKindFor(day: DemoDay | undefined): DotKind {
   return day.readiness.band ?? 'empty';
 }
 
+function statusLabel(day: DemoDay | undefined): string {
+  if (!day) return 'before the history starts';
+  return READINESS_STATUS[day.readiness.status].spoken(day.readiness);
+}
+
+/** `14 Dec, readiness 68, good`: the dot grid's label. */
 function dayLabel(date: string, day: DemoDay | undefined): string {
-  const short = formatDayShort(date);
-  if (!day) return `${short}, before the history starts`;
-  return `${short}, ${READINESS_STATUS[day.readiness.status].spoken(day.readiness)}`;
+  return `${formatDayShort(date)}, ${statusLabel(day)}`;
+}
+
+/**
+ * `Dec 14, readiness 68, good`: the mini calendar's button says the month and
+ * day on two lines, so its accessible name starts with the same words.
+ */
+function calendarLabel(date: Date, day: DemoDay | undefined): string {
+  return `${format(date, 'MMM d')}, ${statusLabel(day)}`;
 }
 
 /** The 30-dot day picker with the window stepper (previous/next by the range length, a 7-day strip). */
@@ -98,7 +111,7 @@ export function DayPickerCard() {
                 <MiniCalendarDay
                   key={key}
                   date={date}
-                  aria-label={`Select ${dayLabel(key, entry)}`}
+                  aria-label={`Select ${calendarLabel(date, entry)}`}
                   marker={<Dot kind={selected ? 'today' : dotKindFor(entry)} size={8} className="mt-1.5" />}
                 />
               );
