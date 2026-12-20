@@ -32,9 +32,11 @@ const SELECTED: Record<string, string[]> = {
   ],
   device: ['iphone'],
   // chart-frame is the dashboard's shared chart card (custom, wraps the installed shadcn Chart);
-  // hypnogram is the custom sleep-stage strip (Recharts has no hypnogram).
-  charts: ['contribution-graph', 'mini-calendar', 'chart-frame', 'hypnogram'],
-  docs: ['snippet', 'code-block', 'code-block-server', 'code-highlight', 'file-tree', 'terminal', 'toc'],
+  // hypnogram is the custom sleep-stage strip (Recharts has no hypnogram); chart-card,
+  // chart-preview and lazy-chart are the chart-free card and the deferred chart mount the
+  // capability sections use.
+  charts: ['contribution-graph', 'mini-calendar', 'chart-frame', 'hypnogram', 'chart-card', 'chart-preview', 'lazy-chart'],
+  docs: ['snippet', 'code-block', 'code-block-server', 'code-highlight', 'file-tree', 'terminal', 'terminal-frame', 'toc'],
   sections: ['features-with-panel'],
 };
 

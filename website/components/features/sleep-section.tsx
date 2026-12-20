@@ -2,14 +2,13 @@
 
 import { useState } from 'react';
 import { Moon } from 'lucide-react';
-import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
-import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-frame';
+import { ChartCard } from '@/components/charts/chart-card';
+import { SleepPreview, type TrendPoint } from '@/components/charts/chart-preview';
 import { Hypnogram } from '@/components/charts/hypnogram';
+import { LazyChart } from '@/components/charts/lazy-chart';
 import { formatDayLong, formatDayShort, formatDuration } from '@/lib/format';
 import { DotPattern } from '@/components/effects/dot-pattern';
 import { MagicCard } from '@/components/effects/magic-card';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
-import type { ChartConfig } from '@/components/ui/chart';
 import type { SleepStages } from '@/lib/demo';
 import { rangeDays, useDemoDataset } from '@/lib/store';
 import { trendsView } from '@/lib/views';
@@ -19,7 +18,8 @@ import { FeatureReveal } from './feature-reveal';
 
 const NIGHTS = 7;
 const TREND_DAYS = 30;
-const TREND_CONFIG = { value: { label: 'Sleep score', color: 'var(--ac)' } } satisfies ChartConfig;
+/** The chart ships in its own chunk; nothing above the fold imports it. */
+const loadChart = () => import('./charts/sleep-chart');
 
 const STAGES = [
   { id: 'deep', label: 'Deep', fill: 'bg-dg', pick: (stages: SleepStages) => stages.deep },
@@ -31,7 +31,6 @@ const STAGES = [
 /** Sleep: a scrubbable night timeline, the stage totals, and the score trend. */
 export function SleepSection() {
   const dataset = useDemoDataset();
-  const reduced = usePrefersReducedMotion();
   const [picked, setPicked] = useState<string | null>(null);
 
   const nights = rangeDays(dataset, dataset.anchor, NIGHTS).filter((day) => day.sleep.main !== null);
@@ -41,7 +40,7 @@ export function SleepSection() {
 
   const trend = trendsView(dataset, date ?? dataset.anchor, 'sleep', 'month');
   const trendValue = trend.status === 'ok' ? trend.value : null;
-  const points = (trendValue?.points ?? []).map((point) => ({
+  const points: TrendPoint[] = (trendValue?.points ?? []).map((point) => ({
     date: point.date,
     tick: formatDayShort(point.date),
     dateLabel: formatDayLong(point.date),
@@ -116,30 +115,14 @@ export function SleepSection() {
             </div>
           </MagicCard>
 
-          <ChartFrame
+          <ChartCard
             title="Sleep score"
             description={`Score out of 100, ${TREND_DAYS} nights to ${date ? formatDayShort(date) : 'today'}`}
             summary={summary}
-            config={TREND_CONFIG}
             chartClassName="h-56 lg:h-60"
           >
-            <LineChart accessibilityLayer data={points} margin={{ left: 0, right: 8, top: 8 }}>
-              <CartesianGrid vertical={false} />
-              <XAxis dataKey="tick" interval="preserveStartEnd" minTickGap={28} {...frameAxis} />
-              <YAxis width={34} domain={[0, 100]} ticks={[0, 50, 100]} {...frameAxis} />
-              {frameTooltip({ unit: 'of 100' })}
-              <Line
-                dataKey="value"
-                name="Sleep score"
-                type="monotone"
-                stroke="var(--color-value)"
-                strokeWidth={2}
-                dot={{ r: 2, fill: 'var(--color-value)', stroke: 'none' }}
-                activeDot={{ r: 4 }}
-                isAnimationActive={!reduced}
-              />
-            </LineChart>
-          </ChartFrame>
+            <LazyChart load={loadChart} props={{ points }} preview={<SleepPreview points={points} />} />
+          </ChartCard>
         </div>
       </section>
     </FeatureReveal>

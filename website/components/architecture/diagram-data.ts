@@ -29,6 +29,21 @@ export interface DiagramLayout {
   rows: readonly (readonly string[])[];
 }
 
+/**
+ * How one edge is drawn between its two icon tiles. The beam anchors at the
+ * icon centres, so the route only has to keep the line clear of the labels
+ * under those icons: `bend` swings the arc sideways, `curvature` lifts or
+ * drops it, and the offsets fine-tune the two ends.
+ */
+export interface DiagramRoute {
+  curvature?: number;
+  bend?: number;
+  startXOffset?: number;
+  startYOffset?: number;
+  endXOffset?: number;
+  endYOffset?: number;
+}
+
 export interface ResolvedEdge extends DiagramEdge {
   fromNode: DiagramNode;
   toNode: DiagramNode;
@@ -97,6 +112,35 @@ export const DIAGRAM_EDGES: readonly DiagramEdge[] = [
 export const DIAGRAM_LAYOUTS: { readonly wide: DiagramLayout; readonly narrow: DiagramLayout } = {
   wide: { rows: [['strap', 'app', 'api', 'db'], ['tunnel', 'dashboard']] },
   narrow: { rows: [['strap'], ['app', 'tunnel'], ['api'], ['db', 'dashboard']] },
+};
+
+/**
+ * One route per edge and layout. Wide rows read left to right with the tunnel
+ * row below; narrow rows stack, so the vertical edges there arc out to the
+ * side of the labels. An edge without a route runs icon centre to icon centre.
+ */
+export const DIAGRAM_ROUTES: {
+  readonly wide: Readonly<Record<string, DiagramRoute>>;
+  readonly narrow: Readonly<Record<string, DiagramRoute>>;
+} = {
+  wide: {
+    // Android app sits above the tunnel, Go API above the dashboard: both
+    // diagonals swing out of their own captions, and the tunnel's reads swing
+    // left of "signed HMAC".
+    'app-tunnel': { bend: 90 },
+    'tunnel-api': { bend: -60, curvature: 20 },
+    'api-dashboard': { bend: 130 },
+  },
+  narrow: {
+    // Every row is stacked, so the two downward diagonals from the app row
+    // thread the gap between the app and tunnel captions.
+    'strap-app': { bend: -70 },
+    'app-api': { bend: 60, endXOffset: -12 },
+    'tunnel-api': { bend: -60, endXOffset: 12 },
+    'tunnel-dashboard': { bend: 150 },
+    'api-db': { bend: -60, endXOffset: -8 },
+    'api-dashboard': { bend: 60, endXOffset: 8 },
+  },
 };
 
 /** Resolve node ids to nodes; unknown ids are dropped instead of breaking the render. */

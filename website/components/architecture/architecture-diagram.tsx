@@ -2,10 +2,10 @@
 
 import { createRef, useMemo, useRef, useState, type RefObject } from 'react';
 import { Brand } from '@/components/brand';
-import { AnimatedBeam } from '@/components/effects/animated-beam';
 import { useMediaQuery } from '@/components/home/hero-media';
 import { IconTile } from '@/components/icons/icon-tile';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useNearViewModule } from '@/lib/use-near-view';
 import {
   buildDiagram,
   DIAGRAM_EDGES,
@@ -14,26 +14,32 @@ import {
   type DiagramNode,
 } from './diagram-data';
 
-function NodeGlyph({ node }: { node: DiagramNode }) {
-  if (node.glyph.kind === 'brand') {
-    return (
-      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-toggle bg-well">
-        <Brand kind="symbol" height={22} decorative />
-      </span>
-    );
-  }
-  return <IconTile icon={node.glyph.icon} />;
+const loadBeams = () => import('./diagram-beams');
+
+/** The node's icon tile; the beams anchor here, not on the tile's text. */
+function NodeGlyph({ node, tileRef }: { node: DiagramNode; tileRef: RefObject<HTMLSpanElement | null> }) {
+  return (
+    <span ref={tileRef} className="inline-flex shrink-0 items-center justify-center">
+      {node.glyph.kind === 'brand' ? (
+        <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-toggle bg-well">
+          <Brand kind="symbol" height={22} decorative />
+        </span>
+      ) : (
+        <IconTile icon={node.glyph.icon} />
+      )}
+    </span>
+  );
 }
 
 interface NodeTileProps {
   node: DiagramNode;
-  nodeRef: RefObject<HTMLDivElement | null>;
+  tileRef: RefObject<HTMLSpanElement | null>;
   active: boolean;
   onActivate: () => void;
   onDeactivate: () => void;
 }
 
-function NodeTile({ node, nodeRef, active, onActivate, onDeactivate }: NodeTileProps) {
+function NodeTile({ node, tileRef, active, onActivate, onDeactivate }: NodeTileProps) {
   const titleId = `diagram-node-${node.id}`;
   const [focused, setFocused] = useState(false);
 
@@ -45,7 +51,6 @@ function NodeTile({ node, nodeRef, active, onActivate, onDeactivate }: NodeTileP
       <Tooltip open={active}>
         <TooltipTrigger asChild>
           <div
-            ref={nodeRef}
             data-node={node.id}
             tabIndex={0}
             aria-labelledby={titleId}
@@ -63,7 +68,7 @@ function NodeTile({ node, nodeRef, active, onActivate, onDeactivate }: NodeTileP
             }}
             className="flex w-28 cursor-default flex-col items-center gap-2 rounded-card border border-transparent px-2 py-2 text-center outline-none transition-colors hover:border-line hover:bg-card focus-visible:border-ac focus-visible:bg-card focus-visible:ring-2 focus-visible:ring-ac/40 sm:w-32"
           >
-            <NodeGlyph node={node} />
+            <NodeGlyph node={node} tileRef={tileRef} />
             <span id={titleId} className="text-label font-medium leading-tight text-ink">
               {node.title}
             </span>
@@ -83,34 +88,21 @@ export function ArchitectureDiagram() {
   const model = buildDiagram(DIAGRAM_NODES, DIAGRAM_EDGES, wide ? DIAGRAM_LAYOUTS.wide : DIAGRAM_LAYOUTS.narrow);
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
-  // One stable ref per data node, so AnimatedBeam can measure the tile it targets.
-  const nodeRefs = useMemo(
-    () => Object.fromEntries(DIAGRAM_NODES.map((node) => [node.id, createRef<HTMLDivElement>()])),
+  // One stable ref per data node, so the beams can measure the icon tile they anchor to.
+  const tileRefs = useMemo(
+    () => Object.fromEntries(DIAGRAM_NODES.map((node) => [node.id, createRef<HTMLSpanElement>()])),
     [],
   );
+  // One viewport of slack: the diagram reaches its card before it becomes visible, so the
+  // beams are drawn before anyone scrolls to them. A visit that starts here loads them at once.
+  const Beams = useNearViewModule(containerRef, loadBeams, { margin: 1200 })?.default ?? null;
 
   return (
     <div data-architecture-diagram className="rounded-card border border-line bg-card/50 p-4 sm:p-8">
       <div ref={containerRef} className="relative">
-        {model.edges.map(({ id, fromNode, toNode }) => (
-          <div
-            key={`${wide ? 'wide' : 'narrow'}-${id}`}
-            data-edge={id}
-            data-from={fromNode.id}
-            data-to={toNode.id}
-            className="pointer-events-none absolute inset-0"
-          >
-            <AnimatedBeam
-              containerRef={containerRef}
-              fromRef={nodeRefs[fromNode.id]}
-              toRef={nodeRefs[toNode.id]}
-              pathColor="var(--dim)"
-              pathOpacity={0.35}
-              duration={5}
-              delay={0.3}
-            />
-          </div>
-        ))}
+        {Beams && (
+          <Beams model={model} containerRef={containerRef} tileRefs={tileRefs} wide={wide} />
+        )}
 
         <div
           role="list"
@@ -127,7 +119,7 @@ export function ArchitectureDiagram() {
                 <NodeTile
                   key={node.id}
                   node={node}
-                  nodeRef={nodeRefs[node.id]}
+                  tileRef={tileRefs[node.id]}
                   active={activeId === node.id}
                   onActivate={() => setActiveId(node.id)}
                   onDeactivate={() => setActiveId((current) => (current === node.id ? null : current))}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, type ReactNode } from 'react';
+import { chartFocusClass } from '@/components/charts/chart-card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import { cn } from '@/lib/utils';
 
@@ -39,11 +40,7 @@ export function ChartFrame({
         role="group"
         aria-label={`${title} chart`}
         aria-describedby={summaryId}
-        className={cn(
-          'aspect-auto h-44 w-full',
-          '[&_.recharts-surface:focus-visible]:outline-solid [&_.recharts-surface:focus-visible]:outline-2 [&_.recharts-surface:focus-visible]:outline-offset-2 [&_.recharts-surface:focus-visible]:outline-ac',
-          chartClassName,
-        )}
+        className={cn('aspect-auto h-44 w-full', chartFocusClass, chartClassName)}
       >
         {children}
       </ChartContainer>

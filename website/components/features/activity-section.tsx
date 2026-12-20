@@ -1,21 +1,18 @@
 'use client';
 
 import { Dumbbell, Flower2, HeartPulse, Route, Shapes, Trophy } from 'lucide-react';
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
-import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-frame';
-import { formatDayShort } from '@/lib/format';
+import { ChartCard } from '@/components/charts/chart-card';
+import { ActivityPreview, type ActivityPoint } from '@/components/charts/chart-preview';
+import { LazyChart } from '@/components/charts/lazy-chart';
 import { IconTile } from '@/components/icons/icon-tile';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
-import type { ChartConfig } from '@/components/ui/chart';
+import { formatDayShort } from '@/lib/format';
 import { useDemoDataset } from '@/lib/store';
 import { activeMinutesView } from '@/lib/views';
 import { CapabilityHeading } from './capability-heading';
 import { FeatureReveal } from './feature-reveal';
 
-const CHART_CONFIG = {
-  moderate: { label: 'Moderate', color: 'var(--df)' },
-  vigorous: { label: 'Vigorous', color: 'var(--ac)' },
-} satisfies ChartConfig;
+/** The chart ships in its own chunk; nothing above the fold imports it. */
+const loadChart = () => import('./charts/activity-chart');
 
 /** The app's six sport families, from its sport chooser. */
 const FAMILIES = [
@@ -30,11 +27,10 @@ const FAMILIES = [
 /** Activity and workouts: intensity zones, the weekly aim and the sport families. */
 export function ActivitySection() {
   const dataset = useDemoDataset();
-  const reduced = usePrefersReducedMotion();
 
   const active = activeMinutesView(dataset, dataset.anchor);
   const value = active.status === 'ok' ? active.value : null;
-  const points = (value?.days7 ?? []).map((day) => ({
+  const points: ActivityPoint[] = (value?.days7 ?? []).map((day) => ({
     date: day.date,
     tick: formatDayShort(day.date),
     dateLabel: formatDayShort(day.date),
@@ -77,22 +73,14 @@ export function ActivitySection() {
             ))}
           </ul>
 
-          <ChartFrame
+          <ChartCard
             title="Intensity zones"
             description={`Moderate (grey) and vigorous (lime) minutes, seven days to ${formatDayShort(dataset.anchor)}`}
             summary={summary}
-            config={CHART_CONFIG}
             chartClassName="h-52"
           >
-            <BarChart accessibilityLayer data={points} margin={{ left: 0, right: 8, top: 8 }}>
-              <CartesianGrid vertical={false} />
-              <XAxis dataKey="tick" {...frameAxis} />
-              <YAxis width={34} {...frameAxis} />
-              {frameTooltip({ unit: 'min' })}
-              <Bar dataKey="moderate" name="Moderate" stackId="zones" fill="var(--color-moderate)" radius={[0, 0, 3, 3]} isAnimationActive={!reduced} />
-              <Bar dataKey="vigorous" name="Vigorous" stackId="zones" fill="var(--color-vigorous)" radius={[3, 3, 0, 0]} isAnimationActive={!reduced} />
-            </BarChart>
-          </ChartFrame>
+            <LazyChart load={loadChart} props={{ points }} preview={<ActivityPreview points={points} />} />
+          </ChartCard>
         </div>
       </section>
     </FeatureReveal>

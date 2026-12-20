@@ -1,33 +1,37 @@
 'use client';
 
-import { Terminal, TypingAnimation } from '@/components/docs/terminal';
+import { useRef } from 'react';
+import { TerminalFrame } from '@/components/docs/terminal-frame';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
-import { TERMINAL_COMMANDS } from './commands';
+import { useNearViewModule } from '@/lib/use-near-view';
+import { TERMINAL_CLASS, TERMINAL_LINES } from './terminal-lines';
 
+const loadTyped = () => import('./self-hosting-typed');
+
+/**
+ * The self-hosting summary terminal. Without scripts (and under reduced
+ * motion) it is the full static printout; with scripts, the typed version
+ * replaces it once the terminal is near the viewport, so the animation library
+ * stays out of the first request.
+ */
 export function SelfHostingTerminal() {
   const reducedMotion = usePrefersReducedMotion();
+  const hostRef = useRef<HTMLDivElement>(null);
+  const Typed = useNearViewModule(hostRef, loadTyped)?.default ?? null;
 
   return (
-    <div role="group" aria-label="Self-hosting commands" className="min-w-0 lg:sticky lg:top-24">
-      <Terminal
-        sequence={!reducedMotion}
-        startOnView={!reducedMotion}
-        className="max-w-none overflow-hidden rounded-card border-line bg-card [&_code]:whitespace-pre-wrap [&_code]:break-words"
-      >
-        {TERMINAL_COMMANDS.map((command) => {
-          const line = command.startsWith('#') ? command : `$ ${command}`;
-          const tone = command.startsWith('#') ? 'text-dim' : 'text-ink';
-          return reducedMotion ? (
-            <div key={command} className={`font-mono text-caption sm:text-sm ${tone}`}>
-              {line}
+    <div ref={hostRef} role="group" aria-label="Self-hosting commands" className="min-w-0 lg:sticky lg:top-24">
+      {Typed && !reducedMotion ? (
+        <Typed />
+      ) : (
+        <TerminalFrame className={TERMINAL_CLASS}>
+          {TERMINAL_LINES.map((line) => (
+            <div key={line.text} className={`font-mono text-caption sm:text-sm ${line.className}`}>
+              {line.text}
             </div>
-          ) : (
-            <TypingAnimation key={command} duration={14} className={`font-mono text-caption sm:text-sm ${tone}`}>
-              {line}
-            </TypingAnimation>
-          );
-        })}
-      </Terminal>
+          ))}
+        </TerminalFrame>
+      )}
     </div>
   );
 }

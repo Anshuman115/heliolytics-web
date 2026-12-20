@@ -1,11 +1,10 @@
 'use client';
 
 import { HeartPulse } from 'lucide-react';
-import { Area, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
-import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-frame';
+import { ChartCard } from '@/components/charts/chart-card';
+import { HeartPreview, type BandTrendPoint } from '@/components/charts/chart-preview';
+import { LazyChart } from '@/components/charts/lazy-chart';
 import { formatDayLong, formatDayShort } from '@/lib/format';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
-import type { ChartConfig } from '@/components/ui/chart';
 import { rangeDays, useDemoDataset } from '@/lib/store';
 import {
   nightVitalsView,
@@ -18,10 +17,9 @@ import { CapabilityHeading } from './capability-heading';
 import { FeatureReveal } from './feature-reveal';
 
 const WINDOW = 30;
-const CHART_CONFIG = {
-  value: { label: 'HRV', color: 'var(--ac)' },
-  band: { label: 'Usual range', color: 'var(--df)' },
-} satisfies ChartConfig;
+
+/** The chart ships in its own chunk; nothing above the fold imports it. */
+const loadChart = () => import('./charts/heart-chart');
 
 const ZONE_WORD: Record<YourNormalZone, string> = {
   low: 'Below usual range',
@@ -29,19 +27,11 @@ const ZONE_WORD: Record<YourNormalZone, string> = {
   high: 'Above usual range',
 };
 
-type HrvPoint = {
-  date: string;
-  tick: string;
-  dateLabel: string;
-  value: number | null;
-  band: [number, number] | null;
-  zone: YourNormalZone | null;
-};
+type HrvPoint = BandTrendPoint & { zone: YourNormalZone | null };
 
 /** Heart rate and HRV, led by HRV against the reader's own usual band. */
 export function HeartSection() {
   const dataset = useDemoDataset();
-  const reduced = usePrefersReducedMotion();
   const end = dataset.anchor;
 
   const points: HrvPoint[] = rangeDays(dataset, end, WINDOW).map((day) => {
@@ -109,42 +99,14 @@ export function HeartSection() {
             </div>
           </div>
 
-          <ChartFrame
+          <ChartCard
             title="HRV against your usual range"
             description={`Overnight HRV in ms; the band is your 25th to 75th percentile, ${WINDOW} nights to ${formatDayShort(end)}`}
             summary={summary}
-            config={CHART_CONFIG}
             chartClassName="h-56 md:h-64"
           >
-            <ComposedChart accessibilityLayer data={points} margin={{ left: 0, right: 8, top: 8 }}>
-              <CartesianGrid vertical={false} />
-              <XAxis dataKey="tick" interval="preserveStartEnd" minTickGap={28} {...frameAxis} />
-              <YAxis width={34} domain={['auto', 'auto']} {...frameAxis} />
-              {frameTooltip({ unit: 'ms' })}
-              <Area
-                dataKey="band"
-                name="Usual range"
-                tooltipType="none"
-                type="monotone"
-                stroke="var(--df)"
-                strokeOpacity={0.55}
-                strokeDasharray="4 4"
-                fill="var(--df)"
-                fillOpacity={0.14}
-                isAnimationActive={!reduced}
-              />
-              <Line
-                dataKey="value"
-                name="HRV"
-                type="monotone"
-                stroke="var(--ac)"
-                strokeWidth={2}
-                dot={{ r: 2, fill: 'var(--ac)', stroke: 'none' }}
-                activeDot={{ r: 4 }}
-                isAnimationActive={!reduced}
-              />
-            </ComposedChart>
-          </ChartFrame>
+            <LazyChart load={loadChart} props={{ points }} preview={<HeartPreview points={points} />} />
+          </ChartCard>
         </div>
       </section>
     </FeatureReveal>

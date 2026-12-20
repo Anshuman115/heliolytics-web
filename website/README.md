@@ -124,13 +124,45 @@ Adaptations made in place:
 - Features With Panel: keeps the upstream scrolling list with its sticky panel, but the panel is the one live phone (no image swap), the items are the phone-section descriptions that select screens, and the list becomes a horizontal selector on small screens.
 - Tabs and Table: the tab panel and the table's scroll container take a visible focus ring, and the table container takes focus so it scrolls by keyboard; highlighted code comments use `mut`, not `dim`, so they meet 4.5:1 on the page background.
 
-Custom components: `charts/chart-frame.tsx` (the shared chart card and tooltip around the installed shadcn Chart), `charts/hypnogram.tsx` (the sleep-stage strip; Recharts has no hypnogram), `icons/icon-tile.tsx` (40x40, radius 13, `well` fill, 20 px Lucide icon in `acx`), `dots/` (the app's 30-dot grid and 3x5 dot digits), and `brand/` (the one owner of the logo paths; see Branding). Demo data, the sync reducer, the shared store, the health views and the replica screens are product code, listed in `lib/` and `components/phone/`. Site chrome is in `components/site/` and the homepage sections in `components/home/`.
+Custom components: `charts/chart-frame.tsx` (the shared chart card and tooltip around the installed shadcn Chart), `charts/chart-card.tsx` and `charts/chart-preview.tsx` (the same card without the chart library, plus the static SVG each capability chart shows until its module loads), `charts/lazy-chart.tsx` (mounts a chart module once its card comes near the viewport), `charts/hypnogram.tsx` (the sleep-stage strip; Recharts has no hypnogram), `icons/icon-tile.tsx` (40x40, radius 13, `well` fill, 20 px Lucide icon in `acx`), `dots/` (the app's 30-dot grid and 3x5 dot digits), and `brand/` (the one owner of the logo paths; see Branding). `lib/use-near-view.ts` is the one loader for modules that must stay off the first request (capability charts, phone screen groups, the diagram's beams, the typed terminal and the dashboard replica). Demo data, the sync reducer, the shared store, the health views and the replica screens are product code, listed in `lib/` and `components/phone/`. Site chrome is in `components/site/` and the homepage sections in `components/home/`.
 
 Every component above is free and MIT or MIT + Commons Clause; none is paid, and `@magicui`, `@shadcn`, `@motion-primitives`, `@kibo-ui`, React Bits and the two 21st items are the only sources. `lib/conformance.test.ts` pins the list: it fails if a foundation folder holds a file outside the table or an upstream default colour survives.
 
 ## Fonts
 
-Space Grotesk, Space Mono and Caveat, self-hosted from `app/fonts/` (SIL Open Font License; license texts alongside the files).
+Space Grotesk (400, 500, 600, 700), Space Mono (400, 700) and Caveat (400, 700), self-hosted from `app/fonts/` (SIL Open Font License; license texts alongside the files). `app/layout.tsx` loads them with `next/font/local` and the `--font-grotesk`, `--font-spacemono` and `--font-caveat` variables. The Grotesk faces carry the hero copy, so they preload; Space Mono and Caveat set `preload: false` because their first text is below the fold.
+
+The files are per-weight static instances from the Google Fonts releases, subset per family with fontTools (`pip install fonttools brotli`) and written as WOFF2 with the layout features and hinting kept. Regenerate one weight with:
+
+```bash
+pyftsubset SpaceGrotesk-Regular.ttf \
+  --flavor=woff2 \
+  --layout-features='*' \
+  --unicodes='U+0020-007E,U+00A0-00FF,U+2007-200B,U+2010,U+2012-2015,U+2018-201A,U+201C-201E,U+2020-2022,U+2026,U+2030,U+2032-2033,U+2039-203A,U+2044,U+2052,U+2190-2193,U+2212,U+2248' \
+  --output-file=SpaceGrotesk-Regular.woff2
+```
+
+The four Grotesk weights share that list. Space Mono drops the space/punctuation block and the single U+2010 (its dashes are U+2013-U+2014):
+
+```bash
+pyftsubset SpaceMono-Regular.ttf \
+  --flavor=woff2 \
+  --layout-features='*' \
+  --unicodes='U+0020-007E,U+00A0-00AC,U+00AE-00FF,U+2013-2014,U+2018-201A,U+201C-201E,U+2020-2022,U+2026,U+2030,U+2032-2033,U+2039-203A,U+2044,U+2190-2193,U+2212,U+2248' \
+  --output-file=SpaceMono-Regular.woff2
+```
+
+Caveat keeps the punctuation but no arrows or U+2007-U+200B:
+
+```bash
+pyftsubset Caveat-Regular.ttf \
+  --flavor=woff2 \
+  --layout-features='*' \
+  --unicodes='U+0020-007E,U+00A0-00FF,U+2010,U+2013-2014,U+2018-201A,U+201C-201E,U+2020-2022,U+2026,U+2030,U+2032-2033,U+2039-203A,U+2044,U+2052,U+2212,U+2248' \
+  --output-file=Caveat-Regular.woff2
+```
+
+The subset sizes are 14-16 kB per Grotesk weight, 18-19 kB per Space Mono weight and 48-51 kB per Caveat weight. Adding a character to the site's copy means adding its codepoint to the family's list; a glyph missing from the subset falls back to the system font.
 
 ## Known limitations
 

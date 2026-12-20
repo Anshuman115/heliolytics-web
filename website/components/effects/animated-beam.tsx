@@ -11,6 +11,8 @@ export interface AnimatedBeamProps {
   fromRef: RefObject<HTMLElement | null>
   toRef: RefObject<HTMLElement | null>
   curvature?: number
+  /** Shifts the curve's apex sideways, so a vertical edge can arc around a label. */
+  bend?: number
   reverse?: boolean
   pathColor?: string
   pathWidth?: number
@@ -33,6 +35,7 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
   fromRef,
   toRef,
   curvature = 0,
+  bend = 0,
   reverse = false, // Include the reverse prop
   duration = 5,
   delay = 0,
@@ -102,10 +105,9 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
         const endY =
           rectB.top - containerRect.top + rectB.height / 2 + endYOffset
 
+        const controlX = (startX + endX) / 2 + bend
         const controlY = startY - curvature
-        const d = `M ${startX},${startY} Q ${
-          (startX + endX) / 2
-        },${controlY} ${endX},${endY}`
+        const d = `M ${startX},${startY} Q ${controlX},${controlY} ${endX},${endY}`
         setPathD(d)
       }
     }
@@ -132,6 +134,7 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
     fromRef,
     toRef,
     curvature,
+    bend,
     startXOffset,
     startYOffset,
     endXOffset,

@@ -9,30 +9,23 @@ import {
   Wind,
   Zap,
 } from 'lucide-react';
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, type BarShapeProps } from 'recharts';
-import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-frame';
+import { ChartCard } from '@/components/charts/chart-card';
+import { StressPreview, type ZonePoint } from '@/components/charts/chart-preview';
+import { LazyChart } from '@/components/charts/lazy-chart';
 import { formatDayLong, formatDayShort } from '@/lib/format';
 import { MagicCard } from '@/components/effects/magic-card';
 import { IconTile } from '@/components/icons/icon-tile';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
-import type { ChartConfig } from '@/components/ui/chart';
 import { rangeDays, useDemoDataset } from '@/lib/store';
 import { nightVitalsView, stressView, type NightVitals, type StressDay } from '@/lib/views';
 import { CapabilityHeading } from './capability-heading';
 import { FeatureReveal } from './feature-reveal';
 
-const CHART_CONFIG = { minutes: { label: 'Minutes', color: 'var(--dg)' } } satisfies ChartConfig;
-
-const ZONE_FILL = ['var(--dg)', 'var(--df)', 'var(--ac)'] as const;
-
-function zoneShape({ x, y, width, height, index }: BarShapeProps) {
-  return <rect x={x} y={y} width={width} height={height} rx={3} fill={ZONE_FILL[index] ?? 'var(--dg)'} />;
-}
+/** The chart ships in its own chunk; nothing above the fold imports it. */
+const loadChart = () => import('./charts/stress-chart');
 
 /** Body signals and stress: stress zones beside the six overnight vitals. */
 export function StressSection() {
   const dataset = useDemoDataset();
-  const reduced = usePrefersReducedMotion();
 
   let stress: { date: string; value: StressDay } | null = null;
   for (const day of rangeDays(dataset, dataset.anchor, 7).reverse()) {
@@ -59,7 +52,7 @@ export function StressSection() {
         { zone: 'High', minutes: stress.value.zones.high },
       ]
     : [];
-  const zoneData = zones.map((entry) => ({ ...entry, dateLabel: entry.zone }));
+  const zoneData: ZonePoint[] = zones.map((entry) => ({ ...entry, dateLabel: entry.zone }));
   const summary = stress
     ? `Stress on ${formatDayLong(stress.date)}: low ${stress.value.zones.low} minutes, medium ${stress.value.zones.medium} minutes, high ${stress.value.zones.high} minutes. Average ${stress.value.average}.`
     : 'Stress: no record in the last week.';
@@ -100,7 +93,7 @@ export function StressSection() {
             Overnight vitals and the day&apos;s stress minutes split across low, medium and high zones.
           </CapabilityHeading>
 
-          <ChartFrame
+          <ChartCard
             title="Stress zones"
             description={
               stress
@@ -108,24 +101,10 @@ export function StressSection() {
                 : 'No stress record in the last week'
             }
             summary={summary}
-            config={CHART_CONFIG}
             chartClassName="h-48"
           >
-            <BarChart accessibilityLayer data={zoneData} layout="vertical" margin={{ left: 0, right: 12, top: 4 }}>
-              <CartesianGrid horizontal={false} />
-              <XAxis type="number" domain={[0, 'dataMax']} {...frameAxis} />
-              <YAxis type="category" dataKey="zone" width={62} tickLine={false} axisLine={false} tickMargin={6} />
-              {frameTooltip({ unit: 'min' })}
-              <Bar
-                dataKey="minutes"
-                name="Minutes"
-                radius={3}
-                minPointSize={1}
-                shape={zoneShape}
-                isAnimationActive={!reduced}
-              />
-            </BarChart>
-          </ChartFrame>
+            <LazyChart load={loadChart} props={{ points: zoneData }} preview={<StressPreview points={zoneData} />} />
+          </ChartCard>
         </div>
 
         <MagicCard className="mt-3 rounded-card bg-card p-4 [--background:var(--card)] md:p-5">
