@@ -21,7 +21,7 @@ export function SiteNav() {
     <header className="sticky top-0 z-50 h-nav border-b border-line bg-bg">
       <div className="mx-auto flex h-full max-w-content items-center justify-between gap-4 px-5">
         <Link href={ROUTES.home} prefetch={false} className="flex shrink-0 items-center">
-          <Brand kind="wordmark" height={22} />
+          <Brand kind="wordmark" height={22} priority />
         </Link>
 
         <nav aria-label="Primary" className="hidden lg:block">

@@ -122,3 +122,64 @@
     }
   }
 }
+
+/* Hero entrance: CSS-only, so the copy is painted before hydration and still animates without JS.
+   The headline and lead slide but never fade: Chrome drops animated-opacity text from LCP candidates. */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-slide {
+  from {
+    transform: translateY(10px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@layer components {
+  .hero-rise {
+    animation: hero-rise 0.4s ease-out both;
+    animation-delay: var(--hero-delay, 0s);
+  }
+
+  .hero-slide {
+    animation: hero-slide 0.4s ease-out both;
+    animation-delay: var(--hero-delay, 0s);
+  }
+
+  .hero-word {
+    display: inline-block;
+    white-space: pre;
+    animation: hero-slide 0.3s ease-out both;
+    animation-delay: var(--hero-delay, 0s);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-rise,
+    .hero-slide,
+    .hero-word {
+      animation: none;
+    }
+  }
+}
+
+/* Reduced motion settles the scroll entrances in CSS, before hydration reports the flag. */
+@media (prefers-reduced-motion: reduce) {
+  .feature-reveal,
+  .app-reveal {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}

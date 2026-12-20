@@ -29,14 +29,17 @@ export interface BrandProps {
   title?: string;
   /** Purely presentational: empty alt and hidden from assistive tech. */
   decorative?: boolean;
+  /** Above the fold: load eagerly instead of lazily. */
+  priority?: boolean;
 }
 
-export function Brand({ kind = 'symbol', variant = 'color', height, className, title = 'Heliolytics', decorative = false }: BrandProps) {
+export function Brand({ kind = 'symbol', variant = 'color', height, className, title = 'Heliolytics', decorative = false, priority = false }: BrandProps) {
   return (
     <Image
       src={FILES[variant](kind)}
       alt={decorative ? '' : title}
       aria-hidden={decorative || undefined}
+      priority={priority}
       width={Math.round(height * ASPECT[kind] * 10) / 10}
       height={height}
       className={className}
