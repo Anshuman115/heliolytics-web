@@ -5,6 +5,7 @@ import { TransitionPanel } from '@/components/motion/transition-panel';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import { dayAt, demoActions, useDemoDataset, useDemoState, type PhoneDirection } from '@/lib/store';
 import { PhoneNav } from './bottom-nav';
+import { ScreenBody as ScreenChrome, ScreenHeader } from './chrome';
 import { PhonePortalContext } from './phone-portal';
 import { rootScreenFor, screenFor, type PhoneScreenDef } from './screen-registry';
 import { SyncToast } from './strap/sync-toast';
@@ -38,15 +39,13 @@ function ScreenBody({
   groups: ScreenGroups | null;
 }) {
   if (screen.group === 'today') return <TodayScreen />;
-  // A dropped-in link can name a screen before its group package lands; the title
+  // A screen can open before its group's code has loaded; its header (with Back)
   // keeps the push transition whole, and the real screen takes over in the same slot.
   if (!groups) {
     return (
-      <div className="flex h-full flex-col">
-        <header className="flex h-[42px] items-center gap-2.5 px-0.5">
-          <span className="text-body font-bold text-ink">{screen.title}</span>
-        </header>
-      </div>
+      <ScreenChrome>
+        <ScreenHeader title={screen.title} onBack={onBack} />
+      </ScreenChrome>
     );
   }
 

@@ -94,7 +94,6 @@ Installed once with the shadcn CLI (registries in `components.json`), restyled t
 | Blur Fade | motion | https://magicui.design/docs/components/blur-fade | `@magicui/blur-fade` | MIT |
 | Animated List | motion | https://magicui.design/docs/components/animated-list | `@magicui/animated-list` | MIT |
 | Scroll Progress | motion | https://magicui.design/docs/components/scroll-progress | `@magicui/scroll-progress` | MIT |
-| Text Effect | motion | https://motion-primitives.com/docs/text-effect | `@motion-primitives/text-effect` | MIT |
 | Sliding Number | motion | https://motion-primitives.com/docs/sliding-number | `@motion-primitives/sliding-number` | MIT |
 | Transition Panel | motion | https://motion-primitives.com/docs/transition-panel | `@motion-primitives/transition-panel` | MIT |
 | Animated Background | motion | https://motion-primitives.com/docs/animated-background | `@motion-primitives/animated-background` | MIT |

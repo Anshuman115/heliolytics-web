@@ -35,7 +35,8 @@ export type ZonePoint = { zone: string; minutes: number; dateLabel: string };
 const W = 100;
 const H = 100;
 
-function niceMax(value: number): number {
+/** The rounded axis maximum the previews and their real charts share, so the swap keeps the scale. */
+export function niceMax(value: number): number {
   if (!(value > 0)) return 1;
   const magnitude = 10 ** Math.floor(Math.log10(value));
   const step = magnitude / 2;

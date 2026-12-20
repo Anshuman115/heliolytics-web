@@ -27,7 +27,7 @@ const SELECTED: Record<string, string[]> = {
     'progressive-blur', 'animated-beam', 'dot-grid',
   ],
   motion: [
-    'blur-fade', 'animated-list', 'scroll-progress', 'text-effect', 'sliding-number',
+    'blur-fade', 'animated-list', 'scroll-progress', 'sliding-number',
     'transition-panel', 'animated-background',
   ],
   device: ['iphone'],

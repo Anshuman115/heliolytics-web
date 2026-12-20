@@ -46,6 +46,13 @@ export function HeroDashboard() {
       else setTimeout(start, 1);
     };
 
+    if (document.readyState === 'complete') {
+      idle();
+      return () => {
+        cancelled = true;
+      };
+    }
+
     if (typeof PerformanceObserver === 'undefined' || !PerformanceObserver.supportedEntryTypes?.includes('largest-contentful-paint')) {
       window.addEventListener('load', idle, { once: true });
       return () => {
