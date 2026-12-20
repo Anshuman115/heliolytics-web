@@ -258,7 +258,7 @@ export function BodyScreen({ day, onBack }: BodyScreenProps) {
         <span className="rounded-pill bg-well px-2.5 py-1 text-caption font-bold text-ink">VO2 max</span>
       </div>
 
-      <Card className="gap-1.5 px-5 py-3.5">
+      <Card data-region="hr-chart" className="gap-1.5 px-5 py-3.5">
         <SectionHead
           right={
             last ? (
@@ -294,7 +294,7 @@ export function BodyScreen({ day, onBack }: BodyScreenProps) {
         ) : null}
       </Card>
 
-      <div className="flex flex-col gap-2">
+      <div data-region="vitals" className="flex flex-col gap-2">
         <SectionHead right={<span className="text-sm font-bold text-acx">{headline}</span>}>
           <Caption>Vitals</Caption>
         </SectionHead>

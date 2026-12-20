@@ -203,7 +203,7 @@ export function DayScreen({ day, onBack }: DayScreenProps) {
           </button>
         }
       >
-        <Card className="gap-1.5 px-5 py-3">
+        <Card data-region="strain" className="gap-1.5 px-5 py-3">
           <SectionHead
             right={
               <button
@@ -262,7 +262,7 @@ export function DayScreen({ day, onBack }: DayScreenProps) {
           </div>
         </Card>
 
-        <div className="grid grid-cols-4 gap-2">
+        <div data-region="day-summary" className="grid grid-cols-4 gap-2">
           <StatTile label="ZONES 1–3" value="—" tone="missing" />
           <StatTile label="ZONES 4–5" value="—" tone="missing" />
           <StatTile

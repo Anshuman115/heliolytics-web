@@ -6,6 +6,7 @@ import { batteryView } from '@/lib/views';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import { demoActions, useDemoDataset, useDemoState } from '@/lib/store';
 import { etaMinutes, isSyncBusy, isSyncRunning, startSync } from '@/lib/store/sync-driver';
+import { PhoneNumber } from '../phone-number';
 import {
   STRAP_LABEL,
   handNote,
@@ -52,6 +53,15 @@ function KindDots({ filled, pulling }: { filled: number; pulling: boolean }) {
   );
 }
 
+/** The strap's entries: the pages the app opens from the strap card. */
+const STRAP_ENTRIES: readonly (readonly [string, string])[] = [
+  ['Battery', 'strap-battery'],
+  ['Wear', 'strap-wear'],
+  ['Upload queue', 'upload-queue'],
+  ['Manage', 'manage-strap'],
+  ['Actions', 'strap-actions'],
+];
+
 /** Strap: the link and battery, the sync action and its run. */
 export function StrapScreen({ onBack }: { onBack: (() => void) | null }) {
   const sync = useDemoState((state) => state.sync);
@@ -88,6 +98,7 @@ export function StrapScreen({ onBack }: { onBack: (() => void) | null }) {
 
       <div className="flex flex-col gap-3">
         <div
+          data-region="battery"
           className={`flex flex-col gap-3 rounded-card bg-ink ${compact ? 'px-[18px] py-4' : 'px-[22px] py-5'}`}
         >
           <div className="flex items-center justify-between gap-2 text-tiny font-bold tracking-caps text-mut uppercase">
@@ -96,13 +107,16 @@ export function StrapScreen({ onBack }: { onBack: (() => void) | null }) {
           </div>
 
           <div className={`flex items-end gap-2 ${level === null ? 'h-9' : compact ? 'h-[76px]' : 'h-[86px]'}`}>
-            <span
-              className={`leading-none font-bold tracking-num text-bg ${
-                level === null ? 'text-num-36' : compact ? 'text-num-76' : 'text-display'
-              }`}
-            >
-              {level === null ? 'Unknown' : level}
-            </span>
+            {level === null ? (
+              <span className="text-num-36 leading-none font-bold tracking-num text-bg">Unknown</span>
+            ) : (
+              <PhoneNumber
+                value={String(level)}
+                fontSize={compact ? 76 : 86}
+                label={`Strap battery ${level} percent`}
+                className={`leading-none font-bold tracking-num text-bg ${compact ? 'text-num-76' : 'text-display'}`}
+              />
+            )}
             {level !== null && (
               <span className="pb-px pl-0.5 text-h3 leading-[28px] font-bold text-mut">%</span>
             )}
@@ -110,7 +124,7 @@ export function StrapScreen({ onBack }: { onBack: (() => void) | null }) {
             <BatteryGlyph level={level} />
           </div>
 
-          <div className="flex h-[18px] items-center gap-1.5">
+          <div data-region="link" className="flex h-[18px] items-center gap-1.5">
             <span
               aria-hidden
               className="size-2 shrink-0 rounded-pill"
@@ -181,6 +195,7 @@ export function StrapScreen({ onBack }: { onBack: (() => void) | null }) {
 
         <button
           type="button"
+          data-region="sync"
           onClick={startSync}
           className={`flex h-14 items-center justify-center gap-2 rounded-button text-title font-bold outline-none focus-visible:ring-2 focus-visible:ring-ac ${
             busy ? 'bg-well text-mut' : 'bg-ac text-onac'
@@ -193,6 +208,20 @@ export function StrapScreen({ onBack }: { onBack: (() => void) | null }) {
         <p className="px-1 text-caption text-mut">
           A sync pulls the sixteen kinds from the strap, then uploads them.
         </p>
+
+        <div role="group" aria-label="Strap entries" className="flex flex-wrap gap-1.5">
+          {STRAP_ENTRIES.map(([label, id]) => (
+            <button
+              key={id}
+              type="button"
+              data-phone-entry=""
+              onClick={() => demoActions.phonePush({ id })}
+              className="rounded-pill bg-card px-3 py-1.5 text-sm font-bold text-ink outline-none transition-colors hover:text-acx focus-visible:ring-2 focus-visible:ring-ac"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <p className="mt-auto text-center font-hand text-h2 leading-[33px] font-semibold text-acx">

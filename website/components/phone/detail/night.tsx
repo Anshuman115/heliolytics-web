@@ -59,6 +59,7 @@ export function NightScreen({ day, onBack }: NightScreenProps) {
           <button
             type="button"
             aria-label="Adjust sleep times"
+            data-region="sleep-times"
             onClick={() => push('sleep-adjust', { day })}
             className="flex size-8 items-center justify-center rounded-xl bg-card text-ink outline-none focus-visible:ring-2 focus-visible:ring-ac"
           >
@@ -115,7 +116,7 @@ export function NightScreen({ day, onBack }: NightScreenProps) {
         )}
       </Card>
 
-      <Card className="gap-2 px-4 py-4">
+      <Card data-region="stage-timeline" className="gap-2 px-4 py-4">
         <SectionHead right={main ? <span className="text-caption text-mut">{clockTime(main.start)}</span> : undefined}>
           <Caption>Sleep cycle</Caption>
         </SectionHead>
@@ -209,7 +210,7 @@ export function NightScreen({ day, onBack }: NightScreenProps) {
       </div>
 
       {naps.length > 0 ? (
-        <Card className="gap-2 px-4 py-3.5">
+        <Card data-region="naps" className="gap-2 px-4 py-3.5">
           <SectionHead right={<span className="text-caption text-mut">{naps.length}</span>}>
             <Caption>Naps</Caption>
           </SectionHead>

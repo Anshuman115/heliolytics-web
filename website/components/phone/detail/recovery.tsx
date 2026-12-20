@@ -82,7 +82,7 @@ function BaselineCard({ average, score, head }: { average: number | null; score:
   const averageShare = average === null ? null : Math.min(1, Math.max(0, average / 100));
   const scoreShare = score === null ? null : Math.min(1, Math.max(0, score / 100));
   return (
-    <Card className="gap-2 px-4 py-4">
+    <Card data-region="baseline" className="gap-2 px-4 py-4">
       <SectionHead right={head ? <span className="text-caption font-bold text-acx">{head}</span> : undefined}>
         <Caption>30-day baseline</Caption>
       </SectionHead>
@@ -168,7 +168,7 @@ function RawSignals({ dataset, day }: { dataset: DemoDataset; day: string }) {
 /** The 14-dot baseline count during calibration. */
 function CalibrationCard({ nights }: { nights: number }) {
   return (
-    <Card className="gap-2 px-4 py-4">
+    <Card data-region="baseline" className="gap-2 px-4 py-4">
       <SectionHead right={<span className="text-caption text-mut">{CALIBRATION_NIGHTS} nights</span>}>
         <Caption>Baseline</Caption>
       </SectionHead>
@@ -192,7 +192,7 @@ function CalibrationCard({ nights }: { nights: number }) {
 
 function EmptyBaseline({ hint }: { hint: string }) {
   return (
-    <Card className="gap-2 px-4 py-4">
+    <Card data-region="baseline" className="gap-2 px-4 py-4">
       <Caption>30-day baseline</Caption>
       <EmptyBox className="min-h-[52px]">
         <p className="text-caption text-dim">{hint}</p>
@@ -250,7 +250,7 @@ function StrapRead() {
 /** The hero for a state without a score: the state's word and its pill. */
 function WordHero({ day, word, note, chip }: { day: string; word: string; note?: string; chip?: string }) {
   return (
-    <Card className="gap-2 px-5 py-4">
+    <Card data-region="score" className="gap-2 px-5 py-4">
       <SectionHead right={<span className="text-caption text-mut">{formatDayShort(day)}</span>}>
         <Caption>Recovery</Caption>
       </SectionHead>
@@ -301,7 +301,7 @@ export function RecoveryScreen({ day, onBack }: RecoveryScreenProps) {
           </button>
         }
       >
-        <Card className="gap-2 px-5 py-4">
+        <Card data-region="score" className="gap-2 px-5 py-4">
           <SectionHead right={<span className="text-caption text-mut">{formatDayShort(day)}</span>}>
             <Caption>Recovery</Caption>
           </SectionHead>
@@ -324,7 +324,7 @@ export function RecoveryScreen({ day, onBack }: RecoveryScreenProps) {
           ) : null}
         </Card>
 
-        <Card className="gap-0 px-4 py-2">
+        <Card data-region="contributors" className="gap-0 px-4 py-2">
           <div className="py-2">
             <Caption>Contributors</Caption>
           </div>
@@ -374,7 +374,7 @@ export function RecoveryScreen({ day, onBack }: RecoveryScreenProps) {
 
   return (
     <DetailFrame day={day} title="Recovery" onBack={onBack}>
-      <Card className="gap-2 px-5 py-4">
+      <Card data-region="score" className="gap-2 px-5 py-4">
         <SectionHead right={<span className="text-caption text-mut">{formatDayShort(day)}</span>}>
           <Caption>Recovery</Caption>
         </SectionHead>

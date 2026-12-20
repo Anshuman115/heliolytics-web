@@ -216,7 +216,7 @@ test('navigating the phone mid-sync keeps the run going', async ({ page }) => {
 
   await screen(page).getByRole('button', { name: 'Back' }).click();
   await phone(page).getByRole('navigation', { name: 'Phone tabs' }).getByRole('button', { name: 'Trends' }).click();
-  await expect(screen(page).getByText('The Trends screen arrives with its own package.')).toBeVisible();
+  await expect(screen(page).getByLabel('Period', { exact: true })).toBeVisible();
   await phone(page).getByRole('navigation', { name: 'Phone tabs' }).getByRole('button', { name: 'Today' }).click();
   await phone(page).getByRole('button', { name: /^Strap battery/ }).click();
   await expect(bar).toBeVisible();
