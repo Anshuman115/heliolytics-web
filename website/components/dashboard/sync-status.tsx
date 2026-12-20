@@ -1,7 +1,7 @@
 'use client';
 
 import { useDemoDataset, useDemoState } from '@/lib/store';
-import { formatDayShort, formatIst } from './format';
+import { formatDayShort, formatIst } from '@/lib/format';
 
 /** The sync status line: last ingest, data through and stream count for the current dataset. */
 export function SyncStatus() {

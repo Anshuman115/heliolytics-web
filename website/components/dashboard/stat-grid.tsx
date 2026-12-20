@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import type { DemoDay } from '@/lib/demo';
 import type { OverviewAverages } from '@/lib/store';
-import { formatDayShort, splitMinutes } from './format';
+import { formatDayShort, splitMinutes } from '@/lib/format';
 import { Value } from './value';
 
 function Stat({ label, spoken, children }: { label: string; spoken: string; children: ReactNode }) {

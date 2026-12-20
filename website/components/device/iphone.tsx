@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react"
+import type { HTMLAttributes, ReactNode } from "react"
 
 const PHONE_WIDTH = 433
 const PHONE_HEIGHT = 882
@@ -17,19 +17,16 @@ const RADIUS_H = (SCREEN_RADIUS / SCREEN_WIDTH) * 100
 const RADIUS_V = (SCREEN_RADIUS / SCREEN_HEIGHT) * 100
 
 export interface IphoneProps extends HTMLAttributes<HTMLDivElement> {
-  src?: string
-  videoSrc?: string
+  /**
+   * The interactive screen drawn on the screen rect. It keeps pointer events
+   * and is clipped to the screen radius; the frame above it does not take
+   * clicks.
+   */
+  screen?: ReactNode
 }
 
-export function Iphone({
-  src,
-  videoSrc,
-  className,
-  style,
-  ...props
-}: IphoneProps) {
-  const hasVideo = !!videoSrc
-  const hasMedia = hasVideo || !!src
+export function Iphone({ screen, className, style, ...props }: IphoneProps) {
+  const hasScreen = !!screen
 
   return (
     <div
@@ -40,9 +37,9 @@ export function Iphone({
       }}
       {...props}
     >
-      {hasVideo && (
+      {hasScreen && (
         <div
-          className="pointer-events-none absolute z-0 overflow-hidden"
+          className="absolute z-0 overflow-hidden"
           style={{
             left: `${LEFT_PCT}%`,
             top: `${TOP_PCT}%`,
@@ -51,34 +48,7 @@ export function Iphone({
             borderRadius: `${RADIUS_H}% / ${RADIUS_V}%`,
           }}
         >
-          <video
-            className="block size-full object-cover"
-            src={videoSrc}
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="metadata"
-          />
-        </div>
-      )}
-
-      {!hasVideo && src && (
-        <div
-          className="pointer-events-none absolute z-0 overflow-hidden"
-          style={{
-            left: `${LEFT_PCT}%`,
-            top: `${TOP_PCT}%`,
-            width: `${WIDTH_PCT}%`,
-            height: `${HEIGHT_PCT}%`,
-            borderRadius: `${RADIUS_H}% / ${RADIUS_V}%`,
-          }}
-        >
-          <img
-            src={src}
-            alt=""
-            className="block size-full object-cover object-top"
-          />
+          {screen}
         </div>
       )}
 
@@ -86,10 +56,11 @@ export function Iphone({
         viewBox={`0 0 ${PHONE_WIDTH} ${PHONE_HEIGHT}`}
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="absolute inset-0 size-full"
+        aria-hidden
+        className="pointer-events-none absolute inset-0 size-full"
         style={{ transform: "translateZ(0)" }}
       >
-        <g mask={hasMedia ? "url(#screenPunch)" : undefined}>
+        <g mask={hasScreen ? "url(#screenPunch)" : undefined}>
           <path
             d="M2 73C2 32.6832 34.6832 0 75 0H357C397.317 0 430 32.6832 430 73V809C430 849.317 397.317 882 357 882H75C34.6832 882 2 849.317 2 809V73Z"
             className="fill-navon"
@@ -125,7 +96,7 @@ export function Iphone({
         <path
           d={`M${SCREEN_X} 75C${SCREEN_X} 44.2101 46.2101 ${SCREEN_Y} 77 ${SCREEN_Y}H355C385.79 ${SCREEN_Y} 410.75 44.2101 410.75 75V807C410.75 837.79 385.79 862.75 355 862.75H77C46.2101 862.75 ${SCREEN_X} 837.79 ${SCREEN_X} 807V75Z`}
           className="fill-navon stroke-navon stroke-[0.5]"
-          mask={hasMedia ? "url(#screenPunch)" : undefined}
+          mask={hasScreen ? "url(#screenPunch)" : undefined}
         />
 
         <path

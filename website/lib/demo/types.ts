@@ -88,6 +88,9 @@ export type Movement = {
   start: string;
   durationMin: number;
   steps: number;
+  calories: number;
+  /** Min, average and peak heart rate over the session. */
+  hr: { min: number; avg: number; max: number };
 };
 
 export type StressZones = {

@@ -1,4 +1,5 @@
 import type { DemoDataset, DemoDay } from '../demo';
+import { asleepMinutes } from '../views/day/helpers';
 import { windowDays } from './days';
 
 /** The recorded days of the `length` days ending on `end` (days before the first record are dropped). */
@@ -16,8 +17,7 @@ export function averageKnown(values: ReadonlyArray<number | null | undefined>): 
 /** Minutes asleep in the main session (stages without wake), or null without a session. */
 export function minutesAsleep(day: DemoDay): number | null {
   const main = day.sleep.main;
-  if (!main) return null;
-  return main.stages.deep + main.stages.light + main.stages.rem;
+  return main ? asleepMinutes(main) : null;
 }
 
 export type OverviewAverages = {

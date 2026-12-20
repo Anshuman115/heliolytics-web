@@ -5,7 +5,7 @@ import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from 'rec
 import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-frame';
 import type { ChartConfig } from '@/components/ui/chart';
 import type { DemoDay } from '@/lib/demo';
-import { formatDayLong, formatDayShort } from './format';
+import { formatDayLong, formatDayShort } from '@/lib/format';
 
 type Point = { date: string; tick: string; dateLabel: string; value: number | null };
 

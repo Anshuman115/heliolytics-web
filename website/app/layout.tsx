@@ -5,7 +5,7 @@ import './globals.css';
 import { SiteNav } from '@/components/site/site-nav';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { EXTERNAL } from '@/lib/links';
-import { tokens, tokensToCss } from '@/lib/theme/tokens';
+import { tokensToCss } from '@/lib/theme/tokens';
 
 const grotesk = localFont({
   variable: '--font-grotesk',
@@ -36,13 +36,33 @@ const caveat = localFont({
   ],
 });
 
+const DESCRIPTION = 'Self-hosted health analytics for the Amazfit Helio Strap.';
+
 export const metadata: Metadata = {
   metadataBase: new URL(EXTERNAL.siteOrigin),
   title: { default: 'Heliolytics', template: '%s · Heliolytics' },
-  description: 'Open-source recovery and sleep analytics for your own wearable data. Self-hosted.',
+  description: DESCRIPTION,
+  applicationName: 'Heliolytics',
+  icons: {
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/branding/web/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/branding/web/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+    ],
+    apple: '/apple-icon.png',
+  },
+  manifest: '/manifest.webmanifest',
+  openGraph: {
+    type: 'website',
+    siteName: 'Heliolytics',
+    url: '/',
+    title: 'Heliolytics',
+    description: DESCRIPTION,
+  },
+  twitter: { card: 'summary_large_image', title: 'Heliolytics', description: DESCRIPTION },
 };
 
-export const viewport: Viewport = { themeColor: tokens.colors.on.bg, colorScheme: 'dark' };
+export const viewport: Viewport = { themeColor: '#121310', colorScheme: 'dark' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

@@ -1,5 +1,7 @@
-import { MIN_BASELINE_NIGHTS, type Readiness, type ReadinessStatus } from '@/lib/demo';
-import { BAND_LABEL } from './format';
+import { MIN_BASELINE_NIGHTS, type Readiness, type ReadinessBand, type ReadinessStatus } from '@/lib/demo';
+
+/** The band word the hero and the day names write. */
+export const BAND_LABEL: Record<ReadinessBand, string> = { good: 'Good', fair: 'Fair', low: 'Low' };
 
 type StatusText = {
   /** Short word for a chip. */

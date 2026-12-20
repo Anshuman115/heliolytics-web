@@ -224,5 +224,6 @@ export function tokensToCss(): string {
       .map(([k, v]): [string, string] => [k, `var(--${v})`]),
   );
   const colors = (tone: ToneName) => declare(Object.entries(tokens.colors[tone]));
-  return `:root{color-scheme:dark;${colors('on')}${scales}${shadcn}}[data-tone="off"]{${colors('off')}}`;
+  // `:root` is the on tone; the named blocks let a subtree set either tone explicitly.
+  return `:root{color-scheme:dark;${colors('on')}${scales}${shadcn}}[data-tone="on"]{${colors('on')}}[data-tone="off"]{${colors('off')}}`;
 }

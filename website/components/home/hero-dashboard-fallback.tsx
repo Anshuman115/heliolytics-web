@@ -1,3 +1,4 @@
+import { Brand } from '@/components/brand';
 import { FRAME_HEIGHT } from '@/components/dashboard/frame-height';
 
 const TABS = ['Overview', 'Sleep', 'Activity', 'Vitals'];
@@ -10,6 +11,7 @@ export function HeroDashboardFallback() {
       aria-label="Dashboard preview (sample data)"
       className={`flex min-h-[520px] w-full flex-col gap-5 rounded-card border border-line bg-card p-4 sm:p-6 ${FRAME_HEIGHT}`}
     >
+      <Brand kind="wordmark" height={17} decorative />
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex gap-1" aria-hidden>
           {TABS.map((tab, i) => (

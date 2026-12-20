@@ -5,8 +5,8 @@ import { DotDigits, dotSizeForFont } from '@/components/dots/dot-digits';
 import { Dot, type DotKind } from '@/components/dots/dot';
 import type { DemoDay, ReadinessVerdict } from '@/lib/demo';
 import { useDemoState } from '@/lib/store';
-import { BAND_LABEL, formatDayLong } from './format';
-import { READINESS_STATUS } from './readiness-status';
+import { formatDayLong } from '@/lib/format';
+import { BAND_LABEL, READINESS_STATUS } from './readiness-status';
 import { Value } from './value';
 
 const HERO_FONT_PX = 96;

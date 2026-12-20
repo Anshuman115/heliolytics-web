@@ -13,6 +13,10 @@ const ANCHOR = '2026-12-20';
 const { pre, post } = buildDemo({ seed: DEMO_SEED, anchor: ANCHOR });
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
+
+function clockMinutes(iso: string): number {
+  return Number(iso.slice(11, 13)) * 60 + Number(iso.slice(14, 16));
+}
 const IST_STAMP = /^\d{4}-\d{2}-\d{2}(T.+)$/;
 
 /** Keep clock times and values, replace calendar dates, for anchor-shift tests. */
@@ -218,10 +222,28 @@ describe('per-day invariants', () => {
             expect(workout.steps).toBeGreaterThanOrEqual(0);
             expect(workout.hr.min).toBeLessThan(workout.hr.avg);
             expect(workout.hr.avg).toBeLessThan(workout.hr.max);
+
+            // The day's line carries the workout, so the zone split agrees with its stats.
+            if (day.heartRate === null) continue;
+            const heartRate = day.heartRate;
+            const start = clockMinutes(workout.start);
+            const inside = heartRate.offsets.flatMap((offset, index) => {
+              const value = heartRate.values[index];
+              return value === undefined || offset < start || offset >= start + workout.durationMin ? [] : [value];
+            });
+            expect(inside.length).toBeGreaterThan(0);
+            for (const value of inside) {
+              expect(value).toBeGreaterThanOrEqual(workout.hr.min);
+              expect(value).toBeLessThanOrEqual(workout.hr.max);
+            }
+            expect(Math.max(...inside)).toBeGreaterThanOrEqual(workout.hr.avg);
           }
           for (const item of day.movement) {
             expect(item.durationMin).toBeGreaterThan(0);
             expect(item.steps).toBeGreaterThan(0);
+            expect(item.calories).toBeGreaterThan(0);
+            expect(item.hr.min).toBeLessThan(item.hr.avg);
+            expect(item.hr.avg).toBeLessThan(item.hr.max);
           }
         }
 

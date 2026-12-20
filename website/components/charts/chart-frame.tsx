@@ -57,23 +57,51 @@ export const frameAxis = {
   tickMargin: 8,
 } as const;
 
-/** The dashboard's chart tooltip: date, series name, and the value with its unit ("n/a" when null). */
-export function frameTooltip({ unit, dateKey = 'dateLabel' }: { unit?: string; dateKey?: string }) {
+/**
+ * The dashboard's chart tooltip: date, series name, and the value with its unit
+ * ("n/a" when null). `digits` fixes the decimals, `noteKey` adds a quiet note
+ * from the point (such as a sample count) and `filterNull` keeps gap points.
+ */
+export function frameTooltip({
+  unit,
+  dateKey = 'dateLabel',
+  digits,
+  noteKey,
+  filterNull = true,
+}: {
+  unit?: string;
+  dateKey?: string;
+  digits?: number;
+  noteKey?: string;
+  filterNull?: boolean;
+}) {
   return (
     <ChartTooltip
+      filterNull={filterNull}
       cursor={{ strokeDasharray: '3 3' }}
       content={
         <ChartTooltipContent
           hideIndicator
           labelFormatter={(_, payload) => payload?.[0]?.payload?.[dateKey]}
-          formatter={(value, name) => (
-            <div className="flex w-full items-center justify-between gap-4">
-              <span className="text-muted-foreground">{name}</span>
-              <span className="font-mono font-medium text-foreground tabular-nums">
-                {typeof value === 'number' ? `${value.toLocaleString('en-US')}${unit ? ` ${unit}` : ''}` : 'n/a'}
-              </span>
-            </div>
-          )}
+          formatter={(value, name, item) => {
+            const note = noteKey ? (item?.payload as Record<string, unknown> | undefined)?.[noteKey] : undefined;
+            return (
+              <div className="flex w-full items-center justify-between gap-4">
+                <span className="text-muted-foreground">{name}</span>
+                <span className="font-mono font-medium text-foreground tabular-nums">
+                  {typeof value === 'number'
+                    ? `${value.toLocaleString('en-US', {
+                        minimumFractionDigits: digits,
+                        maximumFractionDigits: digits,
+                      })}${unit ? ` ${unit}` : ''}`
+                    : 'n/a'}
+                  {typeof note === 'string' && (
+                    <span className="ml-1.5 font-sans font-normal text-muted-foreground">{note}</span>
+                  )}
+                </span>
+              </div>
+            );
+          }}
         />
       }
     />

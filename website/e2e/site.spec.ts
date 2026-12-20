@@ -47,6 +47,58 @@ for (const width of [390, 1440]) {
   });
 }
 
+test('nav and footer show the brand mark', async ({ page }) => {
+  await page.goto('/');
+  const logo = page.locator('header').getByRole('link', { name: 'Heliolytics' });
+  await expect(logo).toHaveAttribute('href', '/');
+  await expect(logo.locator('img')).toHaveAttribute('alt', 'Heliolytics');
+  await expect(page.locator('footer').getByRole('link', { name: 'Heliolytics' }).locator('img')).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await expect(page.getByRole('dialog').locator('img[src="/branding/logos/symbol.svg"]')).toBeVisible();
+});
+
+test('favicons, manifest and the social card are served by the export', async ({ page, request }) => {
+  await page.goto('/');
+  for (const path of ['/favicon.ico', '/icon.svg', '/apple-icon.png', '/manifest.webmanifest']) {
+    expect((await request.get(path)).status(), path).toBe(200);
+  }
+  const manifest = await (await request.get('/manifest.webmanifest')).json();
+  expect(manifest.name).toBe('Heliolytics');
+  expect(manifest.icons.length).toBeGreaterThan(0);
+  for (const icon of manifest.icons) expect((await request.get(icon.src)).status(), icon.src).toBe(200);
+
+  const ogImage = await page.locator('meta[property="og:image"]').getAttribute('content');
+  expect(ogImage).toBeTruthy();
+  const ogPath = new URL(ogImage as string).pathname;
+  expect(ogPath.endsWith('.png')).toBe(true);
+  const ogResponse = await request.get(ogPath);
+  expect(ogResponse.status()).toBe(200);
+  expect(ogResponse.headers()['content-type']).toContain('image/png');
+});
+
+test('the pages load no external requests', async ({ page }) => {
+  const external: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.protocol.startsWith('http') && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') external.push(request.url());
+  });
+  for (const path of ['/', '/self-hosting/']) await page.goto(path);
+  expect(external).toEqual([]);
+});
+
+test('every image on the pages loads', async ({ page }) => {
+  for (const path of ['/', '/self-hosting/', '/no-such-page/']) {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    const broken = await page.locator('img').evaluateAll((images) =>
+      images.filter((image) => (image as HTMLImageElement).naturalWidth === 0).map((image) => image.getAttribute('src') ?? ''),
+    );
+    expect(broken, path).toEqual([]);
+  }
+});
+
 test('unknown path shows the branded not-found page with a link home', async ({ page }) => {
   const response = await page.goto('/no-such-page/');
   expect(response?.status()).toBe(404);

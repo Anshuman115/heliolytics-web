@@ -22,12 +22,17 @@ export type PhoneRoute = {
   params?: Readonly<Record<string, string>>;
 };
 
+/** What the last phone navigation did, so screens slide the way the app does. */
+export type PhoneDirection = 'push' | 'pop' | 'tab';
+
 export type PhoneNav = {
   tab: PhoneTab;
   /** Screens above the tab root, oldest first. Empty at the root. */
   stack: readonly PhoneRoute[];
   /** The day the phone's Today root shows. */
   day: string;
+  /** Direction of the last navigation; a screen that has not moved keeps the last one. */
+  direction: PhoneDirection;
 };
 
 export type NumberStyle = 'plain' | 'dots';
@@ -49,7 +54,7 @@ function createInitialState(): DemoState {
   const anchor = demoAnchor();
   return {
     sync: initialSyncState,
-    phone: { tab: 'today', stack: [], day: anchor },
+    phone: { tab: 'today', stack: [], day: anchor, direction: 'tab' },
     dashboard: { tab: 'overview', day: anchor, range: 30, windowEnd: anchor },
     numberStyle: 'plain',
     activeFeature: null,
@@ -194,23 +199,31 @@ export const demoActions = {
   /** Show a screen above the current one. */
   phonePush(route: PhoneRoute): void {
     const current = getState();
-    setState({ ...current, phone: { ...current.phone, stack: [...current.phone.stack, route] } });
+    setState({
+      ...current,
+      phone: { ...current.phone, stack: [...current.phone.stack, route], direction: 'push' },
+    });
   },
 
   /** Back: drop the top screen; at a root, Trends and You return to Today, as in the app. */
   phonePop(): void {
     const { phone } = getState();
     if (phone.stack.length > 0) {
-      return setState({ ...getState(), phone: { ...phone, stack: phone.stack.slice(0, -1) } });
+      return setState({
+        ...getState(),
+        phone: { ...phone, stack: phone.stack.slice(0, -1), direction: 'pop' },
+      });
     }
-    if (phone.tab !== 'today') setState({ ...getState(), phone: { ...phone, tab: 'today' } });
+    if (phone.tab !== 'today') {
+      setState({ ...getState(), phone: { ...phone, tab: 'today', direction: 'tab' } });
+    }
   },
 
   /** Switch root tab. Choosing the current tab returns to its root. */
   phoneSelectTab(tab: PhoneTab): void {
     const current = getState();
     if (current.phone.tab === tab && current.phone.stack.length === 0) return;
-    setState({ ...current, phone: { ...current.phone, tab, stack: [] } });
+    setState({ ...current, phone: { ...current.phone, tab, stack: [], direction: 'tab' } });
   },
 
   setPhoneDay(day: string): void {
@@ -218,6 +231,18 @@ export const demoActions = {
     const next = clampDay(day, firstDay(dataset), dataset.anchor);
     const current = getState();
     if (current.phone.day === next) return;
+    setState({ ...current, phone: { ...current.phone, day: next } });
+  },
+
+  /**
+   * Move the phone's day by whole days from the day it shows now. The step
+   * reads the store, so fast clicks never land twice on the same neighbour.
+   */
+  stepPhoneDay(direction: -1 | 1): void {
+    const dataset = currentDataset();
+    const current = getState();
+    const next = clampDay(addDays(current.phone.day, direction), firstDay(dataset), dataset.anchor);
+    if (next === current.phone.day) return;
     setState({ ...current, phone: { ...current.phone, day: next } });
   },
 };
