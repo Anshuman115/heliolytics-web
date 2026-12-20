@@ -21,7 +21,7 @@ const CHART_CONFIG = {
 const FAMILIES = [
   { id: 'distance', label: 'Distance', icon: Route },
   { id: 'indoor', label: 'Indoor cardio', icon: HeartPulse },
-  { id: 'strength', label: 'Strength', icon: Dumbbell },
+  { id: 'strength', label: 'Strength and intervals', icon: Dumbbell },
   { id: 'mind', label: 'Mind and body', icon: Flower2 },
   { id: 'games', label: 'Games', icon: Trophy },
   { id: 'other', label: 'Other', icon: Shapes },

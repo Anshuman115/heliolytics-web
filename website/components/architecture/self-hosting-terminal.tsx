@@ -14,17 +14,19 @@ export function SelfHostingTerminal() {
         startOnView={!reducedMotion}
         className="max-w-none overflow-hidden rounded-card border-line bg-card [&_code]:whitespace-pre-wrap [&_code]:break-words"
       >
-        {TERMINAL_COMMANDS.map((command) =>
-          reducedMotion ? (
-            <div key={command} className="font-mono text-caption text-ink sm:text-sm">
-              {`$ ${command}`}
+        {TERMINAL_COMMANDS.map((command) => {
+          const line = command.startsWith('#') ? command : `$ ${command}`;
+          const tone = command.startsWith('#') ? 'text-dim' : 'text-ink';
+          return reducedMotion ? (
+            <div key={command} className={`font-mono text-caption sm:text-sm ${tone}`}>
+              {line}
             </div>
           ) : (
-            <TypingAnimation key={command} duration={14} className="font-mono text-caption text-ink sm:text-sm">
-              {`$ ${command}`}
+            <TypingAnimation key={command} duration={14} className={`font-mono text-caption sm:text-sm ${tone}`}>
+              {line}
             </TypingAnimation>
-          ),
-        )}
+          );
+        })}
       </Terminal>
     </div>
   );

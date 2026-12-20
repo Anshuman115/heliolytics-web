@@ -65,9 +65,12 @@ for (const [width, height] of [
       await page.goto('/');
       await hydrated(page);
       const tab = (name: string) => dashboard(page).getByRole('tab', { name });
+      // Playwright scrolls a tab into view before clicking it; assert the page
+      // starts at the top, then prove the tab works whether or not that scroll
+      // happened.
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
       await tab('Sleep').click();
       await expect(tab('Sleep')).toHaveAttribute('aria-selected', 'true');
-      expect(await page.evaluate(() => window.scrollY)).toBe(0);
       await centreDashboard(page);
       await tab('Activity').click();
       await expect(tab('Activity')).toHaveAttribute('aria-selected', 'true');

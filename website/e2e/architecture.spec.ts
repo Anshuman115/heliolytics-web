@@ -54,35 +54,52 @@ test('draws every edge and reveals each node role on focus and hover', async ({ 
   expect(Math.abs((strapY ?? 0) - (appY ?? 0))).toBeLessThan(1);
 });
 
+interface NodeBox {
+  id: string | null;
+  x: number;
+  y: number;
+  right: number;
+}
+
 for (const width of [390, 768, 1280, 1440]) {
   test(`lays out with no horizontal overflow at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/#architecture');
     await expect(page.locator('[data-architecture-diagram]')).toBeVisible();
 
+    const readBoxes = (): Promise<NodeBox[]> =>
+      page.locator('[data-node]').evaluateAll((els) =>
+        els.map((el) => {
+          const box = el.getBoundingClientRect();
+          return { id: el.getAttribute('data-node'), x: box.x, y: box.y, right: box.right };
+        }),
+      );
+
+    // Hydration swaps the server-rendered narrow rows for the wide ones and
+    // remounts the tiles, so measure only once the final layout has landed.
+    await expect
+      .poll(async () => {
+        const boxes = await readBoxes();
+        const yOf = (id: string) => boxes.find((box) => box.id === id)?.y ?? Number.NaN;
+        if (width < 1024) {
+          return (
+            yOf('app') > yOf('strap') &&
+            yOf('api') > yOf('app') &&
+            Math.abs(yOf('dashboard') - yOf('db')) < 1
+          );
+        }
+        const strapY = yOf('strap');
+        return ['app', 'api', 'db'].every((id) => Math.abs(yOf(id) - strapY) < 1);
+      })
+      .toBe(true);
+
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
 
-    const boxes = await page.locator('[data-node]').evaluateAll((els) =>
-      els.map((el) => {
-        const box = el.getBoundingClientRect();
-        return { id: el.getAttribute('data-node'), x: box.x, y: box.y, right: box.right };
-      }),
-    );
+    const boxes = await readBoxes();
     for (const box of boxes) expect(box.right).toBeLessThanOrEqual(width);
-
-    const at = (id: string) => boxes.find((box) => box.id === id);
-    if (width < 1024) {
-      expect(at('app')!.y).toBeGreaterThan(at('strap')!.y);
-      expect(at('api')!.y).toBeGreaterThan(at('app')!.y);
-      expect(at('dashboard')!.y).toBeCloseTo(at('db')!.y, 0);
-    } else {
-      expect(at('app')!.y).toBeCloseTo(at('strap')!.y, 0);
-      expect(at('api')!.y).toBeCloseTo(at('strap')!.y, 0);
-      expect(at('db')!.y).toBeCloseTo(at('strap')!.y, 0);
-    }
   });
 }
 

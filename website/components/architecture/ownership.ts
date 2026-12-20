@@ -75,6 +75,3 @@ export const EGRESS_FACTS: readonly EgressFact[] = [
 
 export const EGRESS_STATEMENT =
   'Self-hosting moves those decisions to you. It does not guarantee security, privacy or anonymity.';
-
-export const READINESS_STATEMENT =
-  'Readiness is a research-informed product score, not a medical measure or an equivalent of a vendor score.';

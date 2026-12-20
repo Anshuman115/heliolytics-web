@@ -113,7 +113,7 @@ export const SnippetCopyButton = ({
         )}
       >
         {isBlocked
-          ? "Clipboard blocked. Text selected."
+          ? "Clipboard denied. Text selected."
           : isCopied
             ? "Copied"
             : ""}

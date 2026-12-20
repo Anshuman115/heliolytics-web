@@ -1,33 +1,36 @@
+import { COMMANDS } from '@/lib/guide/content';
 import type { GuideStepId } from '@/lib/links';
 
 /**
- * Homepage self-hosting summary. Every string is the same string the full guide
- * renders (WP-18 coordinate), quoted from the app and backend sources or a plain
- * `git clone` of a verified repository URL.
- *
- * Sources read at backend 5a00ca0927141a70ff4490cfc986e0b03bc939d1
- * (`git -C heliolytics show upgrades-v4:<path>`) and app
- * 22c1bd19022cdbe44b43ac824af0d1ae41aabd10 (`git -C heliolytics-app show upgrades-v4:<path>`):
- *
- * - `git clone https://github.com/Anshuman115/heliolytics`
- *   `git clone https://github.com/Anshuman115/heliolytics-web`
- *   Plain clone of the verified source URLs (website `lib/links.ts:2-4`; spec
- *   "Verified external links"). No repository file contains a clone command.
- * - `cd projects/heliolytics` + `deploy/install.sh`
- *   heliolytics `docs/features/deploy.md:16-17`.
- * - `cd projects/heliolytics` + `deploy/deploy-all.sh`
- *   heliolytics `docs/features/deploy.md:18`.
- * - `fvm flutter build apk --profile --dart-define-from-file=config.json`
- *   heliolytics-app `tool/build_apk.sh:10`.
+ * Homepage self-hosting summary. Every command string is read from `COMMANDS`
+ * in `lib/guide/content.ts`, where it is quoted from the backend and app
+ * sources and checked by `lib/guide/content.test.ts`. Only the titles, labels,
+ * notes and anchors live here.
  */
+
+/** No repository source creates the parent folder, so the guide says it in prose. */
+const CLONE_DIRECTIVE = '# create a parent folder named projects and clone both repositories into it';
+
+/** One line per typed line; a line repeated back to back is typed once. */
+function commandLines(...codes: readonly string[]): string[] {
+  const lines: string[] = [];
+  for (const code of codes) {
+    for (const line of code.split('\n')) {
+      if (line.length > 0 && line !== lines.at(-1)) lines.push(line);
+    }
+  }
+  return lines;
+}
 
 /** The terminal types these in order; the snippets below carry the same strings. */
 export const TERMINAL_COMMANDS: readonly string[] = [
-  'git clone https://github.com/Anshuman115/heliolytics',
-  'git clone https://github.com/Anshuman115/heliolytics-web',
-  'cd projects/heliolytics',
-  'deploy/install.sh',
-  'deploy/deploy-all.sh',
+  CLONE_DIRECTIVE,
+  ...commandLines(
+    COMMANDS.cloneBackend.code,
+    COMMANDS.cloneWeb.code,
+    COMMANDS.install.code,
+    COMMANDS.deployAll.code,
+  ),
 ];
 
 export interface SelfHostingStep {
@@ -46,15 +49,15 @@ export const SELF_HOSTING_STEPS: readonly SelfHostingStep[] = [
     id: 'source',
     title: 'Get the source',
     label: 'clone',
-    command: 'git clone https://github.com/Anshuman115/heliolytics\ngit clone https://github.com/Anshuman115/heliolytics-web',
-    note: 'Both checkouts sit side by side; the deploy scripts build the dashboard from the sibling checkout.',
+    command: `${COMMANDS.cloneBackend.code}\n${COMMANDS.cloneWeb.code}`,
+    note: 'Create a parent folder named projects and run both clones inside it. The deploy scripts build the dashboard from the sibling checkout.',
     anchor: 'get-the-source',
   },
   {
     id: 'configure',
     title: 'Configure',
     label: 'install',
-    command: 'cd projects/heliolytics\ndeploy/install.sh',
+    command: COMMANDS.install.code,
     note: 'Writes deploy/.env with mode 0600 and fills every empty secret with openssl.',
     anchor: 'configure',
   },
@@ -62,7 +65,7 @@ export const SELF_HOSTING_STEPS: readonly SelfHostingStep[] = [
     id: 'deploy',
     title: 'Deploy',
     label: 'deploy',
-    command: 'cd projects/heliolytics\ndeploy/deploy-all.sh',
+    command: COMMANDS.deployAll.code,
     note: 'Builds and starts the database, the API and the dashboard on loopback ports.',
     anchor: 'deploy-backend',
   },
@@ -70,7 +73,7 @@ export const SELF_HOSTING_STEPS: readonly SelfHostingStep[] = [
     id: 'app',
     title: 'Build the app',
     label: 'apk',
-    command: 'fvm flutter build apk --profile --dart-define-from-file=config.json',
+    command: COMMANDS.buildApk.code,
     note: 'Put your API URL and phone key in config.json first. There is no prebuilt APK.',
     anchor: 'android-app',
   },

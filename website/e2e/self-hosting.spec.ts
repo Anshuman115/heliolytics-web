@@ -96,7 +96,7 @@ test('a denied clipboard reports it and selects the block text', async ({ page }
   await button.click();
   await expect(button).toHaveAttribute('data-copy-state', 'blocked');
   await expect(button.locator('xpath=..').getByRole('status')).toHaveText(
-    'Clipboard blocked. Text selected.',
+    'Clipboard denied. Text selected.',
   );
   expect(await page.evaluate(() => window.getSelection()?.toString())).toContain(
     COMMANDS.cloneBackend.code,

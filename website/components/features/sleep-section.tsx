@@ -47,10 +47,10 @@ export function SleepSection() {
     dateLabel: formatDayLong(point.date),
     value: point.value,
   }));
-  const known = points.filter((point) => point.value !== null).map((point) => point.value as number);
-  const summary = known.length
-    ? `Sleep score over ${TREND_DAYS} nights: from ${Math.min(...known)} to ${Math.max(...known)} percent.`
-    : 'Sleep score: no values in this window.';
+  const summary =
+    trendValue && trendValue.summary.min !== null && trendValue.summary.max !== null
+      ? `Sleep score over ${TREND_DAYS} nights: from ${trendValue.summary.min} to ${trendValue.summary.max} percent.`
+      : 'Sleep score: no values in this window.';
 
   return (
     <FeatureReveal delay={0.05}>

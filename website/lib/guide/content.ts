@@ -144,12 +144,6 @@ export const COMMANDS = {
     ].join('\n'),
     source: backend('docs/features/deploy.md'),
   },
-  inspectImage: {
-    id: 'inspect-image',
-    label: 'Terminal',
-    code: 'docker buildx imagetools inspect',
-    source: backend('docs/features/deploy.md'),
-  },
   resetDatabase: {
     id: 'reset-database',
     label: 'Terminal',
@@ -260,7 +254,7 @@ export const ENV_VARS: readonly EnvVar[] = [
   {
     name: 'TRUST_PROXY',
     purpose: 'Reads forwarded client addresses from the trusted proxy.',
-    format: 'true or false; Compose sets true',
+    format: 'true; deploy/validate-env.mjs requires it',
   },
   {
     name: 'TRUSTED_PROXY_CIDRS',
@@ -270,7 +264,7 @@ export const ENV_VARS: readonly EnvVar[] = [
   {
     name: 'COOKIE_SECURE',
     purpose: 'Marks dashboard cookies secure.',
-    format: 'true or false; true requires TRUST_PROXY=true',
+    format: 'true; deploy/validate-env.mjs requires it',
   },
   {
     name: 'DATA_SUBNET',
@@ -369,6 +363,10 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         kind: 'text',
         text: 'Clone the backend and the dashboard side by side in one parent directory. The deploy scripts build the dashboard from the sibling checkout, so the directory names matter.',
       },
+      {
+        kind: 'text',
+        text: 'Create a parent folder named projects and run both clones inside it.',
+      },
       { kind: 'command', command: 'cloneBackend' },
       { kind: 'command', command: 'cloneWeb' },
       { kind: 'tree' },
@@ -394,6 +392,10 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
       { kind: 'command', command: 'generateSecret' },
       { kind: 'command', command: 'generateWebKey' },
       { kind: 'command', command: 'generatePhoneKey' },
+      {
+        kind: 'text',
+        text: 'The dashboard password hash is not one of them: scripts/hash-password.mjs reads the password from the terminal and fails without a TTY. Run it in an interactive terminal in the backend checkout, which steps into the dashboard checkout:',
+      },
       { kind: 'command', command: 'hashPassword' },
       {
         kind: 'text',
@@ -621,9 +623,8 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
       },
       {
         kind: 'text',
-        text: 'To update an image, pick an exact published tag, get its multi-arch digest, confirm a linux/arm64 child, update the Compose file or Dockerfile, and rebuild:',
+        text: 'To update an image, pick an exact published tag, then get the digest of the multi-arch index with docker buildx imagetools inspect <image>:<tag>. Confirm that the index has a linux/arm64 child, update the Compose file or Dockerfile, and rebuild.',
       },
-      { kind: 'command', command: 'inspectImage' },
       {
         kind: 'text',
         text: 'There are no schema migrations. A schema change needs a destructive reset:',
@@ -648,6 +649,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
           'No images are published; Compose builds everything on your host.',
           'There are no schema migrations, so a schema change needs a destructive reset.',
           'There is no documented restore or key rotation.',
+          'npm run auth:hash-password needs an interactive terminal, so a host without a TTY cannot generate the password hash.',
           'Calendar days are fixed to IST.',
           'The app is Android only.',
           'The backend image label says MIT while the repositories are Apache 2.0.',

@@ -97,14 +97,14 @@ export function StressSection() {
       <section aria-labelledby="capability-stress-title">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-start lg:gap-10">
           <CapabilityHeading id="capability-stress-title" icon={Zap} title="Body signals and stress">
-            Overnight vitals and a waking day split across low, medium and high stress zones.
+            Overnight vitals and the day&apos;s stress minutes split across low, medium and high zones.
           </CapabilityHeading>
 
           <ChartFrame
             title="Stress zones"
             description={
               stress
-                ? `Minutes in each zone on ${formatDayShort(stress.date)} · average ${stress.value.average} · 06:00–22:00`
+                ? `The day's stress minutes in each zone on ${formatDayShort(stress.date)} · average ${stress.value.average}`
                 : 'No stress record in the last week'
             }
             summary={summary}

@@ -222,7 +222,10 @@ test('every registry id opens without throwing', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   for (const entry of SCREENS) {
-    await page.goto(`/#phone=${entry.id}`);
+    // The query makes every iteration a fresh document: a hash-only change is
+    // same-document, and a reload issued right after one can still load the
+    // previous screen's URL.
+    await page.goto(`/?screen=${encodeURIComponent(entry.id)}#phone=${entry.id}`);
     await page.reload();
     await expect(phone(page)).toBeVisible();
     if (entry.id === 'today') {

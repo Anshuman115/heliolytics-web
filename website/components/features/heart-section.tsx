@@ -7,7 +7,13 @@ import { formatDayLong, formatDayShort } from '@/lib/format';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import type { ChartConfig } from '@/components/ui/chart';
 import { rangeDays, useDemoDataset } from '@/lib/store';
-import { nightVitalsView, yourNormalView, type NightVitals, type YourNormalZone } from '@/lib/views';
+import {
+  nightVitalsView,
+  seriesRange,
+  yourNormalView,
+  type NightVitals,
+  type YourNormalZone,
+} from '@/lib/views';
 import { CapabilityHeading } from './capability-heading';
 import { FeatureReveal } from './feature-reveal';
 
@@ -62,9 +68,9 @@ export function HeartSection() {
       break;
     }
   }
-  const values = points.flatMap((point) => (point.value === null ? [] : [point.value]));
-  const summary = latest
-    ? `Overnight HRV over ${WINDOW} nights: from ${Math.min(...values)} to ${Math.max(...values)} ms. Usual range on ${formatDayLong(latest.date)}: ${latest.band?.[0]} to ${latest.band?.[1]} ms.`
+  const range = seriesRange(points);
+  const summary = latest && range
+    ? `Overnight HRV over ${WINDOW} nights: from ${range.min} to ${range.max} ms. Usual range on ${formatDayLong(latest.date)}: ${latest.band?.[0]} to ${latest.band?.[1]} ms.`
     : 'Overnight HRV: no values in this window.';
 
   const stats = [

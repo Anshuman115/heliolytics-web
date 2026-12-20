@@ -4,7 +4,6 @@ import {
   EGRESS_FACTS,
   EGRESS_STATEMENT,
   OWNERSHIP_BENEFITS,
-  READINESS_STATEMENT,
 } from '@/components/architecture/ownership';
 import { IconTile } from '@/components/icons/icon-tile';
 
@@ -34,8 +33,6 @@ export function ArchitectureSection() {
           </li>
         ))}
       </ul>
-
-      <p className="mt-2 max-w-prose text-body text-mut">{READINESS_STATEMENT}</p>
 
       <div className="mt-12 flex flex-col gap-4">
         <p className="text-caption uppercase tracking-caps text-mut">Architecture</p>

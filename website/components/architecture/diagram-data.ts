@@ -88,8 +88,8 @@ export const DIAGRAM_EDGES: readonly DiagramEdge[] = [
   { id: 'strap-app', from: 'strap', to: 'app', label: 'BLE · strap key' },
   { id: 'app-api', from: 'app', to: 'api', label: 'signed upload · phone key' },
   { id: 'app-tunnel', from: 'app', to: 'tunnel', label: 'HTTPS when the tunnel is used' },
-  { id: 'tunnel-api', from: 'tunnel', to: 'api', label: 'HTTPS to api:8080' },
-  { id: 'tunnel-dashboard', from: 'tunnel', to: 'dashboard', label: 'HTTPS to web:3000' },
+  { id: 'tunnel-api', from: 'tunnel', to: 'api', label: 'HTTP origin · api:8080' },
+  { id: 'tunnel-dashboard', from: 'tunnel', to: 'dashboard', label: 'HTTP origin · web:3000' },
   { id: 'api-db', from: 'api', to: 'db', label: 'parsed writes · data network' },
   { id: 'api-dashboard', from: 'api', to: 'dashboard', label: 'signed reads · web key' },
 ];
