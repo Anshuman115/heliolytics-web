@@ -1,76 +1,40 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import type {
-  Activity,
-  DayMetric,
-  HeartRateSample,
-  SeriesSample,
-  SleepDay,
-  TemperatureSample,
-} from '@/lib/api/types';
+import { useState, type ReactNode } from 'react';
+import type { Snapshot } from '@/lib/api/types';
 import { BrandMark } from '@/components/BrandMark';
-import { SignOutButton } from '@/components/SignOutButton';
-import {
-  collectDayKeys,
-  DASHBOARD_RANGES,
-  resolveSelection,
-  type DashboardRange,
-} from '@/lib/dashboard';
 import { formatDayKey, istDayKey } from '@/lib/dates';
-import { OverviewView } from './OverviewView';
-import { SleepView } from './SleepView';
+import { DASHBOARD_RANGES, selectDashboardView, SNAPSHOT_DAYS, type DashboardRange } from './model';
 import { ActivityView } from './ActivityView';
+import { OverviewView } from './OverviewView';
+import { SignOutButton } from './SignOutButton';
+import { SleepView } from './SleepView';
 import { VitalsView } from './VitalsView';
 
-export type DashboardData = {
-  days: DayMetric[];
-  sleep: SleepDay[];
-  activities: Activity[];
-  temperature: TemperatureSample[];
-  series: SeriesSample[];
-  heartRate: HeartRateSample[];
-};
-
-const TABS = ['overview', 'sleep', 'activity', 'vitals'] as const;
-type Tab = (typeof TABS)[number];
-
-const TAB_LABELS: Record<Tab, string> = {
+const TAB_LABELS = {
   overview: 'Overview',
   sleep: 'Sleep',
   activity: 'Activity',
   vitals: 'Vitals',
-};
+} as const;
+type Tab = keyof typeof TAB_LABELS;
+const TABS = Object.keys(TAB_LABELS) as Tab[];
 
-export function DashboardApp({
-  days,
-  sleep,
-  activities,
-  temperature,
-  series,
-  heartRate,
-}: DashboardData) {
+export function DashboardApp({ snapshot }: { snapshot: Snapshot }) {
   const [tab, setTab] = useState<Tab>('overview');
-  const [range, setRange] = useState<DashboardRange>(30);
+  const [range, setRange] = useState<DashboardRange>(SNAPSHOT_DAYS);
   const [requestedDay, setRequestedDay] = useState<string | null>(null);
 
-  // Selectable days come from daily rows, sleep days and activities together, so
-  // a nap-only or activity-only date stays reachable.
-  const visibleKeys = collectDayKeys(days, sleep, activities).slice(-range);
-  const selectedKey = resolveSelection(visibleKeys, requestedDay);
-  const firstKey = visibleKeys.length > 0 ? visibleKeys[0] : '';
-  const inRange = (key: string) => key >= firstKey;
-
-  const visibleDays = days.filter((item) => inRange(item.dayKey));
-  const visibleActivities = activities.filter((item) => inRange(item.dayKey));
-  const visibleSeries = series.filter((item) => inRange(item.dayKey));
-  const visibleTemperature = temperature.filter((item) => inRange(item.dayKey));
-
-  const day = days.find((item) => item.dayKey === selectedKey);
-  const sleepDay = sleep.find((item) => item.dayKey === selectedKey);
-  const dayHr = heartRate.filter((item) => item.dayKey === selectedKey);
+  const view = selectDashboardView(snapshot, range, requestedDay);
+  const { dayKeys, selectedKey, day } = view;
   const isToday = selectedKey !== null && selectedKey === istDayKey();
+  const panels: Record<Tab, ReactNode> = {
+    overview: <OverviewView dayKey={selectedKey} day={day} days={view.days} series={view.series} isToday={isToday} />,
+    sleep: <SleepView dayKey={selectedKey} sleepDay={view.sleepDay} day={day} trend={view.days} />,
+    activity: <ActivityView dayKey={selectedKey} days={view.days} activities={view.activities} />,
+    vitals: <VitalsView dayKey={selectedKey} day={day} dayHr={view.dayHr} series={view.series} temperature={view.temperature} />,
+  };
 
   return (
     <div className="fade-up">
@@ -95,7 +59,17 @@ export function DashboardApp({
           </div>
           <div className="flex gap-1 rounded-2xl border border-white/10 bg-black/10 p-1">
             {DASHBOARD_RANGES.map((count) => (
-              <button key={count} type="button" onClick={() => setRange(count)} aria-pressed={range === count} className="surface-button border-transparent px-2.5 py-2 text-xs">
+              <button
+                key={count}
+                type="button"
+                // Pin the day this range resolves to, so switching back never revives an older selection.
+                onClick={() => {
+                  setRange(count);
+                  setRequestedDay(selectDashboardView(snapshot, count, requestedDay).selectedKey);
+                }}
+                aria-pressed={range === count}
+                className="surface-button border-transparent px-2.5 py-2 text-xs"
+              >
                 {count}d
               </button>
             ))}
@@ -105,20 +79,17 @@ export function DashboardApp({
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/10 px-4 py-3">
         <div className="flex items-center gap-2 text-sm text-slate-400"><span className="h-2 w-2 rounded-full bg-emerald-300" /> Showing <strong className="text-white">{range} days</strong> of your trends</div>
-        {visibleKeys.length > 0 ? (
+        {dayKeys.length > 0 ? (
           <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
             Day
             <select value={selectedKey ?? ''} onChange={(event) => setRequestedDay(event.target.value)} className="rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-sm font-medium normal-case tracking-normal text-white outline-none focus:ring-2 focus:ring-emerald-300/60">
-              {visibleKeys.map((key) => <option key={key} value={key}>{formatDayKey(key)}</option>)}
+              {dayKeys.map((key) => <option key={key} value={key}>{formatDayKey(key)}</option>)}
             </select>
           </label>
         ) : null}
       </div>
 
-      {tab === 'overview' ? <OverviewView dayKey={selectedKey} day={day} days={visibleDays} series={visibleSeries} isToday={isToday} /> : null}
-      {tab === 'sleep' ? <SleepView dayKey={selectedKey} sleepDay={sleepDay} day={day} trend={visibleDays} /> : null}
-      {tab === 'activity' ? <ActivityView dayKey={selectedKey} days={visibleDays} activities={visibleActivities} /> : null}
-      {tab === 'vitals' ? <VitalsView dayKey={selectedKey} day={day} dayHr={dayHr} series={visibleSeries} temperature={visibleTemperature} /> : null}
+      {panels[tab]}
     </div>
   );
 }

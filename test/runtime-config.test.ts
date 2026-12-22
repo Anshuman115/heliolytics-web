@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   EXAMPLE_SECRET_HEX,
   encodePasswordHash,
-  parseApiKey,
-  parsePasswordHash,
+  readApiUrl,
+  readTrustProxy,
+  readWebApiKey,
   validateRuntimeConfig,
 } from '../lib/auth/runtime_config.mjs';
 
@@ -31,16 +32,14 @@ function failure(env: Record<string, string | undefined>): string {
 }
 
 describe('runtime configuration', () => {
-  it('imports without any environment and accepts a complete production set', () => {
-    const config = validateRuntimeConfig(validEnv);
-    expect(config.production).toBe(true);
-    expect(config.trustProxy).toBe(true);
-    expect(config.cookieSecure).toBe(true);
-    expect(config.apiUrl).toBe('http://127.0.0.1:8080');
-    expect(config.apiKey).toEqual({ kid: 'web', secretHex: WEB_SECRET });
+  it('accepts a complete production set and reads each setting from it', () => {
+    expect(() => validateRuntimeConfig(validEnv)).not.toThrow();
+    expect(readTrustProxy(validEnv)).toBe(true);
+    expect(readApiUrl(validEnv)).toBe('http://127.0.0.1:8080');
+    expect(readWebApiKey(validEnv)).toEqual({ kid: 'web', secretHex: WEB_SECRET });
   });
 
-  it('imports with no secrets present and fails only when validated', () => {
+  it('reports the first missing field when nothing is configured', () => {
     expect(() => validateRuntimeConfig({})).toThrow(/Invalid HELIOLYTICS_WEB_PASSWORD_HASH: missing/);
   });
 
@@ -108,10 +107,15 @@ describe('runtime configuration', () => {
       .toMatch(/kid must be web/);
   });
 
-  it('refuses the published example secret', () => {
-    const message = failure({ ...validEnv, HELIOLYTICS_WEB_API_KEY: `web.${EXAMPLE_SECRET_HEX}` });
-    expect(message).toMatch(/published example secret/);
-    expect(message).not.toContain(EXAMPLE_SECRET_HEX);
+  it('refuses the published example secret for either secret', () => {
+    for (const env of [
+      { ...validEnv, HELIOLYTICS_WEB_API_KEY: `web.${EXAMPLE_SECRET_HEX}` },
+      { ...validEnv, HELIOLYTICS_SESSION_SECRET: EXAMPLE_SECRET_HEX },
+    ]) {
+      const message = failure(env);
+      expect(message).toMatch(/published example secret/);
+      expect(message).not.toContain(EXAMPLE_SECRET_HEX);
+    }
   });
 
   it('refuses a session secret equal to the web API key', () => {
@@ -127,12 +131,7 @@ describe('runtime configuration', () => {
   });
 
   it('accepts only a root API origin without a path prefix', () => {
-    const rootConfig = validateRuntimeConfig({
-      ...validEnv,
-      API_INTERNAL_URL: 'http://api:8080/',
-    });
-    expect(rootConfig.apiUrl).toBe('http://api:8080');
-
+    expect(readApiUrl({ API_INTERNAL_URL: 'http://api:8080/' })).toBe('http://api:8080');
     for (const path of ['/prefix', '/prefix/', '/%61pi']) {
       expect(failure({ ...validEnv, API_INTERNAL_URL: `http://api:8080${path}` }))
         .toMatch(/API_INTERNAL_URL/);
@@ -140,8 +139,10 @@ describe('runtime configuration', () => {
   });
 
   it('never silently defaults a malformed boolean', () => {
-    expect(failure({ ...validEnv, TRUST_PROXY: 'yes' })).toMatch(/Invalid TRUST_PROXY/);
-    expect(failure({ ...validEnv, COOKIE_SECURE: '1' })).toMatch(/Invalid COOKIE_SECURE/);
+    for (const NODE_ENV of ['production', 'development']) {
+      expect(failure({ ...validEnv, NODE_ENV, TRUST_PROXY: 'yes' })).toMatch(/Invalid TRUST_PROXY/);
+      expect(failure({ ...validEnv, NODE_ENV, COOKIE_SECURE: '1' })).toMatch(/Invalid COOKIE_SECURE/);
+    }
   });
 
   it('refuses an insecure production mode', () => {
@@ -150,25 +151,8 @@ describe('runtime configuration', () => {
   });
 
   it('accepts an explicit local development mode without claiming a trusted peer', () => {
-    const config = validateRuntimeConfig({
-      ...validEnv,
-      NODE_ENV: 'development',
-      TRUST_PROXY: 'false',
-      COOKIE_SECURE: 'false',
-    });
-    expect(config.production).toBe(false);
-    expect(config.trustProxy).toBe(false);
-    expect(config.cookieSecure).toBe(false);
-  });
-
-  it('shares the verifier and key grammar with its callers', () => {
-    expect(parsePasswordHash(PASSWORD_HASH)).toEqual({
-      saltHex: '11'.repeat(16),
-      hashHex: '22'.repeat(32),
-    });
-    expect(parsePasswordHash('scrypt$broken')).toBeNull();
-    expect(parseApiKey(`web.${WEB_SECRET}`)).toEqual({ kid: 'web', secretHex: WEB_SECRET });
-    expect(parseApiKey('web.short')).toBeNull();
-    expect(parseApiKey('Web.'.concat(WEB_SECRET))).toBeNull();
+    const localEnv = { ...validEnv, NODE_ENV: 'development', TRUST_PROXY: 'false', COOKIE_SECURE: 'false' };
+    expect(() => validateRuntimeConfig(localEnv)).not.toThrow();
+    expect(readTrustProxy(localEnv)).toBe(false);
   });
 });

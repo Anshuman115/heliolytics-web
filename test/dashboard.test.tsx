@@ -1,11 +1,12 @@
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { SyncStatusBar } from '../components/SyncStatusBar';
+import { SyncStatusBar } from '../components/dashboard/SyncStatusBar';
 import { ActivityView } from '../components/dashboard/ActivityView';
 import { OverviewView } from '../components/dashboard/OverviewView';
 import { SleepView } from '../components/dashboard/SleepView';
 import { VitalsView } from '../components/dashboard/VitalsView';
+import { VitalsSeriesChart } from '../components/dashboard/charts/VitalsSeriesChart';
 import type {
   Coverage,
   Activity,
@@ -15,14 +16,9 @@ import type {
   SeriesSample,
   SleepDay,
   SleepSession,
+  Snapshot,
 } from '../lib/api/types';
-import {
-  collectDayKeys,
-  dailySeriesMeans,
-  knownStepTotal,
-  resolveSelection,
-  splitActivities,
-} from '../lib/dashboard';
+import { dailySeriesMeans, knownStepTotal, selectDashboardView } from '../components/dashboard/model';
 import { enumerateDayKeys } from '../lib/dates';
 
 /** Server markup with tags and React text separators removed. */
@@ -225,32 +221,35 @@ describe('day selection', () => {
   ];
   const activities = [activity({ dayKey: '2026-10-10', kind: 'auto' })];
 
+  function snapshot(overrides: Partial<Snapshot>): Snapshot {
+    return { days: [], sleep: [], activities: [], temperature: [], series: [], heartRate: [], coverage: null, ...overrides };
+  }
+
   it('selects from the union of daily rows, sleep days and activities', () => {
-    const keys = collectDayKeys(days, [], activities);
-    expect(keys).toEqual(['2026-10-01', '2026-10-10', '2026-10-19']);
+    const view = selectDashboardView(snapshot({ days, activities }), 30, null);
+    expect(view.dayKeys).toEqual(['2026-10-01', '2026-10-10', '2026-10-19']);
+    expect(view.selectedKey).toBe('2026-10-19');
   });
 
   it('moves the selection into the new range and keeps activity-only days', () => {
-    // A 30-day snapshot so the 7-day window really excludes the early keys.
     const monthKeys = enumerateDayKeys('2026-09-20', '2026-10-19');
     const activityOnly = '2026-10-15';
-    const monthDays = monthKeys
-      .filter((key) => key !== activityOnly)
-      .map((key) => dayMetric({ dayKey: key }));
-    const monthActivities = [activity({ dayKey: activityOnly, kind: 'auto' })];
+    const month = snapshot({
+      days: monthKeys.filter((key) => key !== activityOnly).map((key) => dayMetric({ dayKey: key })),
+      activities: [activity({ dayKey: activityOnly, kind: 'auto' })],
+    });
 
-    const allKeys = collectDayKeys(monthDays, [], monthActivities);
-    expect(allKeys).toHaveLength(30);
+    expect(selectDashboardView(month, 30, '2026-09-20').selectedKey).toBe('2026-09-20');
 
-    const visible = allKeys.slice(-7);
-    expect(visible).not.toContain('2026-09-20');
-    expect(visible).toContain(activityOnly);
-    expect(visible).toHaveLength(7);
+    const week = selectDashboardView(month, 7, '2026-09-20');
+    expect(week.dayKeys).toHaveLength(7);
+    expect(week.dayKeys).toContain(activityOnly);
+    expect(week.selectedKey).toBe('2026-10-19');
+    expect(week.days.map((day) => day.dayKey)).not.toContain('2026-10-12');
 
-    // Shrinking 30 to 7 days visibly moves the selection to the latest key.
-    expect(resolveSelection(visible, '2026-09-20')).toBe('2026-10-19');
-    expect(resolveSelection(visible, null)).toBe('2026-10-19');
-    expect(resolveSelection(visible, activityOnly)).toBe(activityOnly);
+    const activityDay = selectDashboardView(month, 7, activityOnly);
+    expect(activityDay.selectedKey).toBe(activityOnly);
+    expect(activityDay.day).toBeUndefined();
   });
 
   it('never substitutes another day for an activity-only date', () => {
@@ -292,10 +291,9 @@ describe('activities', () => {
   });
 
   it('keeps both kinds that share a start instant', () => {
-    const split = splitActivities([workout, auto]);
-    expect(split.workouts.map((item) => item.kind)).toEqual(['workout']);
-    expect(split.auto.map((item) => item.kind)).toEqual(['auto']);
-    expect([...split.workouts, ...split.auto]).toHaveLength(2);
+    const text = renderText(<ActivityView dayKey="2026-10-18" days={[]} activities={[workout, auto]} />);
+    expect(text).toContain('Run');
+    expect(text).toContain('Walk');
   });
 
   it('shows zero calories or steps as zero and null as not recorded', () => {
@@ -354,12 +352,13 @@ describe('persisted readiness', () => {
       readinessComponents: components,
     });
 
-    const text = renderText(
+    const markup = renderToStaticMarkup(
       <OverviewView dayKey="2026-10-18" day={day} days={[day]} series={[]} isToday />,
     );
+    const text = visibleText(markup);
 
     expect(text).toContain('Calibrating');
-    expect(text).toContain('72');
+    expect(markup).toContain('aria-label="Readiness 72, band Good"');
     expect(text).toContain('5 baseline nights');
     expect(text).not.toMatch(/algorithm v/i);
     expect(text).toContain('HRV (RMSSD)');
@@ -393,6 +392,24 @@ describe('persisted readiness', () => {
     expect(dataText).toContain('Insufficient nightly HRV for this date');
     expect(baselineText).not.toContain('Readiness 0');
     expect(dataText).not.toContain('Readiness 0');
+  });
+
+  it('shows a neutral message for a status or band the client does not know', () => {
+    const future = 'future_status' as ReadinessComponents['status'];
+    const day = dayMetric({
+      dayKey: '2026-10-18',
+      readinessStatus: future,
+      readinessBand: 'unknown_band' as DayMetric['readinessBand'],
+      readinessComponents: { ...components, status: future },
+    });
+
+    const text = renderText(
+      <OverviewView dayKey="2026-10-18" day={day} days={[day]} series={[]} isToday={false} />,
+    );
+
+    expect(text).toContain('Readiness unavailable');
+    expect(text).toContain('Readiness status unavailable');
+    expect(text).not.toContain('Insufficient nightly HRV');
   });
 
   it('shows the stored readiness band as text and in the ring name', () => {
@@ -509,7 +526,7 @@ describe('units and missing values', () => {
     expect(perfect).toContain('100%');
   });
 
-  it('means multiple readings per full day key and keeps gaps as gaps', () => {
+  it('means multiple readings per full day key', () => {
     const samples: SeriesSample[] = [
       { metric: 'stress', dayKey: '2025-10-18', sampledAt: '2025-10-18T02:00:00Z', value: 20 },
       { metric: 'stress', dayKey: '2026-10-17', sampledAt: '2026-10-17T02:00:00Z', value: 20 },
@@ -524,24 +541,19 @@ describe('units and missing values', () => {
       ['2026-10-17', 20],
       ['2026-10-19', 40],
     ]);
-
-    const byDay = new Map<string, number>(
-      stressMeans.map((mean) => [mean.dayKey, mean.value] as const),
-    );
-    const gapRows = enumerateDayKeys('2026-10-17', '2026-10-19').map((dayKey) => byDay.get(dayKey) ?? null);
-    expect(gapRows).toEqual([20, null, 40]);
   });
 
-  it('drops SpO2 daily means below three samples', () => {
-    const samples: SeriesSample[] = [
-      { metric: 'spo2', dayKey: '2026-10-18', sampledAt: '2026-10-18T02:00:00Z', value: 96 },
-      { metric: 'spo2', dayKey: '2026-10-18', sampledAt: '2026-10-18T03:00:00Z', value: 98 },
-      { metric: 'spo2', dayKey: '2026-10-19', sampledAt: '2026-10-19T02:00:00Z', value: 97 },
-      { metric: 'spo2', dayKey: '2026-10-19', sampledAt: '2026-10-19T03:00:00Z', value: 97 },
-      { metric: 'spo2', dayKey: '2026-10-19', sampledAt: '2026-10-19T04:00:00Z', value: 97 },
-    ];
+  it('charts a SpO2 daily mean only from three samples', () => {
+    const spo2 = (dayKey: string, count: number): SeriesSample[] =>
+      Array.from({ length: count }, (_, index) => ({
+        metric: 'spo2',
+        dayKey,
+        sampledAt: `${dayKey}T0${index + 2}:00:00Z`,
+        value: 97,
+      }));
 
-    expect(dailySeriesMeans(samples, 3).map((mean) => mean.dayKey)).toEqual(['2026-10-19']);
+    expect(renderText(<VitalsSeriesChart samples={spo2('2026-10-18', 2)} />)).toContain('No SpO\u2082 data');
+    expect(renderText(<VitalsSeriesChart samples={spo2('2026-10-18', 3)} />)).not.toContain('No SpO\u2082 data');
   });
 
   it('treats null steps as unknown and zero steps as known', () => {

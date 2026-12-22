@@ -1,9 +1,8 @@
 import type { Activity, DayMetric } from '@/lib/api/types';
-import { ActivitySessionsList } from '@/components/ActivitySessionsList';
-import { StepsChart } from '@/components/charts/StepsChart';
-import { WorkoutsChart } from '@/components/charts/WorkoutsChart';
-import { splitActivities } from '@/lib/dashboard';
 import { formatDayKey } from '@/lib/dates';
+import { ActivitySessionsList } from './ActivitySessionsList';
+import { StepsChart } from './charts/StepsChart';
+import { WorkoutsChart } from './charts/WorkoutsChart';
 
 export function ActivityView({
   dayKey,
@@ -14,9 +13,6 @@ export function ActivityView({
   days: DayMetric[];
   activities: Activity[];
 }) {
-  // One split of the single activities response. Nothing is deduplicated here.
-  const { workouts, auto } = splitActivities(activities);
-
   return (
     <>
       <div className="mb-5">
@@ -28,12 +24,12 @@ export function ActivityView({
       </div>
       <div className="mb-6 grid gap-4 fade-up lg:grid-cols-2">
         <StepsChart days={days} />
-        <WorkoutsChart workouts={workouts} />
+        <WorkoutsChart activities={activities} />
       </div>
 
       <div className="fade-up">
-        <ActivitySessionsList activities={workouts} kind="workout" />
-        <ActivitySessionsList activities={auto} kind="auto" />
+        <ActivitySessionsList activities={activities} kind="workout" />
+        <ActivitySessionsList activities={activities} kind="auto" />
       </div>
     </>
   );

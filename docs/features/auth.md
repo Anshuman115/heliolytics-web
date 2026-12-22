@@ -18,10 +18,13 @@ API never receives the session secret.
 
 ## Startup validation
 
-`lib/auth/runtime_config.mjs` holds the shared grammar: scrypt constants, the
-verifier parser and the API key parser. It is pure, reads no environment and has
-no import-time side effects, so the password verifier, the hash CLI, signing and
-startup validation cannot drift apart.
+`lib/auth/runtime_config.mjs` holds one reader per setting (`readPasswordHash`,
+`readSessionSecret`, `readWebApiKey`, `readApiUrl`, `readTrustProxy`,
+`readCookieSecure`) plus the scrypt constants. Startup validation, the login and
+logout routes, middleware, the session module and the API transport all read
+through these functions, so validation and use cannot drift apart. The module has
+no imports and no import-time side effects because the container copies it alone
+for the preload. A misconfigured value that reaches a reader at runtime throws.
 
 `scripts/validate-runtime.mjs` runs as a Node preload for `npm run dev`,
 `npm run start` and the container command. It validates the environment before the
@@ -38,14 +41,15 @@ secret.
 
 ## Password verification
 
-`lib/auth/password.ts` accepts only this format:
+`lib/auth/password.mjs` hashes and verifies; it accepts only this format:
 
 ```text
 scrypt$N=32768$r=8$p=3$<16-byte-salt-hex>$<32-byte-hash-hex>
 ```
 
-Generate it locally. The CLI reads the password twice without echoing and writes
-only the encoded hash to standard output:
+Generate it locally. The CLI reads the password twice without echoing, hashes it
+with the same `hashPassword` the app verifies against, and writes only the encoded
+hash to standard output:
 
 ```bash
 npm run auth:hash-password
@@ -68,10 +72,11 @@ The signature is HMAC-SHA256 over `<issuedAt>:<expiresAt>`. A valid session has
 a rolling 7-day idle expiry and a 30-day absolute limit. Middleware renews it only
 when less than 3 days remain and keeps the original `issuedAt`.
 
-`sessionCookieSecure()` decides from configuration alone: production is always
-Secure, and development honors an explicit `COOKIE_SECURE=false` for local HTTP.
-A forwarded `x-forwarded-proto` header can never weaken the cookie. Issue, renewal
-and deletion use one attribute set from `lib/auth/cookie_options.ts`.
+The Secure flag comes from `readCookieSecure` alone, and startup validation makes
+it `true` in production; development honors an explicit `COOKIE_SECURE=false` for
+local HTTP. A forwarded `x-forwarded-proto` header can never weaken the cookie.
+`lib/auth/session.ts` builds every issue, renewal and deletion cookie with one
+attribute set.
 
 ## Route gate and login limit
 
@@ -79,11 +84,12 @@ and deletion use one attribute set from `lib/auth/cookie_options.ts`.
 `safeRedirectPath` in `lib/auth/redirect.ts` prevents an external login redirect
 and is Edge safe.
 
-`lib/auth/login_guard.ts` allows ten attempts per client in a rolling 15-minute
-window and returns `Retry-After` on the eleventh. State is bounded to 10,000
-entries with least-recently-used eviction, expired entries are dropped on access
-and by one unref'd periodic sweep, so no request scans the whole map. The timer is
-stored on `globalThis` so module reloads do not stack it.
+`lib/auth/login_guard.ts` allows ten attempts per client in a 15-minute window that
+starts at the client's first attempt, and returns `Retry-After` on the eleventh.
+State is bounded to 10,000 entries with least-recently-used eviction. After each
+attempt the guard drops entries from the oldest end while the map is over the cap
+or the oldest entry has expired; each entry is removed at most once, so the work is
+amortized and no timer runs.
 
 Next route handlers expose no socket peer address. In production trusted mode the
 guard requires exactly one syntactically valid `CF-Connecting-IP`; a missing,

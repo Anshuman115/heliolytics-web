@@ -1,5 +1,24 @@
-import type { DayMetric } from '@/lib/api/types';
-import { formatMinutes } from '@/lib/dashboard';
+import type { DayMetric, ReadinessStatus } from '@/lib/api/types';
+import { formatMinutes } from './model';
+
+const STATUS_TEXT: Record<ReadinessStatus, (day: DayMetric, nights: number) => { title: string; copy: string }> = {
+  scored: (day) => ({
+    title: day.readiness === null ? 'Readiness scored' : `Readiness ${Math.round(day.readiness)} of 100`,
+    copy: `Scored against your own baseline. Sleep was ${formatMinutes(day.sleepMins)} and training load is ${day.trainingLoad === null ? 'unavailable' : `TRIMP ${day.trainingLoad.toFixed(1)}`}.`,
+  }),
+  calibrating: (_day, nights) => ({
+    title: 'Readiness is calibrating',
+    copy: `${nights} baseline nights recorded. A score appears once 14 nights of valid data exist.`,
+  }),
+  no_baseline: (_day, nights) => ({
+    title: 'Not enough recent baseline nights',
+    copy: `The stored baseline cannot be used for this date (${nights} baseline nights recorded).`,
+  }),
+  no_data: () => ({
+    title: 'Insufficient nightly HRV',
+    copy: 'Readiness needs nightly HRV from the main sleep window, and this date has too little.',
+  }),
+};
 
 /**
  * Neutral description of the selected day. It restates stored values and the
@@ -9,30 +28,12 @@ import { formatMinutes } from '@/lib/dashboard';
 export function DailyInsight({ day }: { day?: DayMetric }) {
   if (!day) return null;
 
-  const components = day.readinessComponents;
-  const nights = components?.baselineNights ?? 0;
-  const title =
-    day.readinessStatus === 'scored'
-      ? day.readiness === null
-        ? 'Readiness scored'
-        : `Readiness ${Math.round(day.readiness)} of 100`
-      : day.readinessStatus === 'calibrating'
-        ? 'Readiness is calibrating'
-        : day.readinessStatus === 'no_baseline'
-          ? 'Not enough recent baseline nights'
-          : day.readinessStatus === 'no_data'
-            ? 'Insufficient nightly HRV'
-            : 'Readiness unavailable';
-  const copy =
-    day.readinessStatus === 'scored'
-      ? `Scored against your own baseline. Sleep was ${formatMinutes(day.sleepMins)} and training load is ${day.trainingLoad === null ? 'unavailable' : `TRIMP ${day.trainingLoad.toFixed(1)}`}.`
-      : day.readinessStatus === 'calibrating'
-        ? `${nights} baseline nights recorded. A score appears once 14 nights of valid data exist.`
-        : day.readinessStatus === 'no_baseline'
-          ? `The stored baseline cannot be used for this date (${nights} baseline nights recorded).`
-          : day.readinessStatus === 'no_data'
-            ? 'Readiness needs nightly HRV from the main sleep window, and this date has too little.'
-            : 'No stored readiness exists for this date, so no score is shown.';
+  // A status a newer API adds reads as unavailable instead of breaking the page.
+  const describe = day.readinessStatus === null ? undefined : STATUS_TEXT[day.readinessStatus];
+  const { title, copy } = describe?.(day, day.readinessComponents?.baselineNights ?? 0) ?? {
+    title: 'Readiness unavailable',
+    copy: 'No stored readiness exists for this date, so no score is shown.',
+  };
 
   return (
     <section className="card mb-6 flex items-start gap-4 p-5 sm:p-6">

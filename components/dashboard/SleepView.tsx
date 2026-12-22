@@ -1,10 +1,10 @@
 import type { DayMetric, SleepDay } from '@/lib/api/types';
-import { HypnogramChart } from '@/components/charts/HypnogramChart';
-import { SleepStagesChart } from '@/components/charts/SleepStagesChart';
-import { StageBar } from '@/components/ui/StageBar';
-import { Stat } from '@/components/ui/Stat';
-import { formatMinutes } from '@/lib/dashboard';
 import { formatDayKey, formatIstInstant } from '@/lib/dates';
+import { HypnogramChart } from './charts/HypnogramChart';
+import { SleepStagesChart } from './charts/SleepStagesChart';
+import { formatMinutes } from './model';
+import { StageBar } from './StageBar';
+import { Stat } from './Stat';
 
 /**
  * Selected-day sleep. The main session is `sleepDay.main`; naps are listed

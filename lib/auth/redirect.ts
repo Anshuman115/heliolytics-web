@@ -1,10 +1,10 @@
-/** Browser and Edge safe: no Node imports, no configuration access. */
 export function safeRedirectPath(from: string | null): string {
   if (!from || !from.startsWith('/')) return '/';
   try {
     const parsed = new URL(from, 'http://localhost');
-    if (parsed.origin !== 'http://localhost') return '/';
-    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    const path = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    // Dot segments can collapse `/.//host` into `//host`, which a browser reads as another origin.
+    return path.startsWith('//') ? '/' : path;
   } catch {
     return '/';
   }

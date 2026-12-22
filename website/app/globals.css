@@ -1,0 +1,185 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Variable values are generated from lib/theme/tokens.ts (tokensToCss) in the root layout. */
+@theme inline {
+  --color-ac: var(--ac);
+  --color-acx: var(--acx);
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-mut: var(--mut);
+  --color-dim: var(--dim);
+  --color-well: var(--well);
+  --color-dg: var(--dg);
+  --color-df: var(--df);
+  --color-dl: var(--dl);
+  --color-nav: var(--nav);
+  --color-navon: var(--navon);
+  --color-line: var(--line);
+  --color-onac: var(--onac);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-spacemono), ui-monospace, monospace;
+  --font-hand: var(--font-caveat), cursive;
+
+  --radius-xs: var(--r-xs);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-toggle: var(--r-toggle);
+  --radius-tile: var(--r-tile);
+  --radius-button: var(--r-button);
+  --radius-chip: var(--r-chip);
+  --radius-card: var(--r-card);
+  --radius-screen: var(--r-screen);
+  --radius-pill: var(--r-pill);
+
+  --text-caption: var(--fs-caption);
+  --text-tiny: var(--fs-tiny);
+  --text-xs: var(--fs-xs);
+  --text-sm: var(--fs-sm);
+  --text-label: var(--fs-label);
+  --text-body: var(--fs-body);
+  --text-body-lg: var(--fs-body-lg);
+  --text-title: var(--fs-title);
+  --text-value: var(--fs-value);
+  --text-h3: var(--fs-h3);
+  --text-h2: var(--fs-h2);
+  --text-h1: var(--fs-h1);
+  --text-num-28: var(--fs-num-28);
+  --text-num-34: var(--fs-num-34);
+  --text-num-36: var(--fs-num-36);
+  --text-num-60: var(--fs-num-60);
+  --text-num-76: var(--fs-num-76);
+  --text-verdict: var(--fs-verdict);
+  --text-display: var(--fs-display);
+  --text-hero: var(--fs-hero);
+  --text-m-hero: var(--m-fs-hero);
+  --text-m-h2: var(--m-fs-h2);
+  --text-m-lead: var(--m-fs-lead);
+  --text-m-eyebrow: var(--m-fs-eyebrow);
+
+  --tracking-caps: var(--ls-caps);
+  --tracking-hero: var(--ls-hero);
+  --tracking-num: var(--ls-num);
+  --leading-hero: var(--lh-hero);
+  --leading-tight: var(--lh-tight);
+
+  --spacing-content: var(--m-content-max);
+  --spacing-nav: var(--m-nav-h);
+  --spacing-section: var(--m-section-y);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--m-nav-h) + 16px);
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* Hero entrance: CSS-only, so the copy is painted before hydration and still animates without JS.
+   The headline and lead slide but never fade: Chrome drops animated-opacity text from LCP candidates. */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-slide {
+  from {
+    transform: translateY(10px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@layer components {
+  .hero-rise {
+    animation: hero-rise 0.4s ease-out both;
+    animation-delay: var(--hero-delay, 0s);
+  }
+
+  .hero-slide {
+    animation: hero-slide 0.4s ease-out both;
+    animation-delay: var(--hero-delay, 0s);
+  }
+
+  .hero-word {
+    display: inline-block;
+    white-space: pre;
+    animation: hero-slide 0.3s ease-out both;
+    animation-delay: var(--hero-delay, 0s);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-rise,
+    .hero-slide,
+    .hero-word {
+      animation: none;
+    }
+  }
+}
+
+/* Reduced motion settles the scroll entrances in CSS, before hydration reports the flag. */
+@media (prefers-reduced-motion: reduce) {
+  .feature-reveal,
+  .app-reveal {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}
