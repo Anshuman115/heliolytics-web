@@ -1,21 +1,10 @@
 import { expect, test } from '@playwright/test';
-import {
-  COMMANDS,
-  CONFIGS,
-  ENV_VARS,
-  GUIDE_SECTIONS,
-  TROUBLESHOOTING,
-  type CommandBlock,
-  type ConfigBlock,
-} from '../lib/guide/content';
+import { COMMANDS, GUIDE_SECTIONS, TROUBLESHOOTING, type CommandBlock } from '../lib/guide/content';
+import { EXTERNAL } from '../lib/links';
 
 const GUIDE = '/self-hosting/';
-const BLOCKS = new Map<string, CommandBlock | ConfigBlock>(
-  [...Object.values(COMMANDS), ...Object.values(CONFIGS)].map((block) => [block.id, block]),
-);
-const RENDERED_BLOCKS = GUIDE_SECTIONS.flatMap((section) => section.blocks).filter(
-  (block) => block.kind === 'command' || block.kind === 'config',
-).length;
+const BLOCKS = new Map<string, CommandBlock>(Object.values(COMMANDS).map((block) => [block.id, block]));
+const RENDERED_BLOCKS = GUIDE_SECTIONS.flatMap((section) => section.blocks).filter(({ kind }) => kind === 'command').length;
 
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
@@ -35,13 +24,13 @@ test('table of contents links every section and anchors survive reload', async (
     await expect(page.locator(`#${section.id}`)).toHaveCount(1);
   }
 
-  await toc.getByRole('link', { name: 'Pair the strap', exact: true }).click();
-  await expect(page).toHaveURL(/#pair-the-strap$/);
-  await expect(page.locator('#pair-the-strap')).toBeInViewport();
+  await toc.getByRole('link', { name: 'Connect the app', exact: true }).click();
+  await expect(page).toHaveURL(/#connect-the-app$/);
+  await expect(page.locator('#connect-the-app')).toBeInViewport();
 
   await page.reload();
-  await expect(page).toHaveURL(/#pair-the-strap$/);
-  await expect(page.locator('#pair-the-strap')).toBeInViewport();
+  await expect(page).toHaveURL(/#connect-the-app$/);
+  await expect(page.locator('#connect-the-app')).toBeInViewport();
 });
 
 test('the small-screen contents sheet jumps to a step', async ({ page }) => {
@@ -49,21 +38,20 @@ test('the small-screen contents sheet jumps to a step', async ({ page }) => {
   await page.goto(GUIDE);
   await page.getByRole('button', { name: 'Contents' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByRole('dialog').getByRole('link', { name: 'Database', exact: true }).click();
-  await expect(page).toHaveURL(/#database$/);
-  await expect(page.locator('#database')).toBeInViewport();
+  await page.getByRole('dialog').getByRole('link', { name: 'Run setup', exact: true }).click();
+  await expect(page).toHaveURL(/#run-setup$/);
+  await expect(page.locator('#run-setup')).toBeInViewport();
 });
 
-test('the navigation App link lands on the Android build step', async ({ page }) => {
+test('Download app lands on the step with the APK link', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'App' }).click();
+  await page.locator('header').getByRole('link', { name: 'Download app' }).click();
   await expect(page).toHaveURL(/\/self-hosting\/#android-app$/);
   await expect(page.locator('#android-app')).toBeInViewport();
-  await page.reload();
-  await expect(page.locator('#android-app')).toBeInViewport();
+  await expect(page.getByRole('link', { name: /Download for Android/ })).toHaveAttribute('href', EXTERNAL.appDownload);
 });
 
-test('every command and config block copies its exact text', async ({ page }) => {
+test('every command block copies its exact text', async ({ page }) => {
   await page.goto(GUIDE);
   const buttons = page.locator('[data-guide-copy]');
   await expect(buttons).toHaveCount(RENDERED_BLOCKS);
@@ -99,18 +87,8 @@ test('a denied clipboard reports it and selects the block text', async ({ page }
     'Clipboard denied. Text selected.',
   );
   expect(await page.evaluate(() => window.getSelection()?.toString())).toContain(
-    COMMANDS.cloneBackend.code,
+    COMMANDS.setup.code,
   );
-});
-
-test('the environment table lists every variable', async ({ page }) => {
-  await page.goto(GUIDE);
-  const table = page.getByRole('table');
-  await expect(table).toBeVisible();
-  await expect(table.getByRole('columnheader')).toHaveText(['Variable', 'Purpose', 'Format']);
-  for (const variable of ENV_VARS) {
-    await expect(table.getByRole('cell', { name: variable.name, exact: true })).toBeVisible();
-  }
 });
 
 for (const width of [390, 1440]) {
@@ -124,7 +102,7 @@ for (const width of [390, 1440]) {
     ).toBeLessThanOrEqual(0);
 
     if (width === 390) {
-      const block = page.locator('[id^="code-verify-database"]');
+      const block = page.locator('[id^="code-setup-run-setup"]');
       await expect(block).toBeVisible();
       const scrolls = await block.evaluate(
         (node) => node.scrollWidth > node.clientWidth && node.clientWidth > 0,
@@ -144,9 +122,7 @@ test('the guide renders its full text without JavaScript', async ({ browser }) =
     await expect(page.getByRole('heading', { name: section.title, exact: true })).toBeVisible();
   }
   await expect(
-    page.getByText('fvm flutter build apk --profile --dart-define-from-file=config.json', {
-      exact: true,
-    }),
+    page.getByText(COMMANDS.setup.code, { exact: true }),
   ).toBeVisible();
   for (const item of TROUBLESHOOTING) {
     await expect(page.getByText(item.messages[0], { exact: true })).toBeVisible();

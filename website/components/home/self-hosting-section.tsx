@@ -17,11 +17,11 @@ export function SelfHostingSection() {
       <IconTile icon={Server} />
       <p className="text-caption uppercase tracking-caps text-mut">Self-hosting</p>
       <h2 id="self-hosting-title" className="max-w-3xl text-m-h2 font-bold">
-        Four steps to your own server
+        One command to your own server
       </h2>
       <p className="max-w-prose text-m-lead text-mut">
-        A Linux host with Docker and the Compose plugin, an Android phone and the strap. The guide covers every
-        step, including the phone key, the optional tunnel, backups and troubleshooting.
+        You need a Linux machine with Docker, an Android phone and the strap. No code to download, nothing to
+        build and no config files to edit.
       </p>
 
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
@@ -42,9 +42,11 @@ export function SelfHostingSection() {
                   Open this step
                 </SiteLink>
               </div>
-              <div className="mt-2">
-                <CommandSnippet label={step.label} value={step.command} />
-              </div>
+              {step.command ? (
+                <div className="mt-2">
+                  <CommandSnippet label={step.id} value={step.command} />
+                </div>
+              ) : null}
               <p className="text-body text-mut">{step.note}</p>
             </li>
           ))}
@@ -56,7 +58,7 @@ export function SelfHostingSection() {
           <SiteLink href={ROUTES.guide}>Read the full guide</SiteLink>
         </Button>
         <p className="text-caption text-mut">
-          The guide quotes every command from the backend and app sources and states the current limitations.
+          It also covers updates, backups, moving to another machine and the current limitations.
         </p>
       </div>
     </section>

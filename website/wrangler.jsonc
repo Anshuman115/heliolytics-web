@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "heliolytics-website",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "heliolytics.anshuman115.in", "custom_domain": true }],
+  "assets": { "directory": "./out", "not_found_handling": "404-page" }
+}

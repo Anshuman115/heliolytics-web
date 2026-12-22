@@ -42,7 +42,7 @@ export function SiteNav() {
 
         <div className="flex items-center gap-2">
           <Button asChild className="hidden md:inline-flex">
-            <SiteLink href={NAV_CTA.href} external>
+            <SiteLink href={NAV_CTA.href} external={NAV_CTA.external}>
               {NAV_CTA.label}
             </SiteLink>
           </Button>
@@ -76,7 +76,7 @@ export function SiteNav() {
               </nav>
               <div className="mt-2 border-t border-line px-4 pt-4">
                 <Button asChild className="w-full">
-                  <SiteLink href={NAV_CTA.href} external>
+                  <SiteLink href={NAV_CTA.href} external={NAV_CTA.external} onClick={() => setOpen(false)}>
                     {NAV_CTA.label}
                   </SiteLink>
                 </Button>

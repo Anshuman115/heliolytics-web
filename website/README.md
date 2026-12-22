@@ -6,12 +6,11 @@ The site is the homepage (hero, dashboard and phone replicas, capabilities, arch
 
 ## Provenance
 
-The replicas and the guide copy releases that are not on `main` yet, so these are the commits they were built from:
+The replicas were built from these commits:
 
 | Source | Branch | Commit | What reads it |
 |---|---|---|---|
 | App (`heliolytics-app`) | `upgrades-v4` | `22c1bd19` | Dashboard and phone replicas: screens, rows, copy and health rules |
-| Backend (`heliolytics`) | `upgrades-v4` | `5a00ca09` | Self-hosting guide: commands, files, environment variables and troubleshooting |
 | Root dashboard (this repository) | `new-website` | `39461f2` | Dashboard replica layout and chart treatments |
 
 Re-check the app commit before a release: the phone replica follows the app's visible copy, and a renamed row or entry makes the replica stale.
@@ -34,7 +33,22 @@ npm run test:e2e     # Playwright against out/ (build first)
 
 `out/` holds `index.html`, `self-hosting/index.html` and `404.html`; any static host that serves `404.html` for unknown paths works.
 
+The guide text is in `lib/guide/content.ts`. Its commands and messages come from the backend's `selfhost/` files and the app, so change it together with them.
+
 The demo data anchor date is set at build time: `NEXT_PUBLIC_DEMO_ANCHOR` is today's date in IST (`YYYY-MM-DD`). Set `DEMO_ANCHOR=YYYY-MM-DD` to override it for a build.
+
+## Hosting
+
+The site runs on Cloudflare Workers static assets at `heliolytics.anshuman115.in`. `wrangler.jsonc` holds the domain and the 404 page, `public/_headers` the response headers. In the Cloudflare dashboard the repository is connected under Workers Builds:
+
+| Setting | Value |
+|---|---|
+| Production branch | `main` |
+| Root directory | `website` |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+
+Every push to `main` then builds and deploys. To deploy by hand, run the last two commands in `website/`.
 
 ## Theme
 
@@ -81,7 +95,6 @@ Installed once with the shadcn CLI (registries in `components.json`), restyled t
 | Input | ui | https://ui.shadcn.com/docs/components/input | `@shadcn/input` | MIT |
 | Table | ui | https://ui.shadcn.com/docs/components/table | `@shadcn/table` | MIT |
 | Calendar | ui | https://ui.shadcn.com/docs/components/calendar | `@shadcn/calendar` | MIT |
-| Select (dependency of Code Block) | ui | https://ui.shadcn.com/docs/components/select | `@shadcn/select` | MIT |
 | Light Rays | effects | https://magicui.design/docs/components/light-rays | `@magicui/light-rays` | MIT |
 | Dot Pattern | effects | https://magicui.design/docs/components/dot-pattern | `@magicui/dot-pattern` | MIT |
 | Noise Texture | effects | https://magicui.design/docs/components/noise-texture | `@magicui/noise-texture` | MIT |
@@ -103,8 +116,6 @@ Installed once with the shadcn CLI (registries in `components.json`), restyled t
 | Chart Frame (`chart-frame.tsx`) | charts | Custom (this site) | — | — |
 | Hypnogram (`hypnogram.tsx`) | charts | Custom (this site) | — | — |
 | Snippet | docs | https://www.kibo-ui.com/components/snippet | `@kibo-ui/snippet` | MIT |
-| Code Block (`code-block.tsx`, `code-block-server.tsx`, `code-highlight.ts`) | docs | https://www.kibo-ui.com/components/code-block | `@kibo-ui/code-block` | MIT |
-| File Tree | docs | https://magicui.design/docs/components/file-tree | `@magicui/file-tree` | MIT |
 | Terminal | docs | https://magicui.design/docs/components/terminal | `@magicui/terminal` | MIT |
 | Table of Contents (`toc.tsx`) | docs | https://21st.dev/@mohammadshehadeh/components/toc | 21st id `18113` | MIT (hirael) |
 | Features With Panel (`features-with-panel.tsx`) | sections | https://21st.dev/@scrollxui/components/features-with-panel | 21st id `29767` | MIT + Commons Clause (ScrollX UI) |
@@ -119,9 +130,8 @@ Adaptations made in place:
 - iPhone: the upstream frame takes only `src`/`videoSrc` and is `pointer-events-none`. It gains a `screen` children slot over the screen rect, so the live phone keeps pointer events, its own scroll container and the screen radius; the frame keeps its 433x882 geometry and is clipped away from the slot.
 - Sheet: gains a `container` prop, so a phone sheet portals into the phone screen instead of the document body.
 - Snippet: gains the clipboard-denied fallback (the block's text is selected and "Clipboard denied. Text selected." shows), so a copy still works without the Clipboard API.
-- Code Block: the client `CodeBlockContent` was removed; `code-block-server.tsx` highlights at build time for the static export, the `react-icons` language-icon map is gone, and languages are limited to bash, dotenv, json and yaml with a theme built from the tokens.
 - Features With Panel: keeps the upstream scrolling list with its sticky panel, but the panel is the one live phone (no image swap), the items are the phone-section descriptions that select screens, and the list becomes a horizontal selector on small screens.
-- Tabs and Table: the tab panel and the table's scroll container take a visible focus ring, and the table container takes focus so it scrolls by keyboard; highlighted code comments use `mut`, not `dim`, so they meet 4.5:1 on the page background.
+- Tabs and Table: the tab panel and the table's scroll container take a visible focus ring, and the table container takes focus so it scrolls by keyboard.
 
 Custom components: `charts/chart-frame.tsx` (the shared chart card and tooltip around the installed shadcn Chart), `charts/chart-card.tsx` and `charts/chart-preview.tsx` (the same card without the chart library, plus the static SVG each capability chart shows until its module loads), `charts/lazy-chart.tsx` (mounts a chart module once its card comes near the viewport), `charts/hypnogram.tsx` (the sleep-stage strip; Recharts has no hypnogram), `icons/icon-tile.tsx` (40x40, radius 13, `well` fill, 20 px Lucide icon in `acx`), `dots/` (the app's 30-dot grid and 3x5 dot digits), and `brand/` (the one owner of the logo paths; see Branding). `lib/use-near-view.ts` is the one loader for modules that must stay off the first request (capability charts, phone screen groups, the diagram's beams, the typed terminal and the dashboard replica). Demo data, the sync reducer, the shared store, the health views and the replica screens are product code, listed in `lib/` and `components/phone/`. Site chrome is in `components/site/` and the homepage sections in `components/home/`.
 
@@ -169,6 +179,4 @@ The subset sizes are 14-16 kB per Grotesk weight, 18-19 kB per Space Mono weight
 - The sync always succeeds, stage by stage; failures are documented in the guide's troubleshooting instead of being staged on the homepage.
 - The phone replica is tiered: Today, Trends, You and the detail screens are interactive; layout-only screens (Tier 2) keep their rows but their actions say "Actions work in the installed app."; first-run setup, strap alarm and heart-alert pages and Zepp sign-in are not drawn.
 - Number style (Dots) and the reduced-motion answer live for the visit only; settings are not persisted, and the site ships no light theme.
-- No app download: the App entry leads to the guide's build step, because the app's API URL and phone key are compiled in.
 - The site is a static export with no server: the 404 page is a file (`out/404.html`), so the host must serve it for unknown paths.
-- The guide's commands copy the backend and app at the commits above; if those branches move, the guide is stale until it is rebuilt.

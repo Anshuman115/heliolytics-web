@@ -1,13 +1,8 @@
 import { Info } from 'lucide-react';
-import {
-  COMMANDS,
-  CONFIGS,
-  type StepBlock,
-} from '@/lib/guide/content';
+import { COMMANDS, type StepBlock } from '@/lib/guide/content';
+import { AppDownload } from './app-download';
 import { GuideCommand } from './guide-command';
-import { GuideConfig } from './guide-config';
-import { CheckoutTree } from './checkout-tree';
-import { EnvTable } from './env-table';
+import { GuideTable } from './guide-table';
 import { Troubleshooting } from './troubleshooting';
 
 export function SectionBlocks({
@@ -56,18 +51,10 @@ export function SectionBlocks({
                 instance={sectionId}
               />
             );
-          case 'config':
-            return (
-              <GuideConfig
-                key={CONFIGS[block.config].id}
-                block={CONFIGS[block.config]}
-                instance={sectionId}
-              />
-            );
-          case 'tree':
-            return <CheckoutTree key={index} />;
-          case 'env-table':
-            return <EnvTable key={index} />;
+          case 'table':
+            return <GuideTable key={index} {...block} />;
+          case 'download':
+            return <AppDownload key={index} />;
           case 'troubleshooting':
             return <Troubleshooting key={index} />;
         }
