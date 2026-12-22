@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { addDays } from '../../demo';
+import { addDays } from '@shared/lib/demo';
 import { batteryView } from './battery';
-import { ANCHOR, dayOf, okValue, post, pre, shifted, STRAP_OFF_INDEX } from './test-data';
+import { ANCHOR, dayOf, okValue, post, pre, shifted, STRAP_OFF_INDEX } from '@shared/lib/views/day/test-data';
 
 describe('batteryView', () => {
   it('reads the level now and 14 days of history ending on the day', () => {

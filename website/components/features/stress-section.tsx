@@ -9,14 +9,15 @@ import {
   Wind,
   Zap,
 } from 'lucide-react';
-import { ChartCard } from '@/components/charts/chart-card';
+import { ChartCard } from '@shared/components/charts/chart-card';
 import { StressPreview, type ZonePoint } from '@/components/charts/chart-preview';
 import { LazyChart } from '@/components/charts/lazy-chart';
-import { formatDayLong, formatDayShort } from '@/lib/format';
+import { formatDayLong, formatDayShort } from '@shared/lib/format';
 import { MagicCard } from '@/components/effects/magic-card';
-import { IconTile } from '@/components/icons/icon-tile';
-import { rangeDays, useDemoDataset } from '@/lib/store';
-import { nightVitalsView, stressView, type NightVitals, type StressDay } from '@/lib/views';
+import { IconTile } from '@shared/components/icons/icon-tile';
+import { rangeDays, useDemoDataset } from '@shared/lib/store';
+import { stressView, type StressDay } from '@/lib/views';
+import { nightVitalsView, type NightVitals } from '@shared/lib/views/day/night-vitals';
 import { CapabilityHeading } from './capability-heading';
 import { FeatureReveal } from './feature-reveal';
 

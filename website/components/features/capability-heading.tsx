@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { IconTile } from '@/components/icons/icon-tile';
+import { IconTile } from '@shared/components/icons/icon-tile';
 import { cn } from '@shared/lib/utils';
 
 /** The one heading and one short line that introduce a capability section. */

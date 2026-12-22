@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
+import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
 import { BlurFade } from '@/components/motion/blur-fade';
 import { cn } from '@shared/lib/utils';
 

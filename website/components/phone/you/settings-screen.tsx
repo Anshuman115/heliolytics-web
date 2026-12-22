@@ -1,5 +1,5 @@
 import { Check, Database, HeartPulse, Info, LifeBuoy, SlidersHorizontal } from 'lucide-react';
-import { demoActions } from '@/lib/store';
+import { demoActions } from '@shared/lib/store';
 import { ScreenBody, ScreenHeader } from '../chrome';
 import { HubHero, SettingsRow } from './settings-row';
 

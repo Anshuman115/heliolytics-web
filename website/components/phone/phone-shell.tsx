@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { TransitionPanel } from '@/components/motion/transition-panel';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
-import { dayAt, demoActions, useDemoDataset, useDemoState, type PhoneDirection } from '@/lib/store';
+import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
+import { dayAt, demoActions, useDemoDataset, useDemoState, type PhoneDirection } from '@shared/lib/store';
 import { PhoneNav } from './bottom-nav';
 import { ScreenBody as ScreenChrome, ScreenHeader } from './chrome';
 import { PhonePortalContext } from './phone-portal';

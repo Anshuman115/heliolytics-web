@@ -9,10 +9,10 @@
  * dataset.
  */
 
-import { dayToLocalDate } from '../../demo/dates';
-import { hashSeed, mulberry32 } from '../../demo/rng';
-import type { DemoDataset, DemoDay } from '../../demo/types';
-import type { ViewResult } from '../types';
+import { dayToLocalDate } from '@shared/lib/demo/dates';
+import { hashSeed, mulberry32 } from '@shared/lib/demo/rng';
+import type { DemoDataset, DemoDay } from '@shared/lib/demo/types';
+import type { ViewResult } from '@shared/lib/views/types';
 
 /** Fixed part of every derivation hash; the salt distinguishes metrics. */
 const HASH_SALT = 0x48454c49;

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { addDays } from '../../demo';
-import { FULL_WEAR_MIN } from './helpers';
+import { addDays } from '@shared/lib/demo';
+import { FULL_WEAR_MIN } from '@shared/lib/views/day/helpers';
 import { wearView } from './wear';
-import { ANCHOR, dayOf, okValue, post, pre, shifted, STRAP_OFF_INDEX } from './test-data';
+import { ANCHOR, dayOf, okValue, post, pre, shifted, STRAP_OFF_INDEX } from '@shared/lib/views/day/test-data';
 
 function minutesOf(time: string): number {
   return Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));

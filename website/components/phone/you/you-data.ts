@@ -1,7 +1,8 @@
-import type { DemoDataset } from '@/lib/demo';
-import { rangeDays } from '@/lib/store';
-import { decimalTrimmed } from '@/lib/format';
-import { asleepMinutes, sleepScoreView, yourNormalView } from '@/lib/views';
+import type { DemoDataset } from '@shared/lib/demo';
+import { rangeDays } from '@shared/lib/store';
+import { decimalTrimmed } from '@shared/lib/format';
+import { sleepScoreView, yourNormalView } from '@/lib/views';
+import { asleepMinutes } from '@shared/lib/views/day/helpers';
 
 /**
  * The You tab's data, read from the demo dataset and its views. The records

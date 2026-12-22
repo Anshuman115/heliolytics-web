@@ -8,11 +8,11 @@ import {
   ContributionGraphCalendar,
   type Activity,
 } from '@/components/charts/contribution-graph';
-import { formatDayLong } from '@/lib/format';
-import { READINESS_STATUS } from '@/components/dashboard/readiness-status';
+import { formatDayLong } from '@shared/lib/format';
+import { READINESS_STATUS } from '@shared/components/dashboard/readiness-status';
 import { Dot } from '@shared/components/dots/dot';
 import { MagicCard } from '@/components/effects/magic-card';
-import { useDemoDataset } from '@/lib/store';
+import { useDemoDataset } from '@shared/lib/store';
 import { CapabilityHeading } from './capability-heading';
 import { FeatureReveal } from './feature-reveal';
 

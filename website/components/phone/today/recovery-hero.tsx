@@ -2,8 +2,8 @@
 
 import { ArrowDownRight, ArrowUpRight, Moon } from 'lucide-react';
 import { Dot } from '@shared/components/dots/dot';
-import type { DemoDataset, ReadinessVerdict } from '@/lib/demo';
-import { formatDayShort } from '@/lib/format';
+import type { DemoDataset, ReadinessVerdict } from '@shared/lib/demo';
+import { formatDayShort } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { Caption, Card, Pill } from '../chrome';
 import { TodayDotGrid } from './today-dots';

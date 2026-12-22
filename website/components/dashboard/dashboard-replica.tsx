@@ -1,19 +1,19 @@
 'use client';
 
-import { Brand } from '@/components/brand';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
+import { Brand } from '@shared/components/brand';
+import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
 import type { ReactElement } from 'react';
 import { AnimatedBackground } from '@/components/motion/animated-background';
 import { TransitionPanel } from '@/components/motion/transition-panel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { demoActions, useDemoState, type DashboardRange, type DashboardTab } from '@/lib/store';
-import { ActivityPanel } from './activity-panel';
+import { demoActions, useDemoState, type DashboardRange, type DashboardTab } from '@shared/lib/store';
+import { ActivityPanel } from '@shared/components/dashboard/activity-panel';
 import { FRAME_HEIGHT } from './frame-height';
-import { OverviewPanel } from './overview-panel';
-import { SleepPanel } from './sleep-panel';
-import { SyncStatus } from './sync-status';
-import { VitalsPanel } from './vitals-panel';
+import { OverviewPanel } from '@shared/components/dashboard/overview-panel';
+import { SleepPanel } from '@shared/components/dashboard/sleep-panel';
+import { SyncStatus } from '@shared/components/dashboard/sync-status';
+import { VitalsPanel } from '@shared/components/dashboard/vitals-panel';
 
 const TABS: { id: DashboardTab; label: string; panel: ReactElement }[] = [
   { id: 'overview', label: 'Overview', panel: <OverviewPanel /> },

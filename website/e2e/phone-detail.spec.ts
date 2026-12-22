@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { anchorFromDate, buildDemo, DEMO_SEED, parseDay, type DemoDay } from '../lib/demo';
+import { anchorFromDate, buildDemo, DEMO_SEED, parseDay, type DemoDay } from '@shared/lib/demo';
 import { sleepScoreView } from '../lib/views';
-import { clockTime, count, decimal, formatDayLong, formatDayShort } from '../lib/format';
+import { clockTime, count, decimal, formatDayLong, formatDayShort } from '@shared/lib/format';
 import { dotLabel } from '../components/phone/labels';
 
 // Same anchor rule as next.config.mjs, so the expected values come from the dataset the build exported.

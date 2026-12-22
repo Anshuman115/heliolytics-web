@@ -9,7 +9,7 @@ import { ImageResponse } from 'next/og.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-const wordmark = `data:image/svg+xml;base64,${readFileSync(join(root, 'public/branding/logos/wordmark.svg')).toString('base64')}`;
+const wordmark = `data:image/svg+xml;base64,${readFileSync(join(root, '../shared/components/brand/logos/wordmark.svg')).toString('base64')}`;
 
 const image = new ImageResponse(
   h(

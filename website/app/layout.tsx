@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import './globals.css';
 import { SiteNav } from '@/components/site/site-nav';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@shared/components/ui/tooltip';
 import { EXTERNAL } from '@/lib/links';
 import { fontVariables } from '@shared/fonts';
 import { tokensToCss } from '@shared/lib/theme/tokens';

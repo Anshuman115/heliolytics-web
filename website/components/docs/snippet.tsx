@@ -8,7 +8,7 @@ import {
   type ReactElement,
   useState,
 } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@shared/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@shared/lib/utils";
 

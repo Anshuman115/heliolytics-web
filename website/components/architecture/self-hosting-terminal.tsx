@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 import { TerminalFrame } from '@/components/docs/terminal-frame';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
+import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
 import { useNearViewModule } from '@/lib/use-near-view';
 import { TERMINAL_CLASS, TERMINAL_LINES } from './terminal-lines';
 

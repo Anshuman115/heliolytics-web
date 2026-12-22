@@ -4,10 +4,10 @@
  * the values come from the night's sleep, steps and high-stress minutes plus a
  * seeded share; they depend only on the dataset index.
  */
-import { addDays } from '../../demo';
-import type { DemoDataset, DemoDay } from '../../demo';
-import type { SeriesPoint, ViewResult } from '../types';
-import { asleepMinutes, clamp, dayIndex, seeded, strapOff } from './helpers';
+import { addDays } from '@shared/lib/demo';
+import type { DemoDataset, DemoDay } from '@shared/lib/demo';
+import type { SeriesPoint, ViewResult } from '@shared/lib/views/types';
+import { asleepMinutes, clamp, dayIndex, seeded, strapOff } from '@shared/lib/views/day/helpers';
 
 export type EnergyDrainSplit = { movement: number; stress: number; awake: number };
 export type EnergyRechargeSplit = { sleep: number; calmRest: number };

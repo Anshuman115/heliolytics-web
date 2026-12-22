@@ -5,10 +5,10 @@
  * the awake minutes after sleep started. A trimmed night is left unscored,
  * as the app shows it.
  */
-import { bandFor } from '../../demo';
-import type { DemoDataset, ReadinessBand } from '../../demo';
-import type { ViewResult } from '../types';
-import { asleepMinutes, clamp, dayAt, dayIndex, strapOff } from './helpers';
+import { bandFor } from '@shared/lib/demo';
+import type { DemoDataset, ReadinessBand } from '@shared/lib/demo';
+import type { ViewResult } from '@shared/lib/views/types';
+import { asleepMinutes, clamp, dayAt, dayIndex, strapOff } from '@shared/lib/views/day/helpers';
 
 /** The backend goals default: eight hours in bed asleep. */
 export const SLEEP_NEED_MIN = 480;

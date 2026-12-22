@@ -1,10 +1,11 @@
 'use client';
 
 import { TrendingUp } from 'lucide-react';
-import type { DemoDataset } from '@/lib/demo';
-import { asleepMinutes, sleepScoreView } from '@/lib/views';
-import { dayAt, windowDays } from '@/lib/store';
-import { clockTime, count, decimal, formatDurationPadded } from '@/lib/format';
+import type { DemoDataset } from '@shared/lib/demo';
+import { sleepScoreView } from '@/lib/views';
+import { asleepMinutes } from '@shared/lib/views/day/helpers';
+import { dayAt, windowDays } from '@shared/lib/store';
+import { clockTime, count, decimal, formatDurationPadded } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { Caption, Pill } from '../chrome';
 

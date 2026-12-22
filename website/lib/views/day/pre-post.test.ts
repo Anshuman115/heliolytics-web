@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import type { DemoDataset } from '../../demo';
-import type { ViewResult } from '../types';
+import type { DemoDataset } from '@shared/lib/demo';
+import type { ViewResult } from '@shared/lib/views/types';
 import { activeMinutesView } from './active-minutes';
 import { batteryView } from './battery';
 import { distanceView } from './distance';
 import { energyView } from './energy';
 import { floorsView } from './floors';
 import { heartPointsView } from './heart-points';
-import { nightVitalsView } from './night-vitals';
+import { nightVitalsView } from '@shared/lib/views/day/night-vitals';
 import { onYourFeetView } from './on-your-feet';
 import { recoveryTimeView } from './recovery-time';
 import { sleepScoreView } from './sleep-score';
 import { stepsView } from './steps';
 import { stressView } from './stress';
-import { ANCHOR, dayOf, post, pre, STRAP_OFF_INDEX } from './test-data';
+import { ANCHOR, dayOf, post, pre, STRAP_OFF_INDEX } from '@shared/lib/views/day/test-data';
 import { wearView } from './wear';
 import { yourNormalView } from './your-normal';
 

@@ -1,10 +1,10 @@
 'use client';
 
 import { Area, ComposedChart, Line, XAxis, YAxis } from 'recharts';
-import { ChartFrame, frameTooltip } from '@/components/charts/chart-frame';
-import type { ChartConfig } from '@/components/ui/chart';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
-import { formatDayLong, formatDayShort } from '@/lib/format';
+import { ChartFrame, frameTooltip } from '@shared/components/charts/chart-frame';
+import type { ChartConfig } from '@shared/components/ui/chart';
+import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
+import { formatDayLong, formatDayShort } from '@shared/lib/format';
 import type { MetricPoint } from './series';
 
 export type MetricSeries = {

@@ -1,11 +1,11 @@
 'use client';
 
 import { useRef, type PointerEvent } from 'react';
-import { ThirtyDots, type ThirtyDotsDay } from '@/components/dots/thirty-dots';
-import type { DemoDataset } from '@/lib/demo';
-import { addDays } from '@/lib/demo';
-import { dayAt } from '@/lib/store';
-import { DOT_COUNT } from '@/lib/store';
+import { ThirtyDots, type ThirtyDotsDay } from '@shared/components/dots/thirty-dots';
+import type { DemoDataset } from '@shared/lib/demo';
+import { addDays } from '@shared/lib/demo';
+import { dayAt } from '@shared/lib/store';
+import { DOT_COUNT } from '@shared/lib/store';
 import { dotLabel } from '../labels';
 
 const LONG_PRESS_MS = 450;

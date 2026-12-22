@@ -40,11 +40,12 @@ const SELECTED: Record<string, string[]> = {
 };
 
 describe('component inventory', () => {
-  const files = walk(join(root, 'components'));
+  const roots = [join(root, 'components'), join(shared, 'components')];
+  const files = roots.flatMap((dir) => walk(dir).map((file) => relative(dir, file)));
 
   it('has every selected component exactly once and nothing else in the foundation folders', () => {
     const found = files
-      .map((f) => relative(join(root, 'components'), f).split('/'))
+      .map((f) => f.split('/'))
       .filter(([folder]) => folder in SELECTED)
       .map(([folder, file]) => `${folder}/${basename(file, extname(file))}`);
     const expected = Object.entries(SELECTED).flatMap(([folder, names]) => names.map((n) => `${folder}/${n}`));
@@ -54,7 +55,7 @@ describe('component inventory', () => {
   it('keeps foundation components out of the other component folders', () => {
     const names = Object.values(SELECTED).flat();
     for (const file of files) {
-      const [folder] = relative(join(root, 'components'), file).split('/');
+      const [folder] = file.split('/');
       if (folder in SELECTED) continue;
       expect(names).not.toContain(basename(file, extname(file)));
     }

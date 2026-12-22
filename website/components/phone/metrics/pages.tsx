@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import type { DemoDataset } from '@/lib/demo';
-import { dayAt } from '@/lib/store';
+import type { DemoDataset } from '@shared/lib/demo';
+import { dayAt } from '@shared/lib/store';
 import {
   ACTIVE_MINUTES_AIM,
   HEART_POINTS_AIM,
@@ -14,7 +14,6 @@ import {
   floorsView,
   habitAgeView,
   heartPointsView,
-  nightVitalsView,
   onYourFeetView,
   recoveryTimeView,
   regularityView,
@@ -24,7 +23,8 @@ import {
   type AllMetricId,
   type MetricBand,
 } from '@/lib/views';
-import { count, decimal, formatDayShort, formatDurationPadded, signed } from '@/lib/format';
+import { nightVitalsView } from '@shared/lib/views/day/night-vitals';
+import { count, decimal, formatDayShort, formatDurationPadded, signed } from '@shared/lib/format';
 import type { PhoneScreenDef } from '../screen-registry';
 import { DetailCard, DetailRow, MetricPage } from './metric-page';
 import { MetricChart } from './metric-chart';

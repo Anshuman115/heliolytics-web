@@ -3,7 +3,7 @@
 import DotGrid from '@/components/effects/dot-grid';
 import { LightRays } from '@/components/effects/light-rays';
 import { NoiseTexture } from '@/components/effects/noise-texture';
-import { useMediaQuery, usePrefersReducedMotion } from '@/components/home/hero-media';
+import { useMediaQuery, usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
 
 const fadeDown = 'linear-gradient(to bottom, var(--ink) 55%, transparent)';
 const dotMask = 'radial-gradient(ellipse 80% 75% at 50% 28%, var(--ink), transparent)';

@@ -1,11 +1,11 @@
 'use client';
 
 import { Area, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
-import { chartFocusClass } from '@/components/charts/chart-card';
+import { chartFocusClass } from '@shared/components/charts/chart-card';
 import type { BandTrendPoint } from '@/components/charts/chart-preview';
-import { frameAxis, frameTooltip } from '@/components/charts/chart-frame';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
-import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
+import { frameAxis, frameTooltip } from '@shared/components/charts/chart-frame';
+import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
+import { ChartContainer, type ChartConfig } from '@shared/components/ui/chart';
 import { cn } from '@shared/lib/utils';
 
 const CHART_CONFIG = {

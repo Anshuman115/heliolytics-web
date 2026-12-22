@@ -3,14 +3,15 @@
 import { useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, Check, ChevronRight, ChevronsUpDown } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ReferenceArea, XAxis, YAxis } from 'recharts';
-import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-frame';
+import { ChartFrame, frameAxis, frameTooltip } from '@shared/components/charts/chart-frame';
 import { Dot, type DotKind } from '@shared/components/dots/dot';
-import type { ChartConfig } from '@/components/ui/chart';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
-import { addDays, type DemoDataset } from '@/lib/demo';
-import { dayAt, demoActions, useDemoDataset } from '@/lib/store';
-import { nightVitalsView, sleepScoreView, trendsView, yourNormalView } from '@/lib/views';
-import { formatDayLong, formatDayShort } from '@/lib/format';
+import type { ChartConfig } from '@shared/components/ui/chart';
+import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
+import { addDays, type DemoDataset } from '@shared/lib/demo';
+import { dayAt, demoActions, useDemoDataset } from '@shared/lib/store';
+import { sleepScoreView, trendsView, yourNormalView } from '@/lib/views';
+import { nightVitalsView } from '@shared/lib/views/day/night-vitals';
+import { formatDayLong, formatDayShort } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { Caption, Card, DetailFrame, EmptyBox } from './common';
 

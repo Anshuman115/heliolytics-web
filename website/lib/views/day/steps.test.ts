@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { stepsView, STEP_GOAL } from './steps';
-import { ANCHOR, dayOf, okValue, post, pre, STRAP_OFF_INDEX } from './test-data';
+import { ANCHOR, dayOf, okValue, post, pre, STRAP_OFF_INDEX } from '@shared/lib/views/day/test-data';
 
 function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);

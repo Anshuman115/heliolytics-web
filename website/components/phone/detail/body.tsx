@@ -2,14 +2,15 @@
 
 import { Activity, CalendarDays } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
-import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-frame';
-import type { ChartConfig } from '@/components/ui/chart';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
-import type { DemoDataset } from '@/lib/demo';
-import { stressZone } from '@/lib/demo';
-import { clockAt, count, decimal, formatDayLong } from '@/lib/format';
-import { dayAt, demoActions, useDemoDataset } from '@/lib/store';
-import { energyView, nightVitalsView, stressView, yourNormalView } from '@/lib/views';
+import { ChartFrame, frameAxis, frameTooltip } from '@shared/components/charts/chart-frame';
+import type { ChartConfig } from '@shared/components/ui/chart';
+import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
+import type { DemoDataset } from '@shared/lib/demo';
+import { stressZone } from '@shared/lib/demo';
+import { clockAt, count, decimal, formatDayLong } from '@shared/lib/format';
+import { dayAt, demoActions, useDemoDataset } from '@shared/lib/store';
+import { energyView, stressView, yourNormalView } from '@/lib/views';
+import { nightVitalsView } from '@shared/lib/views/day/night-vitals';
 import { PhoneNumber } from '../phone-number';
 import { Caption, Card, DetailFrame, EmptyBox, HandNote, SectionHead } from './common';
 

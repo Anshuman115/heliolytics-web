@@ -1,4 +1,4 @@
-import type { PhoneTab } from '@/lib/store';
+import type { PhoneTab } from '@shared/lib/store';
 
 /** The package that fills a group of screens. */
 export type PhoneScreenGroup =

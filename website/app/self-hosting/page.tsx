@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Brand } from '@/components/brand';
+import { Brand } from '@shared/components/brand';
 import { GuideToc } from '@/components/guide/guide-toc';
 import { SectionBlocks } from '@/components/guide/section-blocks';
 import { ScrollProgress } from '@/components/motion/scroll-progress';

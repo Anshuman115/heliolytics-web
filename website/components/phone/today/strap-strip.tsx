@@ -2,9 +2,9 @@
 
 import { BatteryMedium, ChevronRight, RefreshCw, Upload } from 'lucide-react';
 import { batteryView } from '@/lib/views';
-import type { DemoDataset } from '@/lib/demo';
-import { useDemoState } from '@/lib/store';
-import { isSyncRunning, startSync } from '@/lib/store/sync-driver';
+import type { DemoDataset } from '@shared/lib/demo';
+import { useDemoState } from '@shared/lib/store';
+import { isSyncRunning, startSync } from '@shared/lib/store/sync-driver';
 import { syncDots, syncedLine } from '../strap/copy';
 
 export type StrapStripProps = {

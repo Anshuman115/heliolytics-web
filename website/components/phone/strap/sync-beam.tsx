@@ -1,9 +1,9 @@
 'use client';
 
 import { BorderBeam } from '@/components/effects/border-beam';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
-import { useDemoState } from '@/lib/store';
-import { isSyncRunningPhase } from '@/lib/store/sync-driver';
+import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
+import { useDemoState } from '@shared/lib/store';
+import { isSyncRunningPhase } from '@shared/lib/store/sync-driver';
 
 /**
  * The one Border Beam that marks a running sync on the phone frame. It is

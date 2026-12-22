@@ -3,9 +3,9 @@
 import { Dot } from '@shared/components/dots/dot';
 import { Calendar, CalendarDayButton as BaseDayButton } from '@/components/ui/calendar';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import type { DemoDataset } from '@/lib/demo';
-import { dayToLocalDate, localDateToDay } from '@/lib/demo';
-import { dayAt } from '@/lib/store';
+import type { DemoDataset } from '@shared/lib/demo';
+import { dayToLocalDate, localDateToDay } from '@shared/lib/demo';
+import { dayAt } from '@shared/lib/store';
 import { usePhonePortal } from '../phone-portal';
 
 export type CalendarSheetProps = {

@@ -2,15 +2,15 @@
 
 import { useState } from 'react';
 import { Moon } from 'lucide-react';
-import { ChartCard } from '@/components/charts/chart-card';
+import { ChartCard } from '@shared/components/charts/chart-card';
 import { SleepPreview, type TrendPoint } from '@/components/charts/chart-preview';
-import { Hypnogram } from '@/components/charts/hypnogram';
+import { Hypnogram } from '@shared/components/charts/hypnogram';
 import { LazyChart } from '@/components/charts/lazy-chart';
-import { formatDayLong, formatDayShort, formatDuration } from '@/lib/format';
+import { formatDayLong, formatDayShort, formatDuration } from '@shared/lib/format';
 import { DotPattern } from '@/components/effects/dot-pattern';
 import { MagicCard } from '@/components/effects/magic-card';
-import type { SleepStages } from '@/lib/demo';
-import { rangeDays, useDemoDataset } from '@/lib/store';
+import type { SleepStages } from '@shared/lib/demo';
+import { rangeDays, useDemoDataset } from '@shared/lib/store';
 import { trendsView } from '@/lib/views';
 import { cn } from '@shared/lib/utils';
 import { CapabilityHeading } from './capability-heading';

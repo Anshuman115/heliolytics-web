@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Dumbbell, Star } from 'lucide-react';
 import { Dot } from '@shared/components/dots/dot';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { activeMinutesView, asleepMinutes, STEP_GOAL, stepsView } from '@/lib/views';
-import { addDays, parseDay, type DemoDataset } from '@/lib/demo';
-import { dayAt, demoActions, useDemoDataset, useDemoState } from '@/lib/store';
-import { count, formatDayLong, formatDayRange, formatDurationPadded, weekdayLong } from '@/lib/format';
+import { ScrollArea } from '@shared/components/ui/scroll-area';
+import { activeMinutesView, STEP_GOAL, stepsView } from '@/lib/views';
+import { asleepMinutes } from '@shared/lib/views/day/helpers';
+import { addDays, parseDay, type DemoDataset } from '@shared/lib/demo';
+import { dayAt, demoActions, useDemoDataset, useDemoState } from '@shared/lib/store';
+import { count, formatDayLong, formatDayRange, formatDurationPadded, weekdayLong } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { Caption, Card, ScreenBody, ScreenHeader } from '../chrome';
 import { WeekRing } from './week-ring';

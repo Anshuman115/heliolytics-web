@@ -10,10 +10,11 @@ import {
   Moon,
   TrendingUp,
 } from 'lucide-react';
-import type { DemoDataset, Readiness, ReadinessContributor, ReadinessVerdict } from '@/lib/demo';
-import { dayAt, demoActions, minutesAsleep, useDemoDataset } from '@/lib/store';
-import { nightVitalsView, recoveryBaselineView } from '@/lib/views';
-import { compactDuration, decimal, formatDayShort, formatDurationPadded } from '@/lib/format';
+import type { DemoDataset, Readiness, ReadinessContributor, ReadinessVerdict } from '@shared/lib/demo';
+import { dayAt, demoActions, minutesAsleep, useDemoDataset } from '@shared/lib/store';
+import { recoveryBaselineView } from '@/lib/views';
+import { nightVitalsView } from '@shared/lib/views/day/night-vitals';
+import { compactDuration, decimal, formatDayShort, formatDurationPadded } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { Caption, Card, DashRow, DetailFrame, EmptyBox, HandNote, SectionHead, WellPill } from './common';
 

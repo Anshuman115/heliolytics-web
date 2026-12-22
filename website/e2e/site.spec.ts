@@ -56,7 +56,7 @@ test('nav and footer show the brand mark', async ({ page }) => {
 
   await page.setViewportSize({ width: 390, height: 800 });
   await page.getByRole('button', { name: 'Open menu' }).click();
-  await expect(page.getByRole('dialog').locator('img[src="/branding/logos/symbol.svg"]')).toBeVisible();
+  await expect(page.getByRole('dialog').locator('img[src*="/media/symbol."]')).toBeVisible();
 });
 
 test('favicons, manifest and the social card are served by the export', async ({ page, request }) => {

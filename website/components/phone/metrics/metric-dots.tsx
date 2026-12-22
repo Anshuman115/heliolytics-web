@@ -1,9 +1,9 @@
 'use client';
 
 import { Dot, type DotKind } from '@shared/components/dots/dot';
-import { ThirtyDots, type ThirtyDotsDay } from '@/components/dots/thirty-dots';
+import { ThirtyDots, type ThirtyDotsDay } from '@shared/components/dots/thirty-dots';
 import type { MetricBand } from '@/lib/views';
-import { formatDayShort } from '@/lib/format';
+import { formatDayShort } from '@shared/lib/format';
 import { Caption, Card } from '../chrome';
 import type { MetricPoint } from './series';
 

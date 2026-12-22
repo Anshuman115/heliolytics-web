@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { CalendarDays } from 'lucide-react';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@shared/components/ui/scroll-area';
 import {
   TREND_METRICS,
   TREND_PERIODS,
@@ -11,8 +11,8 @@ import {
   type TrendPeriodId,
   type TrendsValue,
 } from '@/lib/views';
-import { demoActions, useDemoDataset, useDemoState } from '@/lib/store';
-import { formatDayLong } from '@/lib/format';
+import { demoActions, useDemoDataset, useDemoState } from '@shared/lib/store';
+import { formatDayLong } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { Card, ScreenBody, ScreenHeader } from '../chrome';
 import { MetricSwitcher } from './metric-switcher';

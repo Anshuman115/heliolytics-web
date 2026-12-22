@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { anchorFromDate, buildDemo, DEMO_SEED } from '../lib/demo';
+import { anchorFromDate, buildDemo, DEMO_SEED } from '@shared/lib/demo';
 import { tokens } from '@shared/lib/theme/tokens';
 import { SCREENS } from '../components/phone/screen-registry';
 

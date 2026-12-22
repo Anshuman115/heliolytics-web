@@ -1,7 +1,7 @@
-import { Brand } from '@/components/brand';
+import { Brand } from '@shared/components/brand';
 import { SiteFooter } from '@/components/site/site-footer';
 import { SiteLink } from '@/components/site/site-link';
-import { Button } from '@/components/ui/button';
+import { Button } from '@shared/components/ui/button';
 import { ROUTES } from '@/lib/links';
 
 export default function NotFound() {

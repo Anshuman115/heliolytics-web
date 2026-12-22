@@ -1,9 +1,9 @@
 'use client';
 
 import { Pencil, Trash2 } from 'lucide-react';
-import { dayAt, demoActions, useDemoDataset } from '@/lib/store';
+import { dayAt, demoActions, useDemoDataset } from '@shared/lib/store';
 import { SLEEP_NEED_MIN, sleepScoreView, type SleepFactorRating, type SleepScoreFactor } from '@/lib/views';
-import { formatDayShort, formatDurationPadded } from '@/lib/format';
+import { formatDayShort, formatDurationPadded } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
 import {
   AccentPill,

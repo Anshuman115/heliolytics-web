@@ -1,10 +1,10 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@shared/components/ui/scroll-area';
 import { cn } from '@shared/lib/utils';
-import type { DemoDataset } from '@/lib/demo';
-import { dayAt, useDemoDataset } from '@/lib/store';
+import type { DemoDataset } from '@shared/lib/demo';
+import { dayAt, useDemoDataset } from '@shared/lib/store';
 import { Caption, Card as ChromeCard, ScreenHeader, SectionHead } from '../chrome';
 import { toneForVerdict } from '../labels';
 import { PhoneNumber } from '../phone-number';

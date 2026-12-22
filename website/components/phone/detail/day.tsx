@@ -10,10 +10,10 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import type { DemoDataset } from '@/lib/demo';
-import { dayAt, demoActions, useDemoDataset, windowDays } from '@/lib/store';
+import type { DemoDataset } from '@shared/lib/demo';
+import { dayAt, demoActions, useDemoDataset, windowDays } from '@shared/lib/store';
 import { loadView, trendsView } from '@/lib/views';
-import { clockTime, count, decimal, formatDayLong, formatDayShort } from '@/lib/format';
+import { clockTime, count, decimal, formatDayLong, formatDayShort } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { usePhonePortal } from '../phone-portal';
 import { Caption, Card, DetailFrame, EmptyBox, SectionHead, StatTile, toneAttr, toneOf } from './common';

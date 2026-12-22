@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { distanceView } from './distance';
-import { ANCHOR, dayOf, okValue, post, STRAP_OFF_INDEX } from './test-data';
+import { ANCHOR, dayOf, okValue, post, STRAP_OFF_INDEX } from '@shared/lib/views/day/test-data';
 
 describe('distanceView', () => {
   it('reads the step count as metres at a 0.75 m stride', () => {

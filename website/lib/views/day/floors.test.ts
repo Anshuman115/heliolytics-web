@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { addDays } from '../../demo';
+import { addDays } from '@shared/lib/demo';
 import { floorsView, FLOORS_GOAL } from './floors';
-import { ANCHOR, dayOf, okValue, post, shifted, STRAP_OFF_INDEX } from './test-data';
+import { ANCHOR, dayOf, okValue, post, shifted, STRAP_OFF_INDEX } from '@shared/lib/views/day/test-data';
 
 describe('floorsView', () => {
   it('uses the goal of 10 and reports the percentage against it', () => {

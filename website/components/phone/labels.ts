@@ -1,6 +1,6 @@
 /** The phone's own labels and day rules: not formatting, so they live apart from `lib/format`. */
-import type { DemoDay, ReadinessVerdict } from '@/lib/demo';
-import { formatDayShort } from '@/lib/format';
+import type { DemoDay, ReadinessVerdict } from '@shared/lib/demo';
+import { formatDayShort } from '@shared/lib/format';
 
 /** Day tone: Push, Train and a missing verdict are on days; Easy and Rest are off. */
 export function toneForVerdict(verdict: ReadinessVerdict | null | undefined): 'on' | 'off' {

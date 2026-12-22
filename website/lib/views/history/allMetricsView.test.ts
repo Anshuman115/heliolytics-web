@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, buildDemo, DEMO_SEED } from '../../demo';
+import { addDays, buildDemo, DEMO_SEED } from '@shared/lib/demo';
 import { allMetricBandFor, allMetricsView, regularityView } from './index';
 
 const ANCHOR = '2026-12-20';

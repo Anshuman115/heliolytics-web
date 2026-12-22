@@ -5,7 +5,7 @@ import {
   EGRESS_STATEMENT,
   OWNERSHIP_BENEFITS,
 } from '@/components/architecture/ownership';
-import { IconTile } from '@/components/icons/icon-tile';
+import { IconTile } from '@shared/components/icons/icon-tile';
 
 export function ArchitectureSection() {
   return (

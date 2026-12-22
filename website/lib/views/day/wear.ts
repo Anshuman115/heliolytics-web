@@ -4,9 +4,9 @@
  * dataset index, so the same day reads identically under every anchor. A
  * strap-off day has no wear evidence at all.
  */
-import type { DemoDataset } from '../../demo';
-import type { ViewResult } from '../types';
-import { FULL_WEAR_MIN, dayAt, dayIndex, seeded, seededInt, strapOff } from './helpers';
+import type { DemoDataset } from '@shared/lib/demo';
+import type { ViewResult } from '@shared/lib/views/types';
+import { FULL_WEAR_MIN, dayAt, dayIndex, seeded, seededInt, strapOff } from '@shared/lib/views/day/helpers';
 
 export type WearState = 'worn' | 'charging' | 'off';
 

@@ -7,8 +7,8 @@
  * strip come from the dataset's recorded Run and Hike workouts.
  */
 
-import type { DemoDataset, Workout } from '../../demo/types';
-import type { ViewResult } from '../types';
+import type { DemoDataset, Workout } from '@shared/lib/demo/types';
+import type { ViewResult } from '@shared/lib/views/types';
 import {
   clamp,
   dayIndexOf,

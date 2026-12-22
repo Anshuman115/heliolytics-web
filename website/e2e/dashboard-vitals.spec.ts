@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { anchorFromDate, buildDemo, DEMO_SEED, type DemoDay } from '../lib/demo';
-import { nightVitalsView } from '../lib/views';
+import { anchorFromDate, buildDemo, DEMO_SEED, type DemoDay } from '@shared/lib/demo';
+import { nightVitalsView } from '@shared/lib/views/day/night-vitals';
 
 // Same anchor rule as next.config.mjs, so expected values come from the exported dataset.
 const anchor = process.env.DEMO_ANCHOR ?? anchorFromDate(new Date());

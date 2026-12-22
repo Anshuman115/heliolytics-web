@@ -5,9 +5,9 @@
  * standing share from a seeded draw. Sitting fills the rest of the 16-hour
  * waking window.
  */
-import type { DemoDataset } from '../../demo';
-import type { ViewResult } from '../types';
-import { clamp, dayAt, dayIndex, seeded, seededInt, strapOff } from './helpers';
+import type { DemoDataset } from '@shared/lib/demo';
+import type { ViewResult } from '@shared/lib/views/types';
+import { clamp, dayAt, dayIndex, seeded, seededInt, strapOff } from '@shared/lib/views/day/helpers';
 
 /** The backend marks a day with a sit of this length as a long sitting day. */
 export const LONG_SIT_MIN = 60;

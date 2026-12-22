@@ -1,10 +1,10 @@
 'use client';
 
 import { Moon, Pencil, Trash2 } from 'lucide-react';
-import { Hypnogram, stageTimeline } from '@/components/charts/hypnogram';
-import { dayAt, demoActions, minutesAsleep, useDemoDataset } from '@/lib/store';
+import { Hypnogram, stageTimeline } from '@shared/components/charts/hypnogram';
+import { dayAt, demoActions, minutesAsleep, useDemoDataset } from '@shared/lib/store';
 import { sleepScoreView } from '@/lib/views';
-import { clockTime, compactDuration, formatDayShort } from '@/lib/format';
+import { clockTime, compactDuration, formatDayShort } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
 import {
   Caption,

@@ -1,9 +1,9 @@
 'use client';
 
 import { Dumbbell, Footprints } from 'lucide-react';
-import type { DemoDataset } from '@/lib/demo';
-import { dayAt } from '@/lib/store';
-import { clockTime, count, formatDayShort } from '@/lib/format';
+import type { DemoDataset } from '@shared/lib/demo';
+import { dayAt } from '@shared/lib/store';
+import { clockTime, count, formatDayShort } from '@shared/lib/format';
 import { Caption, Card } from '../chrome';
 
 export type DayCardProps = {

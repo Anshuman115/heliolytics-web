@@ -1,18 +1,13 @@
 'use client';
 
 import { HeartPulse } from 'lucide-react';
-import { ChartCard } from '@/components/charts/chart-card';
+import { ChartCard } from '@shared/components/charts/chart-card';
 import { HeartPreview, type BandTrendPoint } from '@/components/charts/chart-preview';
 import { LazyChart } from '@/components/charts/lazy-chart';
-import { formatDayLong, formatDayShort } from '@/lib/format';
-import { rangeDays, useDemoDataset } from '@/lib/store';
-import {
-  nightVitalsView,
-  seriesRange,
-  yourNormalView,
-  type NightVitals,
-  type YourNormalZone,
-} from '@/lib/views';
+import { formatDayLong, formatDayShort } from '@shared/lib/format';
+import { rangeDays, useDemoDataset } from '@shared/lib/store';
+import { seriesRange, yourNormalView, type YourNormalZone } from '@/lib/views';
+import { nightVitalsView, type NightVitals } from '@shared/lib/views/day/night-vitals';
 import { CapabilityHeading } from './capability-heading';
 import { FeatureReveal } from './feature-reveal';
 

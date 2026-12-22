@@ -1,6 +1,6 @@
 'use client';
 
-import { useDemoDataset, useDemoState } from '@/lib/store';
+import { useDemoDataset, useDemoState } from '@shared/lib/store';
 import { InProgressScreen } from '../screen-frame';
 import type { PhoneScreenDef } from '../screen-registry';
 import { AllMetricsScreen } from '../metrics/all-metrics';

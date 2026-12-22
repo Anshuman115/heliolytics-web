@@ -2,15 +2,15 @@
 
 import { useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, Gauge } from 'lucide-react';
-import { BAND_LABEL } from '@/components/dashboard/readiness-status';
-import { formatDayLong, formatDayShort } from '@/lib/format';
-import { READINESS_STATUS } from '@/components/dashboard/readiness-status';
-import { Value } from '@/components/dashboard/value';
+import { BAND_LABEL } from '@shared/components/dashboard/readiness-status';
+import { formatDayLong, formatDayShort } from '@shared/lib/format';
+import { READINESS_STATUS } from '@shared/components/dashboard/readiness-status';
+import { Value } from '@shared/components/dashboard/value';
 import { Dot, type DotKind } from '@shared/components/dots/dot';
-import { ThirtyDots, type ThirtyDotsDay } from '@/components/dots/thirty-dots';
+import { ThirtyDots, type ThirtyDotsDay } from '@shared/components/dots/thirty-dots';
 import { MagicCard } from '@/components/effects/magic-card';
-import { addDays, type DemoDay, type Readiness, type ReadinessVerdict } from '@/lib/demo';
-import { useDemoDataset, windowDays } from '@/lib/store';
+import { addDays, type DemoDay, type Readiness, type ReadinessVerdict } from '@shared/lib/demo';
+import { useDemoDataset, windowDays } from '@shared/lib/store';
 import { CapabilityHeading } from './capability-heading';
 import { FeatureReveal } from './feature-reveal';
 

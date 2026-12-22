@@ -1,9 +1,9 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@shared/components/ui/scroll-area';
 import { cn } from '@shared/lib/utils';
-import { formatDayLong } from '@/lib/format';
+import { formatDayLong } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
 import type { PhoneScreenDef } from '../screen-registry';
 import { Caption, Card, DetailRow, Pill, ScreenHeader } from '../chrome';

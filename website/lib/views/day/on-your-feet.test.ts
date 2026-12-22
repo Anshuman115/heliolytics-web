@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LONG_SIT_MIN, onYourFeetView } from './on-your-feet';
-import { ANCHOR, dayOf, okValue, post, pre, STRAP_OFF_INDEX } from './test-data';
+import { ANCHOR, dayOf, okValue, post, pre, STRAP_OFF_INDEX } from '@shared/lib/views/day/test-data';
 
 describe('onYourFeetView', () => {
   it('adds walk, run and stand into the on-feet total and fills the waking window', () => {

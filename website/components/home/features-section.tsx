@@ -1,5 +1,5 @@
 import { Sparkles } from 'lucide-react';
-import { IconTile } from '@/components/icons/icon-tile';
+import { IconTile } from '@shared/components/icons/icon-tile';
 import { ActivitySection } from '@/components/features/activity-section';
 import { HeartSection } from '@/components/features/heart-section';
 import { HistorySection } from '@/components/features/history-section';

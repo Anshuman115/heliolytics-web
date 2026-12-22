@@ -2,11 +2,11 @@
 
 import { ChevronLeft } from 'lucide-react';
 import { Dot } from '@shared/components/dots/dot';
-import { SlidingNumber } from '@/components/motion/sliding-number';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
-import { SYNC_KINDS } from '@/lib/demo';
-import { useDemoDataset, useDemoState } from '@/lib/store';
-import { count } from '@/lib/format';
+import { SlidingNumber } from '@shared/components/motion/sliding-number';
+import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
+import { SYNC_KINDS } from '@shared/lib/demo';
+import { useDemoDataset, useDemoState } from '@shared/lib/store';
+import { count } from '@shared/lib/format';
 import { kindsDone, kindsPosition, syncedLine } from './copy';
 
 /**
