@@ -53,8 +53,7 @@ async function open(page: Page, hash = '#phone=strap') {
     .poll(() => screen(page).evaluate((el) => Object.keys(el).some((key) => key.startsWith('__reactFiber'))), { timeout: 20_000 })
     .toBe(true);
   // The push animates the Today screen out; wait until only the pushed screen is mounted.
-  await expect(screen(page).locator('header')).toHaveCount(1);
-  await expect(screen(page).locator('header')).toContainText('Strap');
+  await expect(screen(page).locator('header')).toHaveText([/Strap/]);
 }
 
 /** Record the visible sync status and progress value on every change, for stage-order checks. */
@@ -240,8 +239,7 @@ test('reload restores the pre-sync morning', async ({ page }) => {
     .poll(() => screen(page).evaluate((el) => Object.keys(el).some((key) => key.startsWith('__reactFiber'))), { timeout: 20_000 })
     .toBe(true);
   // The reload pushes the Strap screen again; wait until the Today screen has animated out.
-  await expect(screen(page).locator('header')).toHaveCount(1);
-  await expect(screen(page).locator('header')).toContainText('Strap');
+  await expect(screen(page).locator('header')).toHaveText([/Strap/]);
   await expect(screen(page).getByText('Synced 9h ago')).toBeVisible();
   await expect(screen(page).getByText('Synced just now')).toHaveCount(0);
   await expect(progressBar(page)).toHaveCount(0);
