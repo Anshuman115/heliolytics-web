@@ -111,13 +111,22 @@ test('an unknown address shows the 404 page with a way back', async ({ page, pro
   problems.splice(0, problems.length, ...problems.filter((text) => !text.includes('/nothing-here/')));
 });
 
+const sidewaysScroll = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
 for (const width of [375, 768, 1024, 1600]) {
   test(`no route scrolls sideways at ${width} px`, async ({ page, problems }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const route of ['/', '/connect/', '/demo/', '/nothing-here/']) {
       await page.goto(route);
       await page.waitForLoadState('networkidle');
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), route).toBeLessThanOrEqual(0);
+      expect(await sidewaysScroll(page), route).toBeLessThanOrEqual(0);
+    }
+    await page.goto('/demo/');
+    for (const name of ['Sleep', 'Activity', 'Vitals']) {
+      await page.getByRole('tab', { name }).click();
+      await expect(page.getByRole('region', { name })).toBeVisible();
+      expect(await sidewaysScroll(page), name).toBeLessThanOrEqual(0);
     }
     problems.splice(0, problems.length, ...problems.filter((text) => !text.includes('/nothing-here/')));
   });

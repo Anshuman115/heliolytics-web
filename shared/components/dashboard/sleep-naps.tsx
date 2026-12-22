@@ -61,7 +61,7 @@ export function SleepNaps({ naps }: { naps: readonly SleepSession[] }) {
                 <span className="text-body font-bold tabular-nums text-ink">
                   {clockOf(nap.start)} – {clockOf(nap.end)}
                 </span>
-                <span className="text-sm tabular-nums text-mut">{duration(nap.timeInBed)}</span>
+                <span className="text-sm tabular-nums text-mut">{duration((nap.end - nap.start) / 60_000)}</span>
               </div>
               <NapStages session={nap} />
             </li>

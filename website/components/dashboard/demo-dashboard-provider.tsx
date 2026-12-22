@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { DashboardProvider, type DashboardData, type LoadState } from '@shared/lib/dashboard/context';
 import { healthDays } from '@shared/lib/demo';
 import { demoActions, useDemoDataset, useDemoState } from '@/lib/store';
@@ -27,18 +27,13 @@ export function DemoDashboardProvider({ children }: { children: ReactNode }) {
   const numberStyle = useDemoState((state) => state.numberStyle);
   const syncing = useDemoState((state) => isSyncRunningPhase(state.sync.phase));
   const { lastIngest, dataThrough, streams } = dataset.coverage;
+  const value = useMemo(
+    () => ({ days: healthDays(dataset), selection, actions: ACTIONS, numberStyle, load: LOAD }),
+    [dataset, selection, numberStyle],
+  );
 
   return (
-    <DashboardProvider
-      value={{
-        days: healthDays(dataset),
-        selection,
-        actions: ACTIONS,
-        sync: { syncing, lastIngest: Date.parse(lastIngest), dataThrough, streams },
-        numberStyle,
-        load: LOAD,
-      }}
-    >
+    <DashboardProvider value={value} sync={{ syncing, lastIngest: Date.parse(lastIngest), dataThrough, streams }}>
       {children}
     </DashboardProvider>
   );

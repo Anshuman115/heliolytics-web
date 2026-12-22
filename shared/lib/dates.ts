@@ -7,7 +7,6 @@ export const IST_OFFSET_MS = (5 * 60 + 30) * 60_000;
 const DAY_MS = 86_400_000;
 const DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** `YYYY-MM-DD` IST calendar date for an instant. */
 /** An epoch time as an ISO-shaped IST string, for the formatters that read clock and day from the string. */
 export function istStamp(time: number): string {
   return new Date(time + IST_OFFSET_MS).toISOString();
@@ -18,6 +17,7 @@ export function istDayStart(date: string): number {
   return dayStartMs(date) - IST_OFFSET_MS;
 }
 
+/** `YYYY-MM-DD` IST calendar date for an instant. */
 export function anchorFromDate(date: Date): string {
   const time = date.getTime();
   if (Number.isNaN(time)) throw new RangeError('anchorFromDate received an invalid Date');

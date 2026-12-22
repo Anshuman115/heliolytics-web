@@ -63,8 +63,8 @@ export function SleepPanel() {
                   <h3 className="text-caption font-medium tracking-caps text-mut uppercase">Sleep</h3>
                   <p className="text-title font-bold text-ink">No sleep recorded for this night.</p>
                   <p className="text-body text-mut">
-                    The strap recorded no sleep stages for {formatDayShort(selected.date)}, so there is no cycle to draw and
-                    no stage breakdown. Nothing is filled in from a neighbouring night.
+                    The strap recorded no main sleep for {formatDayShort(selected.date)}, so there is no cycle to draw and no
+                    stage breakdown. Nothing is filled in from a neighbouring night.
                   </p>
                 </section>
               ))}
@@ -77,10 +77,10 @@ export function SleepPanel() {
           <Loadable state={load.daily} className="h-80">
             <DayPickerCard />
           </Loadable>
-          {selected && main && (
+          {selected && (main || selected.sleep.naps.length > 0) && (
             <Loadable state={load.sleep}>
               <SleepNaps naps={selected.sleep.naps} />
-              <SleepDayTotal main={main} naps={selected.sleep.naps} date={selected.date} />
+              {main && <SleepDayTotal main={main} naps={selected.sleep.naps} date={selected.date} />}
             </Loadable>
           )}
         </div>

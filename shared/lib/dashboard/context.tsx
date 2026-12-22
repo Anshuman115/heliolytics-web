@@ -18,26 +18,39 @@ export type DashboardData = {
     setRange: (range: DashboardRange) => void;
     stepWindow: (direction: 'prev' | 'next') => void;
   };
-  sync: {
-    syncing: boolean;
-    lastIngest: number | null;
-    dataThrough: string | null;
-    streams: number | null;
-  };
   numberStyle: NumberStyle;
   load: Record<'daily' | 'sleep' | 'activities' | 'heartRate' | 'skinTemperature' | 'sync', LoadState>;
 };
 
-const DashboardContext = createContext<DashboardData | null>(null);
+export type SyncFacts = {
+  syncing: boolean;
+  lastIngest: number | null;
+  dataThrough: string | null;
+  streams: number | null;
+};
 
-export function DashboardProvider({ value, children }: { value: DashboardData; children: ReactNode }) {
-  return <DashboardContext value={value}>{children}</DashboardContext>;
+const DashboardContext = createContext<DashboardData | null>(null);
+// Apart from the data, so a sync that starts or ends does not redraw every chart.
+const SyncContext = createContext<SyncFacts | null>(null);
+
+export function DashboardProvider({ value, sync, children }: { value: DashboardData; sync: SyncFacts; children: ReactNode }) {
+  return (
+    <DashboardContext value={value}>
+      <SyncContext value={sync}>{children}</SyncContext>
+    </DashboardContext>
+  );
 }
 
 export function useDashboard(): DashboardData {
   const data = useContext(DashboardContext);
   if (!data) throw new Error('useDashboard needs a DashboardProvider above it');
   return data;
+}
+
+export function useSyncFacts(): SyncFacts {
+  const sync = useContext(SyncContext);
+  if (!sync) throw new Error('useSyncFacts needs a DashboardProvider above it');
+  return sync;
 }
 
 /** One state for a card that needs two groups: failed wins, then loading. Retry repeats the failed reads. */

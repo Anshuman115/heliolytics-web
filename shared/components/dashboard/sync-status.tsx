@@ -1,6 +1,6 @@
 'use client';
 
-import { useDashboard } from '@shared/lib/dashboard/context';
+import { useDashboard, useSyncFacts } from '@shared/lib/dashboard/context';
 import { istStamp } from '@shared/lib/dates';
 import { formatDayShort, formatIst } from '@shared/lib/format';
 import { cn } from '@shared/lib/utils';
@@ -8,8 +8,8 @@ import { Loadable } from './loadable';
 
 /** The sync status line: last ingest, data through and stream count. */
 export function SyncStatus() {
-  const { sync, load } = useDashboard();
-  const { syncing, lastIngest, dataThrough, streams } = sync;
+  const { load } = useDashboard();
+  const { syncing, lastIngest, dataThrough, streams } = useSyncFacts();
   const known = lastIngest !== null;
 
   return (

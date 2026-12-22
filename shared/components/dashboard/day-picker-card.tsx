@@ -58,7 +58,7 @@ export function DayPickerCard() {
     };
   });
 
-  const atStart = windowEnd <= minWindowEnd(first, range);
+  const atStart = windowEnd <= minWindowEnd(first, latest, range);
   const atLatest = windowEnd >= latest;
   const reason = atLatest ? 'Latest day reached' : atStart ? 'Start of history' : null;
   const stripStart = addDays(windowEnd, -(STRIP_DAYS - 1));

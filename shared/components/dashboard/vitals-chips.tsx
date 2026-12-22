@@ -17,11 +17,11 @@ type Chip = {
 };
 
 const HINTS = {
-  restingHr: 'The lowest heart rate recorded while you slept, from the night before this day.',
+  restingHr: 'The lowest five-minute average heart rate while you slept, from the night before this day.',
   hrv: 'How much the time between heartbeats varies overnight. Higher usually means more recovery.',
   respiration: 'Breathing rate while you slept, breaths per minute.',
-  spo2: 'Oxygen saturation from the strap. Below three samples the overnight value stays unscored.',
-  stress: 'Average stress across the waking day, out of 100.',
+  spo2: 'Oxygen saturation from the strap, averaged over the samples it took.',
+  stress: 'Average of the stress readings on this day, out of 100.',
   skinTemperature: 'Skin temperature while you slept, with how far it sits from your usual nightly reading.',
 } as const;
 
@@ -71,7 +71,9 @@ function chipsFor(day: HealthDay): Chip[] {
       unit: '%',
       note:
         counted === null
-          ? 'No strap data'
+          ? spo2 === null
+            ? 'No strap data'
+            : 'Average'
           : spo2 === null && samples! < MIN_SPO2_SAMPLES
             ? `${counted}, too few to score`
             : counted,
@@ -82,7 +84,7 @@ function chipsFor(day: HealthDay): Chip[] {
       hint: HINTS.stress,
       value: stress,
       unit: 'of 100',
-      note: stress === null ? 'No strap data' : 'Across the waking day',
+      note: stress === null ? 'No strap data' : 'Average for the day',
     },
     {
       label: 'Skin temperature',

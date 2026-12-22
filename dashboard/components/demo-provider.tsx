@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { DashboardProvider, type DashboardData, type LoadState } from '@shared/lib/dashboard/context';
+import { DashboardProvider, type DashboardData, type LoadState, type SyncFacts } from '@shared/lib/dashboard/context';
 import {
   selectDay,
   selectRange,
@@ -23,7 +23,7 @@ const LOAD: DashboardData['load'] = {
   sync: READY,
 };
 
-const SYNC: DashboardData['sync'] = {
+const SYNC: SyncFacts = {
   syncing: false,
   lastIngest: Date.parse(COVERAGE.lastIngest),
   dataThrough: COVERAGE.dataThrough,
@@ -43,7 +43,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <DashboardProvider value={{ days: DAYS, selection, actions, sync: SYNC, numberStyle: 'plain', load: LOAD }}>
+    <DashboardProvider value={{ days: DAYS, selection, actions, numberStyle: 'plain', load: LOAD }} sync={SYNC}>
       {children}
     </DashboardProvider>
   );

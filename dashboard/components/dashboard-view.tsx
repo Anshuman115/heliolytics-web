@@ -10,7 +10,7 @@ import {
   RangeSwitch,
 } from '@shared/components/dashboard/dashboard-tabs';
 import { SyncStatus } from '@shared/components/dashboard/sync-status';
-import { useDashboard } from '@shared/lib/dashboard/context';
+import { useSyncFacts } from '@shared/lib/dashboard/context';
 import { istStamp } from '@shared/lib/dates';
 import { formatDayShort, formatIst } from '@shared/lib/format';
 
@@ -51,7 +51,7 @@ export function DashboardView({ account, sample = false }: { account: ReactNode;
 
 /** The full sync line where there is room, otherwise a short one. */
 function HeaderStatus({ sample }: { sample: boolean }) {
-  const { dataThrough, lastIngest } = useDashboard().sync;
+  const { dataThrough, lastIngest } = useSyncFacts();
 
   return (
     <div role="status">

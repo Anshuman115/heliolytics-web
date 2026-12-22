@@ -153,7 +153,7 @@ test('a strap-off day shows the missing note and never a neighbour’s values', 
   await openTab(page, 'Sleep');
   await expect(mainSession(page)).toHaveCount(0);
   await expect(sleepView(page).getByText('No sleep recorded for this night.')).toBeVisible();
-  await expect(sleepView(page)).toContainText(`no sleep stages for ${short(noData!.date)}`);
+  await expect(sleepView(page)).toContainText(`no main sleep for ${short(noData!.date)}`);
 });
 
 test('a day without a recorded night shows the missing note and no stage breakdown', async ({ page }) => {
@@ -161,7 +161,7 @@ test('a day without a recorded night shows the missing note and no stage breakdo
   await openTab(page, 'Sleep');
   const sleep = sleepView(page);
   await expect(sleep.getByText('No sleep recorded for this night.')).toBeVisible();
-  await expect(sleep).toContainText(`no sleep stages for ${short(pre.days[LAST]!.date)}`);
+  await expect(sleep).toContainText(`no main sleep for ${short(pre.days[LAST]!.date)}`);
   await expect(sleep.getByRole('region', { name: 'Main session', exact: true })).toHaveCount(0);
   await expect(sleep.getByRole('list', { name: 'Stage breakdown' })).toHaveCount(0);
 });

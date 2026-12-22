@@ -26,9 +26,10 @@ export function clampDay(day: string, min: string, max: string): string {
   return day;
 }
 
-/** Lowest allowed window end for a range: the window must start on the first day. */
-export function minWindowEnd(first: string, range: DashboardRange): string {
-  return addDays(first, range - 1);
+/** Lowest allowed window end for a range: the window starts on the first day, or ends on the latest when history is shorter. */
+export function minWindowEnd(first: string, latest: string, range: DashboardRange): string {
+  const end = addDays(first, range - 1);
+  return end < latest ? end : latest;
 }
 
 function change(selection: DashboardSelection, next: Partial<DashboardSelection>): DashboardSelection {
@@ -68,7 +69,7 @@ export function selectRange(
   latest: string,
 ): DashboardSelection {
   const { windowEnd, day } = selection;
-  const nextEnd = clampDay(windowEnd, minWindowEnd(first, range), latest);
+  const nextEnd = clampDay(windowEnd, minWindowEnd(first, latest, range), latest);
   const windowStart = addDays(nextEnd, -(range - 1));
   return change(selection, {
     range,
@@ -86,6 +87,6 @@ export function stepWindow(
 ): DashboardSelection {
   const { windowEnd, range } = selection;
   const shifted = addDays(windowEnd, direction === 'next' ? range : -range);
-  const nextEnd = clampDay(shifted, minWindowEnd(first, range), latest);
+  const nextEnd = clampDay(shifted, minWindowEnd(first, latest, range), latest);
   return change(selection, { windowEnd: nextEnd, day: nextEnd });
 }
