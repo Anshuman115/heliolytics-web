@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { TransitionPanel } from '@/components/motion/transition-panel';
+import { TransitionPanel } from '@shared/components/motion/transition-panel';
 import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
 import { demoActions, useDemoDataset, useDemoState, type PhoneDirection } from '@/lib/store';
 import { dayAt } from '@shared/lib/dashboard/days';

@@ -21,7 +21,7 @@ const ROWS: Record<ContributorName, { label: string; format: (value: number) => 
   sleep: { label: "Last night's sleep", format: (value) => `${Math.round(value)} of 100` },
   skin_temp: { label: 'Skin temperature', format: (value) => `${value.toFixed(1)} °C` },
   resp_rate: { label: 'Breathing rate', format: (value) => `${value.toFixed(1)} br/min` },
-  load: { label: 'Training load', format: (value) => `${Math.round(value)} TRIMP` },
+  load: { label: "Yesterday's training load", format: (value) => `${Math.round(value)} TRIMP` },
 };
 
 const HOLDING_BACK = { word: 'Holding back', dot: 'low' } as const;
@@ -48,7 +48,7 @@ function ContributorRow({ contributor }: { contributor: Contributor }) {
       <div className="flex items-center gap-3">
         {effect ? <Dot kind={effect.dot} size={12} /> : <span aria-hidden className="size-3 shrink-0" />}
         <span className="min-w-0 flex-1 text-body text-mut">{row.label}</span>
-        <span className="text-title font-bold tabular-nums text-ink">
+        <span className="text-title font-bold whitespace-nowrap tabular-nums text-ink">
           {contributor.value === null ? 'n/a' : row.format(contributor.value)}
         </span>
         <Tooltip>

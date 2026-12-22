@@ -1,6 +1,6 @@
 'use client';
 
-import { AnimatedBackground } from '@/components/motion/animated-background';
+import { AnimatedBackground } from '@shared/components/motion/animated-background';
 import { MagicCard } from '@/components/effects/magic-card';
 import { IconTile } from '@shared/components/icons/icon-tile';
 import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';

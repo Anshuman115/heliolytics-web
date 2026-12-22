@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, RefreshCw } from 'lucide-react';
-import { TransitionPanel } from '@/components/motion/transition-panel';
+import { TransitionPanel } from '@shared/components/motion/transition-panel';
 import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
 import { useDemoState } from '@/lib/store';
 

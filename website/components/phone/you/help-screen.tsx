@@ -1,7 +1,7 @@
 import { Paperclip, SendHorizontal } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Switch } from '@/components/ui/switch';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { ToggleGroup, ToggleGroupItem } from '@shared/components/ui/toggle-group';
 import { Dot, type DotKind } from '@shared/components/dots/dot';
 import { InstalledNote, ScreenBody, ScreenHeader, ScreenScroll } from '../chrome';
 import { DisabledReason, SEGMENT_ITEM, SEGMENT_TRACK } from './controls';

@@ -119,6 +119,8 @@ test('a strap-off day inside the range stays a gap in every series chart', async
   // The gap day is still a point the chart can name; its tooltip says there is no value.
   const surface = chart(page, 'HRV').locator('svg.recharts-surface');
   const tooltip = chart(page, 'HRV').locator('.recharts-tooltip-wrapper');
+  // A pointer left resting over the chart by the earlier clicks would move the active point.
+  await page.mouse.move(0, 0);
   await surface.focus();
   let reached = false;
   for (let press = 0; press < 31 && !reached; press += 1) {

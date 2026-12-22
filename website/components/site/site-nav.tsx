@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Brand } from '@shared/components/brand';
 import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
 import { SiteLink } from '@/components/site/site-link';
-import { AnimatedBackground } from '@/components/motion/animated-background';
+import { AnimatedBackground } from '@shared/components/motion/animated-background';
 import { Button } from '@shared/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { NAV_CTA, NAV_LINKS, ROUTES } from '@/lib/links';

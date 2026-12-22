@@ -79,7 +79,7 @@ Browser assets use Next's file conventions: `app/favicon.ico`, `app/icon.svg`, `
 
 ## Components
 
-Installed once with the shadcn CLI (registries in `components.json`), restyled to the tokens, and placed in `components/`, or in `shared/components/` when the dashboard cards use them (button, chart, progress, scroll area, tooltip, mini calendar). Vendored files keep to the upstream code so they can be diffed against it. Files marked "Commons Clause" may be used as part of this website only; do not sell or redistribute them on their own.
+Installed once with the shadcn CLI (registries in `components.json`), restyled to the tokens, and placed in `components/`, or in `shared/components/` when the dashboard uses them too (button, chart, input, progress, scroll area, tabs, toggle group, tooltip, mini calendar, animated background, transition panel). Vendored files keep to the upstream code so they can be diffed against it. Files marked "Commons Clause" may be used as part of this website only; do not sell or redistribute them on their own.
 
 | Name | Folder | Source | Registry id | License |
 |---|---|---|---|---|

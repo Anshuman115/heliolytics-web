@@ -5,7 +5,7 @@ The web front ends of Heliolytics. Both sites build to static files.
 | Folder | What it is |
 |---|---|
 | `website/` | Public product website, `heliolytics.anshuman115.in`. See [website/README.md](website/README.md). |
-| `dashboard/` | Browser dashboard, `dashboard-heliolytics.anshuman115.in`. A placeholder page for now. |
+| `dashboard/` | Browser dashboard, `dashboard-heliolytics.anshuman115.in`. Routes: `/` (first screen), `/connect/` (server form; connecting is not available yet), `/demo/` (sample data). |
 | `shared/` | Code both sites use: theme tokens, base styles, fonts, the logo, the dashboard cards with their charts and UI parts, the health day types the cards take, and the demo data. The demo store lives in `website/`. Imported as `@shared/*`; files in it never import from a site. |
 
 ## Setup
@@ -26,12 +26,13 @@ All commands run at the repository root.
 | Typecheck | `npm run typecheck -w website` | `npm run typecheck -w dashboard` |
 | Lint | `npm run lint -w website` | `npm run lint -w dashboard` |
 | Unit tests | `npm test -w website` | `npm test -w dashboard` |
+| Browser tests | `npm run test:e2e -w website` (port 4321) | `npm run test:e2e -w dashboard` (port 4322) |
 | Build | `npm run build -w website` | `npm run build -w dashboard` |
 | Output | `website/out/` | `dashboard/out/` |
 
 `npm run check` runs typecheck, lint and unit tests in all three folders. `npm run build` builds both sites. For `shared/` alone, use `-w shared`.
 
-Website browser tests run against the build. Run `npx playwright install chromium` once, then `npm run build -w website` and `npm run test:e2e -w website`.
+Browser tests run against the build. Run `npx playwright install chromium` once, and build a site before testing it.
 
 A folder declares every package it imports. Each site compiles the shared files itself, so a site also declares what `shared/` imports. Keep one version range per package across the folders.
 

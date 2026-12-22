@@ -93,3 +93,8 @@ jobs:
 
       - name: Build
         run: npm run build -w dashboard
+
+      - name: Browser tests
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e -w dashboard
