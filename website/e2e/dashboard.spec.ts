@@ -78,11 +78,14 @@ test('picking a dot shows the dataset values for that day, with no network reque
     await expect(view.getByRole('group', { name: `Readiness score: ${readiness.score} of 100, ${BAND_WORD[readiness.band!]}` })).toBeVisible();
     await expect(view.getByRole('region', { name: 'Readiness' })).toContainText(readiness.verdict!);
     await expect(view.getByRole('region', { name: 'Readiness' })).toContainText(`${readiness.baselineNights} baseline nights`);
-    await expect(view.getByRole('region', { name: 'Daily read' })).toContainText(readiness.dailyRead);
+    const read = view.getByRole('region', { name: 'Daily read' });
+    await expect(read).toContainText(`Readiness ${readiness.score} of 100`);
+    await expect(read).toContainText(`HRV ${day.hrv} ms, `);
+    await expect(read).toContainText('min asleep.');
     const contributors = view.getByRole('region', { name: 'Contributors' });
-    await expect(contributors.getByRole('listitem')).toHaveCount(readiness.contributors.length);
+    await expect(contributors.getByRole('listitem')).toHaveCount(7);
     const hrv = readiness.contributors.find((entry) => entry.name === 'hrv')!;
-    await expect(contributors.getByRole('listitem').filter({ hasText: 'HRV' })).toContainText(`${hrv.value} ms`);
+    await expect(contributors.getByRole('listitem').filter({ has: page.getByText('HRV', { exact: true }) })).toContainText(`${hrv.value} ms`);
     await expect(stat(page, `PAI: ${day.pai} pts`)).toBeVisible();
     await expect(stat(page, `Training load: ${day.trimp} TRIMP`)).toBeVisible();
     await expect(stat(page, `Workout calories: ${day.workoutCalories} kcal`)).toBeVisible();

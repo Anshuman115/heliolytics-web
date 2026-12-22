@@ -5,7 +5,7 @@ import { Calendar, CalendarDayButton as BaseDayButton } from '@/components/ui/ca
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import type { DemoDataset } from '@shared/lib/demo';
 import { dayToLocalDate, localDateToDay } from '@shared/lib/demo';
-import { dayAt } from '@shared/lib/store';
+import { dayAt } from '@shared/lib/dashboard/days';
 import { usePhonePortal } from '../phone-portal';
 
 export type CalendarSheetProps = {
@@ -25,7 +25,7 @@ type DayButtonProps = React.ComponentProps<typeof BaseDayButton>;
 /** The app's calendar cell: the day number with its readiness dot under it. */
 function CalendarDay({ dataset, children, ...props }: DayButtonProps & { dataset: DemoDataset }) {
   const date = localDateToDay(props.day.date);
-  const readiness = dayAt(dataset, date)?.readiness;
+  const readiness = dayAt(dataset.days, date)?.readiness;
   const kind = readiness?.band ?? (readiness?.status === 'pending' ? 'pending' : 'empty');
   return (
     <BaseDayButton {...props} className={`${props.className ?? ''} gap-0`}>

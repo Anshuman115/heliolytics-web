@@ -12,7 +12,7 @@ import { formatDayLong } from '@shared/lib/format';
 import { READINESS_STATUS } from '@shared/components/dashboard/readiness-status';
 import { Dot } from '@shared/components/dots/dot';
 import { MagicCard } from '@/components/effects/magic-card';
-import { useDemoDataset } from '@shared/lib/store';
+import { useDemoDataset } from '@/lib/store';
 import { CapabilityHeading } from './capability-heading';
 import { FeatureReveal } from './feature-reveal';
 

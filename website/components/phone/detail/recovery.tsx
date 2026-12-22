@@ -8,13 +8,24 @@ import {
   HeartPulse,
   Info,
   Moon,
+  Scale,
+  Thermometer,
   TrendingUp,
+  Wind,
 } from 'lucide-react';
-import type { DemoDataset, Readiness, ReadinessContributor, ReadinessVerdict } from '@shared/lib/demo';
-import { dayAt, demoActions, minutesAsleep, useDemoDataset } from '@shared/lib/store';
+import type {
+  ContributorEffect,
+  ContributorName,
+  DemoDataset,
+  Readiness,
+  ReadinessContributor,
+  ReadinessVerdict,
+} from '@shared/lib/demo';
+import { demoActions, minutesAsleep, useDemoDataset } from '@/lib/store';
+import { dayAt } from '@shared/lib/dashboard/days';
 import { recoveryBaselineView } from '@/lib/views';
-import { nightVitalsView } from '@shared/lib/views/day/night-vitals';
-import { compactDuration, decimal, formatDayShort, formatDurationPadded } from '@shared/lib/format';
+import { nightVitalsView } from '@/lib/views/day/night-vitals';
+import { decimal, formatDayShort, formatDurationPadded } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { Caption, Card, DashRow, DetailFrame, EmptyBox, HandNote, SectionHead, WellPill } from './common';
 
@@ -28,52 +39,58 @@ const VERDICT_ICON: Record<ReadinessVerdict, typeof ArrowUpRight> = {
 };
 
 const CONTRIBUTOR: Record<
-  string,
+  ContributorName,
   { label: string; unit?: string; icon: typeof Activity; format: (value: number) => string }
 > = {
   hrv: { label: 'HRV', unit: 'ms', icon: Activity, format: (value) => String(Math.round(value)) },
-  sleep: { label: 'Sleep', icon: Moon, format: compactDuration },
+  // The value is a mean of ln(ms).
+  hrv_balance: { label: 'HRV balance', unit: 'ms', icon: Scale, format: (value) => String(Math.round(Math.exp(value))) },
   sleeping_hr: { label: 'Resting HR', unit: 'bpm', icon: HeartPulse, format: (value) => String(Math.round(value)) },
-  load: { label: 'Load', icon: TrendingUp, format: (value) => decimal(value, 1) },
+  sleep: { label: 'Sleep', icon: Moon, format: (value) => String(Math.round(value)) },
+  skin_temp: { label: 'Skin temp', unit: '°C', icon: Thermometer, format: (value) => value.toFixed(1) },
+  resp_rate: { label: 'Breathing', unit: 'br/min', icon: Wind, format: (value) => value.toFixed(1) },
+  load: { label: 'Load', icon: TrendingUp, format: (value) => String(Math.round(value)) },
 };
 
-const EFFECT_WORD = { positive: 'Helping', neutral: 'Even', negative: 'Holding back' } as const;
-
-function contributorText(row: ReadinessContributor): string {
-  const spec = CONTRIBUTOR[row.name];
-  return spec ? spec.format(row.value) : String(row.value);
-}
+const HELD_BACK = { word: 'Holding back', icon: ArrowDownRight };
+const EFFECT: Record<ContributorEffect, { word: string; icon: typeof Activity | null }> = {
+  helping: { word: 'Helping', icon: ArrowUpRight },
+  normal: { word: 'Even', icon: null },
+  holdingBackALittle: HELD_BACK,
+  holdingBack: HELD_BACK,
+};
 
 /** One contributor row: its icon, label, value and the direction it moved the score. */
 function ContributorRow({ row, last }: { row: ReadinessContributor; last: boolean }) {
-  const spec = CONTRIBUTOR[row.name];
-  const Icon = spec?.icon ?? Activity;
-  const EffectIcon = row.effect === 'positive' ? ArrowUpRight : row.effect === 'negative' ? ArrowDownRight : null;
+  const { label, unit, icon: Icon, format } = CONTRIBUTOR[row.name];
+  const effect = row.effect && EFFECT[row.effect];
+  const text = row.value === null ? null : format(row.value);
   return (
     <div className={`flex min-h-11 items-center gap-2 py-2 ${last ? '' : 'border-b border-line'}`}>
       <Icon aria-hidden className="size-4 shrink-0 text-mut" />
-      <span className="min-w-0 flex-1 truncate text-body text-mut">{spec?.label ?? row.name}</span>
+      <span className="min-w-0 flex-1 truncate text-body text-mut">{label}</span>
       <span className="flex items-baseline gap-1 text-title font-bold text-ink">
-        {row.name === 'sleep' ? (
-          contributorText(row)
+        {text === null ? (
+          'n/a'
         ) : (
-          <PhoneNumber
-            value={contributorText(row)}
-            fontSize={17}
-            label={`${spec?.label ?? row.name} ${contributorText(row)}${spec?.unit ?? ''}`}
-            className="text-title font-bold"
-          />
+          <>
+            <PhoneNumber value={text} fontSize={17} label={`${label} ${text}${unit ?? ''}`} className="text-title font-bold" />
+            {unit ? <span className="text-caption font-medium text-mut">{unit}</span> : null}
+          </>
         )}
-        {spec?.unit ? <span className="text-caption font-medium text-mut">{spec.unit}</span> : null}
       </span>
-      <span
-        className={`inline-flex min-w-[42px] items-center justify-center gap-0.5 rounded-pill bg-well px-2 py-0.5 text-caption font-bold ${
-          row.effect === 'positive' ? 'text-acx' : 'text-mut'
-        }`}
-      >
-        {EffectIcon ? <EffectIcon aria-hidden className="size-3" /> : null}
-        {EFFECT_WORD[row.effect]}
-      </span>
+      {effect ? (
+        <span
+          className={`inline-flex min-w-[42px] items-center justify-center gap-0.5 rounded-pill bg-well px-2 py-0.5 text-caption font-bold ${
+            row.effect === 'helping' ? 'text-acx' : 'text-mut'
+          }`}
+        >
+          {effect.icon ? <effect.icon aria-hidden className="size-3" /> : null}
+          {effect.word}
+        </span>
+      ) : (
+        <span aria-hidden className="min-w-[42px]" />
+      )}
     </div>
   );
 }
@@ -128,7 +145,7 @@ function BaselineCard({ average, score, head }: { average: number | null; score:
 
 /** The raw overnight signals, for the states where no score can be built yet. */
 function RawSignals({ dataset, day }: { dataset: DemoDataset; day: string }) {
-  const record = dayAt(dataset, day);
+  const record = dayAt(dataset.days, day);
   const vitals = nightVitalsView(dataset, day);
   const value = vitals.status === 'ok' ? vitals.value : null;
   const asleep = record ? minutesAsleep(record) : null;
@@ -204,14 +221,15 @@ function EmptyBaseline({ hint }: { hint: string }) {
 
 /** The flags a scored night held the score back on: its negative contributors. */
 function heldBackFlags(readiness: Readiness): string[] {
-  const words: Record<string, string> = {
+  const words: Partial<Record<ContributorName, string>> = {
     hrv: 'HRV low',
+    hrv_balance: 'HRV balance low',
     sleeping_hr: 'RHR high',
-    sleep: 'Sleep short',
-    load: 'Load high',
+    skin_temp: 'Temp off',
+    resp_rate: 'Breathing high',
   };
   return readiness.contributors.flatMap((row) =>
-    row.effect === 'negative' && words[row.name] ? [words[row.name]!] : [],
+    (row.effect === 'holdingBack' || row.effect === 'holdingBackALittle') && words[row.name] ? [words[row.name]!] : [],
   );
 }
 
@@ -274,7 +292,7 @@ export type RecoveryScreenProps = { day: string; onBack: (() => void) | null };
 /** Recovery: the score and verdict, contributors, baseline and the held-back flags. */
 export function RecoveryScreen({ day, onBack }: RecoveryScreenProps) {
   const dataset = useDemoDataset();
-  const record = dayAt(dataset, day);
+  const record = dayAt(dataset.days, day);
   const readiness: Readiness | undefined = record?.readiness;
   const status = readiness?.status;
   const scored = status === 'scored' && readiness?.score !== null;

@@ -1,4 +1,5 @@
-import type { ReadinessBand, ReadinessVerdict, SleepStages } from './types';
+import type { SleepStages } from '../demo/types';
+import type { ReadinessBand, ReadinessVerdict } from './types';
 
 /** A score needs at least this many prior nights with data. */
 export const MIN_BASELINE_NIGHTS = 14;

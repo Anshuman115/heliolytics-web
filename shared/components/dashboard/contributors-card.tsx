@@ -1,84 +1,112 @@
 'use client';
 
+import { Info } from 'lucide-react';
 import { Dot, type DotKind } from '@shared/components/dots/dot';
 import { Progress } from '@shared/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@shared/components/ui/tooltip';
-import type { DemoDay, ReadinessContributor, ReadinessContributorEffect } from '@shared/lib/demo';
+import {
+  CONTRIBUTOR_NAMES,
+  type Contributor,
+  type ContributorEffect,
+  type ContributorName,
+  type HealthDay,
+} from '@shared/lib/health/types';
 import { cn } from '@shared/lib/utils';
-import { formatDuration } from '@shared/lib/format';
 
-type Row = {
-  label: string;
-  format: (value: number) => string;
+const ROWS: Record<ContributorName, { label: string; format: (value: number) => string }> = {
+  hrv: { label: 'HRV', format: (value) => `${Math.round(value)} ms` },
+  // The backend's value is a mean of ln(ms).
+  hrv_balance: { label: 'HRV balance', format: (value) => `${Math.round(Math.exp(value))} ms` },
+  sleeping_hr: { label: 'Resting HR', format: (value) => `${Math.round(value)} bpm` },
+  sleep: { label: "Last night's sleep", format: (value) => `${Math.round(value)} of 100` },
+  skin_temp: { label: 'Skin temperature', format: (value) => `${value.toFixed(1)} °C` },
+  resp_rate: { label: 'Breathing rate', format: (value) => `${value.toFixed(1)} br/min` },
+  load: { label: 'Training load', format: (value) => `${Math.round(value)} TRIMP` },
 };
 
-/** The app's contributor order, with the demo's four contributors. */
-const ROWS: Record<string, Row> = {
-  hrv: { label: 'HRV', format: (value) => `${value} ms` },
-  sleeping_hr: { label: 'Resting HR', format: (value) => `${value} bpm` },
-  sleep: { label: "Last night's sleep", format: formatDuration },
-  load: { label: 'Training load', format: (value) => `${value} TRIMP` },
-};
-const ORDER = ['hrv', 'sleeping_hr', 'sleep', 'load'] as const;
-
-const EFFECT: Record<ReadinessContributorEffect, { word: string; dot: DotKind }> = {
-  positive: { word: 'Helping', dot: 'good' },
-  neutral: { word: 'Your normal', dot: 'fair' },
-  negative: { word: 'Holding back', dot: 'low' },
+const HOLDING_BACK = { word: 'Holding back', dot: 'low' } as const;
+const EFFECT: Record<ContributorEffect, { word: string; dot: DotKind }> = {
+  helping: { word: 'Helping', dot: 'good' },
+  normal: { word: 'Your normal', dot: 'fair' },
+  holdingBackALittle: HOLDING_BACK,
+  holdingBack: HOLDING_BACK,
 };
 
-function ContributorRow({ contributor }: { contributor: ReadinessContributor }) {
+/** What the contributor added, in whole points out of its share; null when the day does not say. */
+function scoring({ value, weight, points }: Contributor): { share: number; points: number; percent: number } | null {
+  if (value === null || weight === null || points === null) return null;
+  const share = Math.round(weight * 100);
+  return { share, points: Math.round(points), percent: weight === 0 ? 0 : points / weight };
+}
+
+function ContributorRow({ contributor }: { contributor: Contributor }) {
   const row = ROWS[contributor.name];
-  const effect = EFFECT[contributor.effect];
-  const share = Math.round(contributor.weight * 100);
-  const label = row?.label ?? contributor.name;
+  const effect = contributor.effect && EFFECT[contributor.effect];
+  const score = scoring(contributor);
   return (
     <li className="flex flex-col gap-2 border-b border-line py-3 first:pt-0 last:border-b-0 last:pb-0">
       <div className="flex items-center gap-3">
-        <Dot kind={effect.dot} size={12} />
-        <span className="min-w-0 flex-1 truncate text-body text-mut">{label}</span>
-        <span className="text-title font-bold tabular-nums text-ink">{row ? row.format(contributor.value) : contributor.value}</span>
+        {effect ? <Dot kind={effect.dot} size={12} /> : <span aria-hidden className="size-3 shrink-0" />}
+        <span className="min-w-0 flex-1 text-body text-mut">{row.label}</span>
+        <span className="text-title font-bold tabular-nums text-ink">
+          {contributor.value === null ? 'n/a' : row.format(contributor.value)}
+        </span>
         <Tooltip>
           <TooltipTrigger asChild>
             <button
               type="button"
+              aria-label={effect ? undefined : `About ${row.label}`}
               className={cn(
-                'rounded-pill bg-well px-2.5 py-1 text-caption font-bold outline-none focus-visible:ring-2 focus-visible:ring-ac',
-                contributor.effect === 'positive' ? 'text-acx' : 'text-mut',
+                'rounded-pill text-caption font-bold outline-none focus-visible:ring-2 focus-visible:ring-ac',
+                effect ? 'bg-well px-2.5 py-1' : 'p-1',
+                contributor.effect === 'helping' ? 'text-acx' : 'text-mut',
               )}
             >
-              {effect.word}
+              {effect ? effect.word : <Info aria-hidden className="size-4" />}
             </button>
           </TooltipTrigger>
           <TooltipContent>
-            {label} carries {share}% of the score and added {contributor.points} of {share} points.
+            {score
+              ? `${row.label} carries ${score.share}% of the score and added ${score.points} of ${score.share} points.`
+              : `${row.label} did not add to this day's score.`}
           </TooltipContent>
         </Tooltip>
       </div>
-      <div className="flex items-center gap-3 pl-[24px]">
-        <Progress
-          value={share === 0 ? 0 : (contributor.points / share) * 100}
-          aria-label={`${label}: ${contributor.points} of ${share} points`}
-          className="h-1.5 bg-well"
-        />
-        <span className="shrink-0 text-caption text-mut tabular-nums">
-          {contributor.points} / {share} pts
-        </span>
-      </div>
+      {score && (
+        <div className="flex items-center gap-3 pl-[24px]">
+          <Progress
+            value={score.percent}
+            aria-label={`${row.label}: ${score.points} of ${score.share} points`}
+            className="h-1.5 bg-well"
+          />
+          <span className="shrink-0 text-caption text-mut tabular-nums">
+            {score.points} / {score.share} pts
+          </span>
+        </div>
+      )}
     </li>
   );
 }
 
+const missing = (name: ContributorName): Contributor => ({
+  name,
+  value: null,
+  delta: null,
+  weight: null,
+  points: null,
+  effect: null,
+});
+
 /** Every readiness contributor with its value and effect; nothing is listed for a day without a score. */
-export function ContributorsCard({ day }: { day: DemoDay }) {
-  const contributors = ORDER.flatMap((name) => day.readiness.contributors.filter((entry) => entry.name === name));
+export function ContributorsCard({ day }: { day: HealthDay }) {
+  const { status, contributors } = day.readiness;
   return (
     <section aria-label="Contributors" className="flex flex-col gap-4 rounded-card bg-card p-5 md:p-6">
       <h3 className="text-caption font-medium tracking-caps text-mut uppercase">Contributors</h3>
-      {contributors.length > 0 ? (
+      {status === 'scored' && contributors.length > 0 ? (
         <ul className="flex flex-col">
-          {contributors.map((contributor) => (
-            <ContributorRow key={contributor.name} contributor={contributor} />
+          {CONTRIBUTOR_NAMES.map((name) => (
+            <ContributorRow key={name} contributor={contributors.find((entry) => entry.name === name) ?? missing(name)} />
           ))}
         </ul>
       ) : (

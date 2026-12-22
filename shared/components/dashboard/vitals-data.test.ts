@@ -1,34 +1,40 @@
 import { describe, expect, it } from 'vitest';
-import { buildDemo, DEMO_SEED } from '@shared/lib/demo';
+import type { HealthDay } from '@shared/lib/health/types';
 import { axisTicks, clockPoints, formatDeviation, rangeSeries, sampleWord, seriesSummary } from './vitals-data';
 
-const { pre } = buildDemo({ seed: DEMO_SEED, anchor: '2026-12-20' });
-
 describe('clock points', () => {
-  it('keeps every sample of a compact series at its clock position', () => {
-    const points = clockPoints({ start: '2026-12-20T22:00:00+05:30', offsets: [0, 5, 10], values: [33.5, 34, 33.8] });
-    expect(points.map((point) => point.clock)).toEqual(['22:00', '22:05', '22:10']);
-    expect(points.map((point) => point.minute)).toEqual([1320, 1325, 1330]);
+  const at = (clock: string) => Date.parse(`2026-12-20T${clock}:00+05:30`);
+
+  it('places samples at their clock time and counts an evening before the day below zero', () => {
+    const points = clockPoints('2026-12-20', [
+      { time: Date.parse('2026-12-19T22:00:00+05:30'), value: 33.5 },
+      { time: Date.parse('2026-12-19T22:05:00+05:30'), value: 34 },
+    ]);
+    expect(points.map((point) => [point.minute, point.clock])).toEqual([[-120, '22:00'], [-115, '22:05']]);
+  });
+
+  it('breaks the line only across more than 30 minutes', () => {
+    const points = clockPoints('2026-12-20', [
+      { time: at('01:00'), value: 50 },
+      { time: at('01:30'), value: 51 },
+      { time: at('02:01'), value: 52 },
+    ]);
+    expect(points.map((point) => point.value)).toEqual([50, 51, null, 52]);
   });
 });
 
 describe('range series', () => {
+  const days = [48, null, 61].map((hrv, index) => ({ date: `2026-12-0${index + 1}`, hrv }) as HealthDay);
+  const points = rangeSeries(days, (day) => ({ value: day.hrv }));
+  const summary = seriesSummary('HRV', 'ms', points, '3 days');
+
   it('keeps nulls as gaps and names them in the summary', () => {
-    const days = pre.days.slice(316, 324);
-    const points = rangeSeries(days, (day) => ({ value: day.hrv }));
-    const gaps = points.filter((point) => point.value === null);
-    expect(gaps.length).toBeGreaterThan(0);
-    const summary = seriesSummary('HRV', 'ms', points, `${days.length} days`);
-    for (const gap of gaps) expect(summary).toContain(gap.tick);
+    expect(points.map((point) => point.value)).toEqual([48, null, 61]);
+    expect(summary).toContain(points[1]!.tick);
   });
 
-  it('summarises the lowest and highest known value and the missing days', () => {
-    const days = pre.days.slice(300, 310);
-    const points = rangeSeries(days, (day) => ({ value: day.hrv }));
-    const known = points.filter((point) => point.value !== null).map((point) => point.value as number);
-    expect(known.length).toBeGreaterThan(0);
-    const summary = seriesSummary('HRV', 'ms', points, '10 days');
-    expect(summary).toContain(`from ${Math.min(...known)} to ${Math.max(...known)} ms`);
+  it('summarises the lowest and highest known value', () => {
+    expect(summary).toContain('from 48 to 61 ms');
   });
 });
 

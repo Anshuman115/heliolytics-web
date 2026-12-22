@@ -4,26 +4,25 @@ import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
 import { ChartFrame, frameAxis, frameTooltip } from '@shared/components/charts/chart-frame';
 import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
 import type { ChartConfig } from '@shared/components/ui/chart';
-import type { DemoDay } from '@shared/lib/demo';
-import { minutesAsleep } from '@shared/lib/store';
 import { formatDayLong, formatDayShort } from '@shared/lib/format';
+import type { HealthDay } from '@shared/lib/health/types';
 
 type Point = { date: string; tick: string; dateLabel: string; value: number | null };
 
 const CONFIG = { value: { label: 'Asleep', color: 'var(--ac)' } } satisfies ChartConfig;
 
 /** The range's nights as minutes asleep; a day without a session stays a gap. */
-function points(days: readonly DemoDay[]): Point[] {
+function points(days: readonly HealthDay[]): Point[] {
   return days.map((day) => ({
     date: day.date,
     tick: formatDayShort(day.date),
     dateLabel: formatDayLong(day.date),
-    value: minutesAsleep(day),
+    value: day.sleep.main?.asleep ?? null,
   }));
 }
 
 /** Nightly time asleep (main session, naps excluded) over the selected range. */
-export function SleepTrend({ days, windowEnd }: { days: readonly DemoDay[]; windowEnd: string }) {
+export function SleepTrend({ days, windowEnd }: { days: readonly HealthDay[]; windowEnd: string }) {
   const reduced = usePrefersReducedMotion();
   const data = points(days);
   const rangeLabel = `${days.length} days to ${formatDayShort(windowEnd)}`;

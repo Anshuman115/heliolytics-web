@@ -6,7 +6,7 @@ import { ActivityPreview, type ActivityPoint } from '@/components/charts/chart-p
 import { LazyChart } from '@/components/charts/lazy-chart';
 import { IconTile } from '@shared/components/icons/icon-tile';
 import { formatDayShort } from '@shared/lib/format';
-import { useDemoDataset } from '@shared/lib/store';
+import { useDemoDataset } from '@/lib/store';
 import { activeMinutesView } from '@/lib/views';
 import { CapabilityHeading } from './capability-heading';
 import { FeatureReveal } from './feature-reveal';

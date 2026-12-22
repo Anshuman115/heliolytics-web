@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nightVitalsView } from './night-vitals';
-import { ANCHOR, dayOf, okValue, post, pre, STRAP_OFF_INDEX } from './test-data';
+import { ANCHOR, dayOf, okValue, post, pre, STRAP_OFF_INDEX } from '@shared/lib/views/day/test-data';
 
 describe('nightVitalsView', () => {
   it('returns the night fields straight from the day', () => {

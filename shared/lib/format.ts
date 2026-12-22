@@ -4,7 +4,7 @@
  * Day keys are `YYYY-MM-DD`; timestamps are IST ISO strings read from the
  * string, so no time zone applies.
  */
-import { parseDay } from './demo';
+import { parseDay } from './dates';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;

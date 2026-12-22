@@ -3,8 +3,8 @@
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { DotDigits, dotSizeForFont } from '@shared/components/dots/dot-digits';
 import { Dot, type DotKind } from '@shared/components/dots/dot';
-import type { DemoDay, ReadinessVerdict } from '@shared/lib/demo';
-import { useDemoState } from '@shared/lib/store';
+import type { NumberStyle } from '@shared/lib/dashboard/context';
+import type { HealthDay, ReadinessVerdict } from '@shared/lib/health/types';
 import { formatDayLong } from '@shared/lib/format';
 import { BAND_LABEL, READINESS_STATUS } from './readiness-status';
 import { Value } from './value';
@@ -18,7 +18,7 @@ const VERDICT_ARROW: Record<ReadinessVerdict, typeof ArrowUpRight> = {
   Rest: ArrowDownRight,
 };
 
-function accessibleScore(day: DemoDay): string {
+function accessibleScore(day: HealthDay): string {
   const { readiness } = day;
   if (readiness.status === 'scored' && readiness.score !== null && readiness.band) {
     return `Readiness score: ${readiness.score} of 100, ${BAND_LABEL[readiness.band]}`;
@@ -27,8 +27,7 @@ function accessibleScore(day: DemoDay): string {
 }
 
 /** The recovery hero: score, band, verdict and baseline nights, or a labelled state with no score. */
-export function ReadinessHero({ day }: { day: DemoDay }) {
-  const numberStyle = useDemoState((state) => state.numberStyle);
+export function ReadinessHero({ day, numberStyle }: { day: HealthDay; numberStyle: NumberStyle }) {
   const { readiness } = day;
   const scored = readiness.status === 'scored' && readiness.score !== null;
   const VerdictArrow = readiness.verdict ? VERDICT_ARROW[readiness.verdict] : null;

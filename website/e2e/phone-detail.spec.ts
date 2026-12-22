@@ -133,7 +133,7 @@ test('the Recovery card opens Recovery for the shown day, with its score, contri
   await expect(panel.getByText(String(day.readiness.score), { exact: true }).first()).toBeVisible();
   await expect(panel.getByText(day.readiness.verdict!, { exact: true })).toBeVisible();
   await expect(panel.getByText(day.readiness.dailyRead, { exact: false })).toBeVisible();
-  for (const label of ['Contributors', 'HRV', 'Sleep', 'Resting HR', 'Load', '30-day baseline', 'Strap']) {
+  for (const label of ['Contributors', 'HRV', 'HRV balance', 'Resting HR', 'Sleep', 'Skin temp', 'Breathing', 'Load', '30-day baseline', 'Strap']) {
     await expect(panel.getByText(label, { exact: false }).first()).toBeVisible();
   }
 

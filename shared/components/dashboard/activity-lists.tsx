@@ -1,8 +1,11 @@
 'use client';
 
 import { ScrollArea } from '@shared/components/ui/scroll-area';
-import { type Movement, type Workout } from '@shared/lib/demo';
-import { clockAt, count, formatDayShort, formatDuration, minuteOf } from '@shared/lib/format';
+import { istStamp } from '@shared/lib/dates';
+import { clockTime, count, formatDayShort, formatDuration } from '@shared/lib/format';
+import type { ActivitySession } from '@shared/lib/health/types';
+
+const clockOf = (time: number) => clockTime(istStamp(time));
 
 function Meta({ label, value }: { label: string; value: string }) {
   return (
@@ -13,8 +16,58 @@ function Meta({ label, value }: { label: string; value: string }) {
   );
 }
 
+const HEART_RATES = [
+  { key: 'min', label: 'Min' },
+  { key: 'average', label: 'Avg' },
+  { key: 'max', label: 'Max' },
+] as const;
+
+function HeartRate({ heartRate }: { heartRate: ActivitySession['heartRate'] }) {
+  const unknown = HEART_RATES.every(({ key }) => heartRate[key] === null);
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-mut">
+      <span className="text-caption tracking-caps uppercase">Heart rate</span>
+      {unknown ? (
+        <span>Not recorded</span>
+      ) : (
+        <>
+          {HEART_RATES.map(({ key, label }) => {
+            const value = heartRate[key];
+            return (
+              <span key={key}>
+                {label} <span className="font-bold tabular-nums text-ink">{value === null ? 'n/a' : Math.round(value)}</span>
+              </span>
+            );
+          })}
+          <span>bpm</span>
+        </>
+      )}
+    </div>
+  );
+}
+
+function SessionItem({ session, gap }: { session: ActivitySession; gap: 'gap-2' | 'gap-3' }) {
+  const { minutes, calories, steps } = session;
+  return (
+    <li className={`flex flex-col ${gap} border-t border-line pt-3 first:border-t-0 first:pt-0`}>
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-title font-bold text-ink">{session.title}</span>
+        <span className="text-sm tabular-nums text-mut">
+          {clockOf(session.start)} – {clockOf(session.end)}
+        </span>
+      </div>
+      <div className="grid grid-cols-3 gap-3">
+        <Meta label="Duration" value={minutes === null ? 'n/a' : formatDuration(Math.round(minutes))} />
+        <Meta label="Calories" value={calories === null ? 'n/a' : `${count(Math.round(calories))} kcal`} />
+        <Meta label="Steps" value={steps === null ? 'n/a' : count(steps)} />
+      </div>
+      <HeartRate heartRate={session.heartRate} />
+    </li>
+  );
+}
+
 /** Recorded workouts for the selected day: time, duration, calories, steps and heart rate. */
-export function WorkoutList({ workouts, date }: { workouts: readonly Workout[]; date: string }) {
+export function WorkoutList({ workouts, date }: { workouts: readonly ActivitySession[]; date: string }) {
   return (
     <section aria-label="Recorded workouts" className="flex min-w-0 flex-col gap-3 rounded-card bg-card p-4 md:p-5">
       <div className="flex items-baseline justify-between gap-3">
@@ -31,35 +84,7 @@ export function WorkoutList({ workouts, date }: { workouts: readonly Workout[]; 
         <ScrollArea className="max-h-[24rem]">
           <ul aria-label="Recorded workouts" className="flex flex-col gap-3 pr-1">
             {workouts.map((workout) => (
-              <li
-                key={workout.id}
-                className="flex flex-col gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0"
-              >
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-title font-bold text-ink">{workout.sport}</span>
-                  <span className="text-sm tabular-nums text-mut">
-                    {clockAt(minuteOf(workout.start))} – {clockAt(minuteOf(workout.start) + workout.durationMin)}
-                  </span>
-                </div>
-                <div className="grid grid-cols-3 gap-3">
-                  <Meta label="Duration" value={formatDuration(workout.durationMin)} />
-                  <Meta label="Calories" value={`${count(workout.calories)} kcal`} />
-                  <Meta label="Steps" value={count(workout.steps)} />
-                </div>
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-mut">
-                  <span className="text-caption tracking-caps uppercase">Heart rate</span>
-                  <span>
-                    Min <span className="font-bold tabular-nums text-ink">{workout.hr.min}</span>
-                  </span>
-                  <span>
-                    Avg <span className="font-bold tabular-nums text-ink">{workout.hr.avg}</span>
-                  </span>
-                  <span>
-                    Max <span className="font-bold tabular-nums text-ink">{workout.hr.max}</span>
-                  </span>
-                  <span>bpm</span>
-                </div>
-              </li>
+              <SessionItem key={workout.id} session={workout} gap="gap-3" />
             ))}
           </ul>
         </ScrollArea>
@@ -72,7 +97,7 @@ export function WorkoutList({ workouts, date }: { workouts: readonly Workout[]; 
 }
 
 /** The strap's own Walk or Run detection, apart from recorded workouts: time, steps, calories and heart rate. */
-export function MovementList({ movement }: { movement: readonly Movement[] }) {
+export function MovementList({ movement }: { movement: readonly ActivitySession[] }) {
   return (
     <section aria-label="Automatic movement" className="flex min-w-0 flex-col gap-3 rounded-card bg-card p-4 md:p-5">
       <div className="flex items-baseline justify-between gap-3">
@@ -85,32 +110,7 @@ export function MovementList({ movement }: { movement: readonly Movement[] }) {
         <ScrollArea className="max-h-[24rem]">
           <ul aria-label="Automatic movement" className="flex flex-col gap-3 pr-1">
             {movement.map((item) => (
-              <li key={item.id} className="flex flex-col gap-2 border-t border-line pt-3 first:border-t-0 first:pt-0">
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-title font-bold text-ink">{item.kind}</span>
-                  <span className="text-sm tabular-nums text-mut">
-                    {clockAt(minuteOf(item.start))} – {clockAt(minuteOf(item.start) + item.durationMin)}
-                  </span>
-                </div>
-                <div className="grid grid-cols-3 gap-3">
-                  <Meta label="Duration" value={formatDuration(item.durationMin)} />
-                  <Meta label="Calories" value={`${count(item.calories)} kcal`} />
-                  <Meta label="Steps" value={count(item.steps)} />
-                </div>
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-mut">
-                  <span className="text-caption tracking-caps uppercase">Heart rate</span>
-                  <span>
-                    Min <span className="font-bold tabular-nums text-ink">{item.hr.min}</span>
-                  </span>
-                  <span>
-                    Avg <span className="font-bold tabular-nums text-ink">{item.hr.avg}</span>
-                  </span>
-                  <span>
-                    Max <span className="font-bold tabular-nums text-ink">{item.hr.max}</span>
-                  </span>
-                  <span>bpm</span>
-                </div>
-              </li>
+              <SessionItem key={item.id} session={item} gap="gap-2" />
             ))}
           </ul>
         </ScrollArea>

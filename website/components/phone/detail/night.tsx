@@ -2,7 +2,9 @@
 
 import { Moon, Pencil, Trash2 } from 'lucide-react';
 import { Hypnogram, stageTimeline } from '@shared/components/charts/hypnogram';
-import { dayAt, demoActions, minutesAsleep, useDemoDataset } from '@shared/lib/store';
+import { healthDay } from '@shared/lib/demo';
+import { demoActions, minutesAsleep, useDemoDataset } from '@/lib/store';
+import { dayAt } from '@shared/lib/dashboard/days';
 import { sleepScoreView } from '@/lib/views';
 import { clockTime, compactDuration, formatDayShort } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
@@ -40,12 +42,13 @@ export type NightScreenProps = { day: string; onBack: (() => void) | null };
 /** The Night screen: the score, the stage timeline and stages, signals, nap list and links. */
 export function NightScreen({ day, onBack }: NightScreenProps) {
   const dataset = useDemoDataset();
-  const record = dayAt(dataset, day);
+  const record = dayAt(dataset.days, day);
   const main = record?.sleep.main ?? null;
   const naps = record?.sleep.naps ?? [];
   const score = sleepScoreView(dataset, day);
   const asleep = record ? minutesAsleep(record) : null;
-  const timeline = main ? stageTimeline(main) : null;
+  const session = record ? healthDay(record).sleep.main : null;
+  const timeline = session ? stageTimeline(session) : null;
 
   const push = (id: string, params?: Record<string, string>) => demoActions.phonePush({ id, params });
 
@@ -120,9 +123,9 @@ export function NightScreen({ day, onBack }: NightScreenProps) {
         <SectionHead right={main ? <span className="text-caption text-mut">{clockTime(main.start)}</span> : undefined}>
           <Caption>Sleep cycle</Caption>
         </SectionHead>
-        {main && timeline ? (
+        {session && timeline ? (
           <>
-            <Hypnogram session={main} compact />
+            <Hypnogram session={session} compact />
             <div aria-hidden className="flex justify-between text-caption tabular-nums text-mut">
               {timeline.clocks.map((clock, index) => (
                 <span key={`${clock}-${index}`}>{clock}</span>

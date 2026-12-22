@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { Dot } from '@shared/components/dots/dot';
 import { Input } from '@/components/ui/input';
 import type { DemoDataset } from '@shared/lib/demo';
-import { demoActions } from '@shared/lib/store';
+import { demoActions } from '@/lib/store';
 import { allMetricsView, type AllMetricId, type AllMetricRow, type TrendMetricId } from '@/lib/views';
 import { formatDayLong } from '@shared/lib/format';
 import type { PhoneScreenDef } from '../screen-registry';

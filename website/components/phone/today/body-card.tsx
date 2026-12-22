@@ -3,7 +3,7 @@
 import type { DemoDataset } from '@shared/lib/demo';
 import { decimal, signed } from '@shared/lib/format';
 import { yourNormalView } from '@/lib/views';
-import { nightVitalsView } from '@shared/lib/views/day/night-vitals';
+import { nightVitalsView } from '@/lib/views/day/night-vitals';
 import { Caption } from '../chrome';
 
 export type BodyCardProps = {

@@ -16,7 +16,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import type { ChartConfig } from '@shared/components/ui/chart';
 import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
 import { stressZone, type StressZone } from '@shared/lib/demo';
-import { dayAt, demoActions, useDemoDataset } from '@shared/lib/store';
+import { demoActions, useDemoDataset } from '@/lib/store';
+import { dayAt } from '@shared/lib/dashboard/days';
 import { energyView, stressView } from '@/lib/views';
 import {
   clockAt,
@@ -129,7 +130,7 @@ export function StressScreen({ day, onBack }: StressScreenProps) {
   const dataset = useDemoDataset();
   const reduced = usePrefersReducedMotion();
   const [sheetOpen, setSheetOpen] = useState(false);
-  const record = dayAt(dataset, day);
+  const record = dayAt(dataset.days, day);
   const stress = stressView(dataset, day);
   const energy = energyView(dataset, day);
   const energyLevel = energy.status === 'ok' ? energy.value.now : null;

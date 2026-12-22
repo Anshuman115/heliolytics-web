@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { TransitionPanel } from '@/components/motion/transition-panel';
 import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
-import { dayAt, demoActions, useDemoDataset, useDemoState, type PhoneDirection } from '@shared/lib/store';
+import { demoActions, useDemoDataset, useDemoState, type PhoneDirection } from '@/lib/store';
+import { dayAt } from '@shared/lib/dashboard/days';
 import { PhoneNav } from './bottom-nav';
 import { ScreenBody as ScreenChrome, ScreenHeader } from './chrome';
 import { PhonePortalContext } from './phone-portal';
@@ -113,7 +114,7 @@ export function PhoneShell() {
     else if (id) demoActions.phonePush({ id });
   }, []);
 
-  const tone = toneForVerdict(dayAt(dataset, phone.day)?.readiness.verdict ?? null);
+  const tone = toneForVerdict(dayAt(dataset.days, phone.day)?.readiness.verdict ?? null);
   const screens: PhoneScreenDef[] = [rootScreenFor(phone.tab), ...phone.stack.map((route) => screenFor(route.id))];
   const depth = screens.length - 1;
 

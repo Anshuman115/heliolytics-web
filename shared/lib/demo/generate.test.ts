@@ -8,6 +8,7 @@ import {
   verdictFor,
 } from './index';
 import type { DemoDataset, ReadinessBand, ReadinessVerdict } from './index';
+import { CONTRIBUTOR_NAMES, type ContributorName } from '../health/types';
 
 const ANCHOR = '2026-12-20';
 const { pre, post } = buildDemo({ seed: DEMO_SEED, anchor: ANCHOR });
@@ -153,17 +154,21 @@ describe('per-day invariants', () => {
           expect(readiness.band).toBe(bandFor(score));
           expect(readiness.verdict).toBe(verdictFor(score));
           expect(readiness.baselineNights).toBeGreaterThanOrEqual(14);
-          expect(readiness.contributors.length).toBeGreaterThan(0);
+          expect(readiness.contributors.map((entry) => entry.name)).toEqual(CONTRIBUTOR_NAMES);
 
           let points = 0;
           let weight = 0;
           for (const contributor of readiness.contributors) {
-            expect(contributor.name.length).toBeGreaterThan(0);
+            if (contributor.value === null) {
+              expect(contributor.points).toBeNull();
+              continue;
+            }
             expect(contributor.value).not.toBeNaN();
-            expect(contributor.points).not.toBeNaN();
-            expect(['positive', 'neutral', 'negative']).toContain(contributor.effect);
-            points += contributor.points;
-            weight += contributor.weight;
+            expect(Number.isInteger(contributor.points)).toBe(true);
+            expect(contributor.points).toBeGreaterThanOrEqual(0);
+            expect(contributor.points!).toBeLessThanOrEqual(Math.ceil(100 * contributor.weight!));
+            points += contributor.points!;
+            weight += contributor.weight!;
           }
           expect(points).toBe(score);
           expect(weight).toBeCloseTo(1);
@@ -292,6 +297,45 @@ describe('per-day invariants', () => {
     }
     expect(post.days.some((day) => day.trimp !== day.workoutCalories)).toBe(true);
     expect(post.days.some((day) => day.pai !== day.trimp)).toBe(true);
+  });
+});
+
+describe('contributors', () => {
+  const scored = post.days.filter((day) => day.readiness.status === 'scored');
+  const of = (day: (typeof post.days)[number], name: ContributorName) =>
+    day.readiness.contributors.find((entry) => entry.name === name)!;
+
+  it('judge each difference from usual by the backend thresholds', () => {
+    for (const day of scored) {
+      for (const entry of day.readiness.contributors) {
+        if (entry.name === 'sleep' || entry.name === 'load') expect(entry.effect).toBeNull();
+        else if (entry.effect === 'helping') {
+          const better = entry.name === 'sleeping_hr' || entry.name === 'resp_rate' ? -entry.delta! : entry.delta!;
+          expect(better).toBeGreaterThan(0);
+          expect(entry.name).not.toBe('skin_temp');
+        }
+      }
+    }
+  });
+
+  it('show the same numbers as the rest of the day', () => {
+    for (const day of scored) {
+      expect(of(day, 'hrv').value).toBe(day.hrv);
+      expect(of(day, 'resp_rate').value).toBe(day.respiration);
+      expect(of(day, 'skin_temp').value).toBe(day.skinTemperature.value);
+      expect(of(day, 'skin_temp').delta).toBe(day.skinTemperature.deviation);
+      const before = post.days[post.days.indexOf(day) - 1]!;
+      expect(of(day, 'load').value).toBe(before.trimp);
+    }
+  });
+
+  it('move the usual value slowly from day to day', () => {
+    for (const name of ['hrv', 'sleeping_hr', 'resp_rate', 'skin_temp'] as const) {
+      const usual = scored.map((day) => of(day, name).value! - of(day, name).delta!);
+      for (let index = 1; index < usual.length; index += 1) {
+        expect(Math.abs(usual[index]! - usual[index - 1]!)).toBeLessThanOrEqual(1.5);
+      }
+    }
   });
 });
 

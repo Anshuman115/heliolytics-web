@@ -4,15 +4,15 @@ import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
 import { ChartFrame, frameAxis, frameTooltip } from '@shared/components/charts/chart-frame';
 import type { ChartConfig } from '@shared/components/ui/chart';
-import type { DemoDay } from '@shared/lib/demo';
 import { formatDayLong, formatDayShort } from '@shared/lib/format';
+import type { HealthDay } from '@shared/lib/health/types';
 
 type Point = { date: string; tick: string; dateLabel: string; value: number | null };
 
 const READINESS_CONFIG = { value: { label: 'Readiness', color: 'var(--ac)' } } satisfies ChartConfig;
 const STEPS_CONFIG = { value: { label: 'Steps', color: 'var(--dg)' } } satisfies ChartConfig;
 
-function points(days: readonly DemoDay[], pick: (day: DemoDay) => number | null): Point[] {
+function points(days: readonly HealthDay[], pick: (day: HealthDay) => number | null): Point[] {
   return days.map((day) => ({
     date: day.date,
     tick: formatDayShort(day.date),
@@ -30,7 +30,7 @@ function summarise(name: string, unit: string, data: readonly Point[], rangeLabe
 }
 
 /** Readiness line and steps bars over the selected window. */
-export function OverviewCharts({ days, windowEnd }: { days: readonly DemoDay[]; windowEnd: string }) {
+export function OverviewCharts({ days, windowEnd }: { days: readonly HealthDay[]; windowEnd: string }) {
   const reduced = usePrefersReducedMotion();
   const readiness = points(days, (day) => day.readiness.score);
   const steps = points(days, (day) => day.steps);

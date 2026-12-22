@@ -5,9 +5,10 @@ import { ChartCard } from '@shared/components/charts/chart-card';
 import { HeartPreview, type BandTrendPoint } from '@/components/charts/chart-preview';
 import { LazyChart } from '@/components/charts/lazy-chart';
 import { formatDayLong, formatDayShort } from '@shared/lib/format';
-import { rangeDays, useDemoDataset } from '@shared/lib/store';
+import { useDemoDataset } from '@/lib/store';
+import { rangeDays } from '@shared/lib/dashboard/days';
 import { seriesRange, yourNormalView, type YourNormalZone } from '@/lib/views';
-import { nightVitalsView, type NightVitals } from '@shared/lib/views/day/night-vitals';
+import { nightVitalsView, type NightVitals } from '@/lib/views/day/night-vitals';
 import { CapabilityHeading } from './capability-heading';
 import { FeatureReveal } from './feature-reveal';
 
@@ -29,7 +30,7 @@ export function HeartSection() {
   const dataset = useDemoDataset();
   const end = dataset.anchor;
 
-  const points: HrvPoint[] = rangeDays(dataset, end, WINDOW).map((day) => {
+  const points: HrvPoint[] = rangeDays(dataset.days, end, WINDOW).map((day) => {
     const view = yourNormalView(dataset, day.date);
     const signal = view.status === 'ok' ? view.value.signals.find((entry) => entry.id === 'hrv') : undefined;
     const band =
@@ -46,7 +47,7 @@ export function HeartSection() {
 
   const latest = [...points].reverse().find((point) => point.value !== null && point.band !== null);
   let vitals: NightVitals | null = null;
-  for (const day of rangeDays(dataset, end, 14).reverse()) {
+  for (const day of rangeDays(dataset.days, end, 14).reverse()) {
     const view = nightVitalsView(dataset, day.date);
     if (view.status === 'ok') {
       vitals = view.value;

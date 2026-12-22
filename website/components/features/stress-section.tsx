@@ -15,9 +15,10 @@ import { LazyChart } from '@/components/charts/lazy-chart';
 import { formatDayLong, formatDayShort } from '@shared/lib/format';
 import { MagicCard } from '@/components/effects/magic-card';
 import { IconTile } from '@shared/components/icons/icon-tile';
-import { rangeDays, useDemoDataset } from '@shared/lib/store';
+import { useDemoDataset } from '@/lib/store';
+import { rangeDays } from '@shared/lib/dashboard/days';
 import { stressView, type StressDay } from '@/lib/views';
-import { nightVitalsView, type NightVitals } from '@shared/lib/views/day/night-vitals';
+import { nightVitalsView, type NightVitals } from '@/lib/views/day/night-vitals';
 import { CapabilityHeading } from './capability-heading';
 import { FeatureReveal } from './feature-reveal';
 
@@ -29,7 +30,7 @@ export function StressSection() {
   const dataset = useDemoDataset();
 
   let stress: { date: string; value: StressDay } | null = null;
-  for (const day of rangeDays(dataset, dataset.anchor, 7).reverse()) {
+  for (const day of rangeDays(dataset.days, dataset.anchor, 7).reverse()) {
     const view = stressView(dataset, day.date);
     if (view.status === 'ok') {
       stress = { date: day.date, value: view.value };
@@ -38,7 +39,7 @@ export function StressSection() {
   }
 
   let vitals: { date: string; value: NightVitals } | null = null;
-  for (const day of rangeDays(dataset, dataset.anchor, 14).reverse()) {
+  for (const day of rangeDays(dataset.days, dataset.anchor, 14).reverse()) {
     const view = nightVitalsView(dataset, day.date);
     if (view.status === 'ok') {
       vitals = { date: day.date, value: view.value };

@@ -10,7 +10,8 @@ import { Dot, type DotKind } from '@shared/components/dots/dot';
 import { ThirtyDots, type ThirtyDotsDay } from '@shared/components/dots/thirty-dots';
 import { MagicCard } from '@/components/effects/magic-card';
 import { addDays, type DemoDay, type Readiness, type ReadinessVerdict } from '@shared/lib/demo';
-import { useDemoDataset, windowDays } from '@shared/lib/store';
+import { useDemoDataset } from '@/lib/store';
+import { windowDays } from '@shared/lib/dashboard/days';
 import { CapabilityHeading } from './capability-heading';
 import { FeatureReveal } from './feature-reveal';
 
@@ -42,7 +43,7 @@ export function ReadinessSection() {
   const dataset = useDemoDataset();
   const [picked, setPicked] = useState<string | null>(null);
 
-  const days = windowDays(dataset, dataset.anchor, DOT_COUNT);
+  const days = windowDays(dataset.days, dataset.anchor, DOT_COUNT);
   const fallback =
     [...days].reverse().find((day) => day?.readiness.status === 'scored')?.date ?? dataset.anchor;
   const date = picked && days.some((day) => day?.date === picked) ? picked : fallback;

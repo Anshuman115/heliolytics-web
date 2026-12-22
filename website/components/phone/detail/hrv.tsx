@@ -8,9 +8,10 @@ import { Dot, type DotKind } from '@shared/components/dots/dot';
 import type { ChartConfig } from '@shared/components/ui/chart';
 import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
 import { addDays, type DemoDataset } from '@shared/lib/demo';
-import { dayAt, demoActions, useDemoDataset } from '@shared/lib/store';
+import { demoActions, useDemoDataset } from '@/lib/store';
+import { dayAt } from '@shared/lib/dashboard/days';
 import { sleepScoreView, trendsView, yourNormalView } from '@/lib/views';
-import { nightVitalsView } from '@shared/lib/views/day/night-vitals';
+import { nightVitalsView } from '@/lib/views/day/night-vitals';
 import { formatDayLong, formatDayShort } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { Caption, Card, DetailFrame, EmptyBox } from './common';
@@ -34,7 +35,7 @@ type RelatedRow = {
 function stripDays(dataset: DemoDataset): StripDay[] {
   return Array.from({ length: 7 }, (_, offset) => {
     const date = addDays(dataset.anchor, offset - 6);
-    const record = dayAt(dataset, date);
+    const record = dayAt(dataset.days, date);
     const readiness = record?.readiness;
     const kind: DotKind =
       readiness?.band ?? (readiness?.status === 'pending' ? 'pending' : readiness ? 'empty' : 'empty');
@@ -106,7 +107,7 @@ export function HrvScreen({ day, onBack }: HrvScreenProps) {
   const [selected, setSelected] = useState(day);
   const days = stripDays(dataset);
   const latest = dataset.anchor;
-  const record = dayAt(dataset, selected);
+  const record = dayAt(dataset.days, selected);
   const reading = record?.hrv ?? null;
   const normal = yourNormalView(dataset, selected);
   const signal = normal.status === 'ok' ? normal.value.signals.find((entry) => entry.id === 'hrv') : undefined;

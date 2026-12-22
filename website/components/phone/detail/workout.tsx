@@ -6,7 +6,8 @@ import { ChartFrame, frameAxis, frameTooltip } from '@shared/components/charts/c
 import type { ChartConfig } from '@shared/components/ui/chart';
 import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
 import type { DemoDataset, DemoDay, Movement, Workout } from '@shared/lib/demo';
-import { dayAt, demoActions, useDemoDataset } from '@shared/lib/store';
+import { demoActions, useDemoDataset } from '@/lib/store';
+import { dayAt } from '@shared/lib/dashboard/days';
 import { workoutZonesView } from '@/lib/views';
 import { clockAt, clockTime, count, formatDayLong, minuteOf } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
@@ -31,7 +32,7 @@ function findActivity(dataset: DemoDataset, day: string, id?: string): Found | n
     }
     return null;
   }
-  const record = dayAt(dataset, day);
+  const record = dayAt(dataset.days, day);
   if (!record) return null;
   let newest: Workout | null = null;
   for (const workout of record.workouts) {

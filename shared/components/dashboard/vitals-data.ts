@@ -1,8 +1,9 @@
-import type { CompactSeries, DemoDay } from '@shared/lib/demo';
-import { clockAt, formatDayLong, formatDayShort, minuteOf } from '@shared/lib/format';
+import { istDayStart } from '@shared/lib/dates';
+import { clockAt, formatDayLong, formatDayShort } from '@shared/lib/format';
+import type { HealthDay, Sample } from '@shared/lib/health/types';
 
-/** An offset point of a compact series, placed on the clock: `minute` is minutes after midnight. */
-export type ClockPoint = { minute: number; clock: string; value: number };
+/** A sample placed on the clock: `minute` is minutes after the day's IST midnight. A null value is a break. */
+export type ClockPoint = { minute: number; clock: string; value: number | null };
 
 /** A day in a range chart; a null value is a gap that must stay visible. */
 export type RangePoint = {
@@ -14,23 +15,37 @@ export type RangePoint = {
   note?: string;
 };
 
-/** A compact series as clock points, keeping every sample. */
-export function clockPoints(series: CompactSeries): ClockPoint[] {
-  const start = minuteOf(series.start);
+/** Samples further apart than this are not joined. */
+const BREAK_MIN = 30;
+
+/** A day's samples at their real times, with a null point wherever the line breaks. */
+export function clockPoints(date: string, samples: readonly Sample[]): ClockPoint[] {
+  const midnight = istDayStart(date);
   const points: ClockPoint[] = [];
-  series.offsets.forEach((offset, index) => {
-    const value = series.values[index];
-    if (value === undefined) return;
-    const minute = start + offset;
+  let previous: number | null = null;
+  for (const { time, value } of samples) {
+    const minute = (time - midnight) / 60_000;
+    if (previous !== null && minute - previous > BREAK_MIN) {
+      const middle = (previous + minute) / 2;
+      points.push({ minute: middle, clock: clockAt(middle), value: null });
+    }
     points.push({ minute, clock: clockAt(minute), value });
-  });
+    previous = minute;
+  }
   return points;
+}
+
+/** True for a sample with no neighbour to draw a line to. */
+export function isLone(points: readonly ClockPoint[], index: number): boolean {
+  return (
+    points[index]?.value != null && points[index - 1]?.value == null && points[index + 1]?.value == null
+  );
 }
 
 /** One point per day for a range chart; the day's own value or a gap. */
 export function rangeSeries(
-  days: readonly DemoDay[],
-  pick: (day: DemoDay) => { value: number | null; note?: string },
+  days: readonly HealthDay[],
+  pick: (day: HealthDay) => { value: number | null; note?: string },
 ): RangePoint[] {
   return days.map((day) => {
     const { value, note } = pick(day);
@@ -57,6 +72,11 @@ export function axisTicks(values: readonly (number | null)[], step: number): num
   return Array.from({ length: Math.round((top - lo) / step) + 1 }, (_, index) => lo + index * step);
 }
 
+/** A value to the given decimals, as a number; a missing one stays null. */
+export function rounded(value: number | null, digits = 0): number | null {
+  return value === null ? null : Number(value.toFixed(digits));
+}
+
 /** `2 samples`, `1 sample`, `0 samples`. */
 export function sampleWord(samples: number): string {
   return `${samples} ${samples === 1 ? 'sample' : 'samples'}`;
@@ -69,7 +89,7 @@ export function formatDeviation(deviation: number): string {
 }
 
 /** `30 days to 20 Dec` for descriptions and summaries. */
-export function rangeLabel(days: readonly DemoDay[], windowEnd: string): string {
+export function rangeLabel(days: readonly HealthDay[], windowEnd: string): string {
   return `${days.length} days to ${formatDayShort(windowEnd)}`;
 }
 

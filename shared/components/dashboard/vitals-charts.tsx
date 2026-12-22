@@ -4,21 +4,38 @@ import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion'
 import { Area, AreaChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
 import { ChartFrame, frameAxis, frameTooltip } from '@shared/components/charts/chart-frame';
 import type { ChartConfig } from '@shared/components/ui/chart';
-import type { DemoDay } from '@shared/lib/demo';
 import { clockAt, formatDayLong } from '@shared/lib/format';
+import type { HealthDay } from '@shared/lib/health/types';
 import { cn } from '@shared/lib/utils';
 import {
   axisTicks,
   clockPoints,
   formatDeviation,
+  isLone,
   rangeLabel,
   rangeSeries,
+  rounded,
   seriesSummary,
+  type ClockPoint,
   type RangePoint,
 } from './vitals-data';
 
 const HEART_RATE_CONFIG = { bpm: { label: 'Heart rate', color: 'var(--ac)' } } satisfies ChartConfig;
 const SKIN_CONFIG = { temp: { label: 'Skin temperature', color: 'var(--ac)' } } satisfies ChartConfig;
+
+/** A dot for each sample that no line reaches; none when the series has no break. */
+function loneDots(points: readonly ClockPoint[], color: string) {
+  if (!points.some((_, index) => isLone(points, index))) return false;
+  return function LoneDot({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) {
+    return index !== undefined && isLone(points, index) ? (
+      <circle key={index} cx={cx} cy={cy} r={2} fill={color} />
+    ) : (
+      <g key={index} />
+    );
+  };
+}
+
+const known = (points: readonly ClockPoint[]) => points.flatMap((point) => point.value ?? []);
 
 /** A titled card for a day or range that has nothing to plot. */
 function ChartNotice({ title, text, className }: { title: string; text: string; className?: string }) {
@@ -83,10 +100,11 @@ function SeriesChart({
   );
 }
 
-/** The selected day's heart rate: 288 five-minute samples, or a labelled state with none. */
-export function VitalsHeartRate({ day }: { day: DemoDay }) {
+/** The selected day's heart rate samples, or a labelled state with none. */
+export function VitalsHeartRate({ day }: { day: HealthDay }) {
   const reduced = usePrefersReducedMotion();
-  if (!day.heartRate) {
+  const samples = day.heartRate;
+  if (!samples?.length) {
     return (
       <ChartNotice
         title="Heart rate"
@@ -94,18 +112,19 @@ export function VitalsHeartRate({ day }: { day: DemoDay }) {
       />
     );
   }
-  const points = clockPoints(day.heartRate);
-  const values = points.map((point) => point.value);
+  const points = clockPoints(day.date, samples);
+  const values = known(points);
   const min = Math.min(...values);
   const max = Math.max(...values);
   const ticks = axisTicks(values, 10) ?? [40, 60, 80, 100];
-  const description = `Five-minute samples on ${formatDayLong(day.date)}`;
+  const description = `Samples on ${formatDayLong(day.date)}`;
+  const lastMinute = Math.max(1435, points.at(-1)!.minute);
 
   return (
     <ChartFrame
       title="Heart rate"
       description={description}
-      summary={`Heart rate on ${formatDayLong(day.date)}: ${points.length} five-minute samples from ${min} to ${max} bpm.`}
+      summary={`Heart rate on ${formatDayLong(day.date)}: from ${min} to ${max} bpm.`}
       config={HEART_RATE_CONFIG}
       chartClassName="h-44 md:h-52"
     >
@@ -114,7 +133,7 @@ export function VitalsHeartRate({ day }: { day: DemoDay }) {
         <XAxis
           dataKey="minute"
           type="number"
-          domain={[0, 1435]}
+          domain={[0, lastMinute]}
           ticks={[0, 360, 720, 1080, 1435]}
           tickFormatter={(minute: number) => clockAt(minute)}
           {...frameAxis}
@@ -129,7 +148,7 @@ export function VitalsHeartRate({ day }: { day: DemoDay }) {
           strokeWidth={2}
           fill="var(--color-bpm)"
           fillOpacity={0.16}
-          dot={false}
+          dot={loneDots(points, 'var(--color-bpm)')}
           activeDot={{ r: 3 }}
           isAnimationActive={!reduced}
         />
@@ -139,14 +158,14 @@ export function VitalsHeartRate({ day }: { day: DemoDay }) {
 }
 
 /** HRV, stress, respiration and SpO2 over the selected window, gaps included. */
-export function VitalsSeriesCharts({ days, windowEnd }: { days: readonly DemoDay[]; windowEnd: string }) {
+export function VitalsSeriesCharts({ days, windowEnd }: { days: readonly HealthDay[]; windowEnd: string }) {
   const label = rangeLabel(days, windowEnd);
-  const hrv = rangeSeries(days, (day) => ({ value: day.hrv }));
-  const stress = rangeSeries(days, (day) => ({ value: day.stress?.average ?? null }));
-  const respiration = rangeSeries(days, (day) => ({ value: day.respiration }));
+  const hrv = rangeSeries(days, (day) => ({ value: rounded(day.hrv) }));
+  const stress = rangeSeries(days, (day) => ({ value: rounded(day.stress) }));
+  const respiration = rangeSeries(days, (day) => ({ value: rounded(day.respiration, 1) }));
   const spo2 = rangeSeries(days, (day) => ({
-    value: day.spo2.value,
-    note: day.spo2.samples > 0 ? `${day.spo2.samples} samples` : undefined,
+    value: rounded(day.spo2.value),
+    note: day.spo2.samples ? `${day.spo2.samples} samples` : undefined,
   }));
 
   return (
@@ -160,11 +179,12 @@ export function VitalsSeriesCharts({ days, windowEnd }: { days: readonly DemoDay
 }
 
 /** The selected night's skin temperature; the card states its deviation from normal. */
-export function VitalsSkinTemperature({ day }: { day: DemoDay }) {
+export function VitalsSkinTemperature({ day }: { day: HealthDay }) {
   const reduced = usePrefersReducedMotion();
-  const series = day.skinTemperatureSeries;
-  const { value, deviation } = day.skinTemperature;
-  if (!series) {
+  const samples = day.skinTemperatureSamples;
+  const value = rounded(day.skinTemperature.value, 1);
+  const { deviation } = day.skinTemperature;
+  if (!samples?.length) {
     return (
       <ChartNotice
         title="Skin temperature"
@@ -172,8 +192,8 @@ export function VitalsSkinTemperature({ day }: { day: DemoDay }) {
       />
     );
   }
-  const points = clockPoints(series);
-  const values = points.map((point) => point.value);
+  const points = clockPoints(day.date, samples);
+  const values = known(points);
   const min = Math.min(...values);
   const max = Math.max(...values);
   const firstMinute = points[0]?.minute ?? 0;
@@ -190,7 +210,7 @@ export function VitalsSkinTemperature({ day }: { day: DemoDay }) {
     <ChartFrame
       title="Skin temperature"
       description={description}
-      summary={`Skin temperature on ${formatDayLong(day.date)}: ${points.length} overnight samples from ${min} to ${max} °C, ${deviationText}.`}
+      summary={`Skin temperature on ${formatDayLong(day.date)}: ${values.length} overnight samples from ${min} to ${max} °C, ${deviationText}.`}
       config={SKIN_CONFIG}
       chartClassName="h-40"
     >
@@ -219,7 +239,7 @@ export function VitalsSkinTemperature({ day }: { day: DemoDay }) {
           type="monotone"
           stroke="var(--color-temp)"
           strokeWidth={2}
-          dot={false}
+          dot={loneDots(points, 'var(--color-temp)')}
           activeDot={{ r: 3 }}
           isAnimationActive={!reduced}
         />

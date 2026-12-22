@@ -1,6 +1,6 @@
 'use client';
 
-import { useDemoState } from '@shared/lib/store';
+import { useDemoState } from '@/lib/store';
 import type { PhoneScreenDef } from '../screen-registry';
 import { InProgressScreen } from '../screen-frame';
 import { BodyScreen } from '../detail/body';

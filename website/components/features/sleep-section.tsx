@@ -5,12 +5,14 @@ import { Moon } from 'lucide-react';
 import { ChartCard } from '@shared/components/charts/chart-card';
 import { SleepPreview, type TrendPoint } from '@/components/charts/chart-preview';
 import { Hypnogram } from '@shared/components/charts/hypnogram';
+import { healthDay } from '@shared/lib/demo';
 import { LazyChart } from '@/components/charts/lazy-chart';
 import { formatDayLong, formatDayShort, formatDuration } from '@shared/lib/format';
 import { DotPattern } from '@/components/effects/dot-pattern';
 import { MagicCard } from '@/components/effects/magic-card';
 import type { SleepStages } from '@shared/lib/demo';
-import { rangeDays, useDemoDataset } from '@shared/lib/store';
+import { useDemoDataset } from '@/lib/store';
+import { rangeDays } from '@shared/lib/dashboard/days';
 import { trendsView } from '@/lib/views';
 import { cn } from '@shared/lib/utils';
 import { CapabilityHeading } from './capability-heading';
@@ -33,7 +35,7 @@ export function SleepSection() {
   const dataset = useDemoDataset();
   const [picked, setPicked] = useState<string | null>(null);
 
-  const nights = rangeDays(dataset, dataset.anchor, NIGHTS).filter((day) => day.sleep.main !== null);
+  const nights = rangeDays(dataset.days, dataset.anchor, NIGHTS).filter((day) => day.sleep.main !== null);
   const date = nights.find((night) => night.date === picked)?.date ?? nights.at(-1)?.date;
   const night = nights.find((entry) => entry.date === date);
   const session = night?.sleep.main ?? null;
@@ -64,7 +66,7 @@ export function SleepSection() {
           <MagicCard className="rounded-card bg-card p-5 [--background:var(--card)]">
             <DotPattern width={18} height={18} cr={1} className="text-line/60" />
             <div className="relative z-10 flex flex-col gap-4">
-              {session && date ? (
+              {night && session && date ? (
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <span className="text-caption font-medium tracking-caps text-mut uppercase">Night timeline</span>
@@ -90,7 +92,7 @@ export function SleepSection() {
                   </div>
 
                   <div role="region" aria-label={`Night timeline for ${formatDayLong(date)}`} className="rounded-md bg-bg/60 p-3">
-                    <Hypnogram session={session} />
+                    <Hypnogram session={healthDay(night).sleep.main!} />
                   </div>
 
                   <ul aria-label="Stage totals" className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-mut">
@@ -104,7 +106,7 @@ export function SleepSection() {
                   </ul>
                   <p className="text-sm text-mut">
                     {formatDuration(session.timeInBed)} in bed · {session.efficiency}% efficiency
-                    {night && night.sleep.naps.length > 0
+                    {night.sleep.naps.length > 0
                       ? ` · ${night.sleep.naps.length} nap${night.sleep.naps.length === 1 ? '' : 's'}`
                       : ''}
                   </p>

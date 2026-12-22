@@ -1,9 +1,11 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import type { DemoDay } from '@shared/lib/demo';
-import type { OverviewAverages } from '@shared/lib/store';
+import type { LoadState } from '@shared/lib/dashboard/context';
+import type { OverviewAverages } from '@shared/lib/dashboard/days';
 import { formatDayShort, splitMinutes } from '@shared/lib/format';
+import type { HealthDay } from '@shared/lib/health/types';
+import { Loadable } from './loadable';
 import { Value } from './value';
 
 function Stat({ label, spoken, children }: { label: string; spoken: string; children: ReactNode }) {
@@ -30,7 +32,19 @@ function Measure({ label, value, unit }: { label: string; value: number | null; 
 }
 
 /** Averages over the selected range, then the selected day's PAI, TRIMP and workout calories. */
-export function StatGrid({ averages, day, range, windowEnd }: { averages: OverviewAverages; day: DemoDay; range: number; windowEnd: string }) {
+export function StatGrid({
+  averages,
+  sleepLoad,
+  day,
+  range,
+  windowEnd,
+}: {
+  averages: OverviewAverages;
+  sleepLoad: LoadState;
+  day: HealthDay;
+  range: number;
+  windowEnd: string;
+}) {
   const sleep = averages.sleepMinutes === null ? null : splitMinutes(averages.sleepMinutes);
   return (
     <div className="flex flex-col gap-3">
@@ -40,6 +54,7 @@ export function StatGrid({ averages, day, range, windowEnd }: { averages: Overvi
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Measure label="Avg steps" value={averages.steps} unit="/ day" />
         <Measure label="Avg readiness" value={averages.readiness} unit="of 100" />
+        <Loadable state={sleepLoad} className="min-h-24">
         <Stat label="Avg sleep" spoken={sleep ? `${sleep.hours} h ${sleep.minutes} min` : 'n/a'}>
           {sleep ? (
             <>
@@ -52,13 +67,14 @@ export function StatGrid({ averages, day, range, windowEnd }: { averages: Overvi
             <Value value={null} />
           )}
         </Stat>
+        </Loadable>
         <Measure label="Avg stress" value={averages.stress} unit="of 100" />
       </div>
 
       <h3 className="mt-2 text-caption font-medium tracking-caps text-mut uppercase">Selected day · {formatDayShort(day.date)}</h3>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Measure label="PAI" value={day.pai} unit="pts" />
-        <Measure label="Training load" value={day.trimp} unit="TRIMP" />
+        <Measure label="Training load" value={day.trainingLoad === null ? null : Math.round(day.trainingLoad)} unit="TRIMP" />
         <Measure label="Workout calories" value={day.workoutCalories} unit="kcal" />
       </div>
       <p className="text-sm text-mut">

@@ -1,5 +1,6 @@
-import { SYNC_KINDS, type DemoDataset, type SyncState } from '@shared/lib/demo';
-import { isSyncRunning } from '@shared/lib/store/sync-driver';
+import { type DemoDataset } from '@shared/lib/demo';
+import { SYNC_KINDS, type SyncState } from '@/lib/demo/sync';
+import { isSyncRunning } from '@/lib/store/sync-driver';
 
 /** The demo strap's name and MAC suffix, as the app writes it on the battery card. */
 export const STRAP_LABEL = 'HELIO ..A3F2';

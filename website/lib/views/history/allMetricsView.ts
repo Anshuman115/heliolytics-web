@@ -19,7 +19,7 @@ import {
   recoveryTimeView,
   sleepScoreView,
 } from '../day';
-import { nightVitalsView } from '@shared/lib/views/day/night-vitals';
+import { nightVitalsView } from '@/lib/views/day/night-vitals';
 import type { DemoDataset, DemoDay } from '@shared/lib/demo/types';
 import type { ViewResult } from '@shared/lib/views/types';
 import type { MetricBand } from './types';

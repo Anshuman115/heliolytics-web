@@ -66,7 +66,7 @@ export function asleepMinutes(session: SleepSession): number {
  */
 export function restingHeartRate(day: DemoDay): number | null {
   const contributor = day.readiness.contributors.find((entry) => entry.name === 'sleeping_hr');
-  if (contributor) return Math.round(contributor.value);
+  if (contributor && contributor.value !== null) return Math.round(contributor.value);
   const values = day.heartRate?.values;
   if (!values || values.length === 0) return null;
   let lowest = values[0] ?? 0;

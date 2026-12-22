@@ -11,7 +11,8 @@ import {
 } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import type { DemoDataset } from '@shared/lib/demo';
-import { dayAt, demoActions, useDemoDataset, windowDays } from '@shared/lib/store';
+import { demoActions, useDemoDataset } from '@/lib/store';
+import { dayAt, windowDays } from '@shared/lib/dashboard/days';
 import { loadView, trendsView } from '@/lib/views';
 import { clockTime, count, decimal, formatDayLong, formatDayShort } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
@@ -36,7 +37,7 @@ function barHeight(value: number | null, max: number, min: number, top: number):
 
 /** The 30-bar comparison behind the load: the window ending on this day, this day lit. */
 function LoadBars({ dataset, day }: { dataset: DemoDataset; day: string }) {
-  const values = windowDays(dataset, day, 30).map((entry) => entry?.trimp ?? null);
+  const values = windowDays(dataset.days, day, 30).map((entry) => entry?.trimp ?? null);
   const max = Math.max(1, ...values.map((value) => value ?? 0));
   return (
     <div aria-hidden className="flex h-10 items-end justify-between">
@@ -152,7 +153,7 @@ export function DayScreen({ day, onBack }: DayScreenProps) {
   const dataset = useDemoDataset();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [period, setPeriod] = useState<Period>('week');
-  const record = dayAt(dataset, day);
+  const record = dayAt(dataset.days, day);
   const tone = toneOf(dataset, day);
   const latest = dataset.anchor;
 

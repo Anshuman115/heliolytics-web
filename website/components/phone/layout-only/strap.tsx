@@ -18,7 +18,7 @@ import {
 import { Input } from '@/components/ui/input';
 
 import { batteryView, wearView } from '@/lib/views';
-import { demoActions, useDemoDataset, useDemoState } from '@shared/lib/store';
+import { demoActions, useDemoDataset, useDemoState } from '@/lib/store';
 
 import {
   Caption,

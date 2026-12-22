@@ -4,28 +4,33 @@ import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { ChartFrame, frameAxis, frameTooltip } from '@shared/components/charts/chart-frame';
 import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
 import type { ChartConfig } from '@shared/components/ui/chart';
-import type { DemoDay } from '@shared/lib/demo';
 import { formatDayLong, formatDayShort } from '@shared/lib/format';
+import type { HealthDay } from '@shared/lib/health/types';
 
 type Point = { date: string; tick: string; dateLabel: string; value: number | null };
 
 const CONFIG = { value: { label: 'Workout', color: 'var(--ac)' } } satisfies ChartConfig;
 
-/** Recorded workout minutes a day; a day without a record stays a gap, a workout-free day is 0. */
-function points(days: readonly DemoDay[]): Point[] {
+/** Minutes of a day's workouts; null for an unrecorded day or a workout of unknown length, 0 without workouts. */
+function workoutMinutes(day: HealthDay): number | null {
+  if (!day.recorded) return null;
+  return day.workouts.reduce<number | null>(
+    (sum, workout) => (sum === null || workout.minutes === null ? null : sum + workout.minutes),
+    0,
+  );
+}
+
+function points(days: readonly HealthDay[]): Point[] {
   return days.map((day) => ({
     date: day.date,
     tick: formatDayShort(day.date),
     dateLabel: formatDayLong(day.date),
-    value:
-      day.steps === null && day.sleep.main === null
-        ? null
-        : day.workouts.reduce((sum, workout) => sum + workout.durationMin, 0),
+    value: workoutMinutes(day),
   }));
 }
 
 /** Recorded workout duration only; automatic movement and daily burn are not charted here. */
-export function ActivityChart({ days, windowEnd }: { days: readonly DemoDay[]; windowEnd: string }) {
+export function ActivityChart({ days, windowEnd }: { days: readonly HealthDay[]; windowEnd: string }) {
   const reduced = usePrefersReducedMotion();
   const data = points(days);
   const rangeLabel = `${days.length} days to ${formatDayShort(windowEnd)}`;

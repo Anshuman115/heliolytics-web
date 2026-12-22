@@ -1,4 +1,5 @@
-import { addDays, isoAt } from './dates';
+import { addDays, isoAt } from '../dates';
+import { BALANCE_DAYS, scoredNight, usualFor, vitalsFor, type History, type Noise } from './readiness';
 import { hashSeed, mulberry32 } from './rng';
 import {
   bandFor,
@@ -6,7 +7,8 @@ import {
   MIN_SPO2_SAMPLES,
   sleepEfficiency,
   verdictFor,
-} from './rules';
+} from '../health/rules';
+import { demoSleepScore } from './sleep-score';
 import type {
   CompactSeries,
   DemoCoverage,
@@ -14,8 +16,6 @@ import type {
   DemoDay,
   Movement,
   Readiness,
-  ReadinessContributor,
-  ReadinessContributorEffect,
   ReadinessStatus,
   ReadinessVerdict,
   SkinTemperature,
@@ -51,9 +51,6 @@ const TRUNCATED_NIGHT_INDEX = 188;
 
 const SPORTS = ['Run', 'Ride', 'Swim', 'Strength', 'Hike', 'Yoga'] as const;
 const STEP_SPORTS: Record<string, true> = { Run: true, Hike: true };
-
-const CONTRIBUTOR_NAMES = ['hrv', 'sleep', 'sleeping_hr', 'load'] as const;
-const CONTRIBUTOR_WEIGHTS = [0.4, 0.3, 0.2, 0.1] as const;
 
 /** Slow and weekly waves so the year reads like real recovery, not a repeating pattern. */
 function scoreCenter(index: number): number {
@@ -226,44 +223,13 @@ function buildStress(rng: () => number): Stress {
   return { average, zones: { low, medium: 960 - low - high, high } };
 }
 
-function effectFor(points: number, weight: number): ReadinessContributorEffect {
-  const delta = points - 50 * weight;
-  if (delta >= 2) return 'positive';
-  if (delta <= -2) return 'negative';
-  return 'neutral';
-}
-
-function buildContributors(
-  score: number,
-  values: readonly number[],
-): ReadinessContributor[] {
-  const points = CONTRIBUTOR_WEIGHTS.map((weight) => Math.round(score * weight));
-  const total = points.reduce((sum, point) => sum + point, 0);
-  const last = points.length - 1;
-  points[last] = (points[last] ?? 0) + (score - total);
-
-  return points.map((point, index) => {
-    const weight = CONTRIBUTOR_WEIGHTS[index] ?? 0;
-    return {
-      name: CONTRIBUTOR_NAMES[index] ?? 'load',
-      value: values[index] ?? 0,
-      weight,
-      points: point,
-      effect: effectFor(point, weight),
-    };
-  });
-}
-
 function buildScoredReadiness(
-  index: number,
+  score: number,
   baselineNights: number,
   hrv: number,
   sleepMins: number,
-  restingHr: number,
-  trimp: number,
-  rng: () => number,
+  contributors: Readiness['contributors'],
 ): Readiness {
-  const score = clamp(Math.round(scoreCenter(index) + (rng() - 0.5) * 24), 3, 98);
   const verdict = verdictFor(score);
   const reads: Record<ReadinessVerdict, string> = {
     Push: `Strong recovery. HRV ${hrv} ms and ${sleepMins} min asleep support a harder session.`,
@@ -277,7 +243,7 @@ function buildScoredReadiness(
     band: bandFor(score),
     verdict,
     baselineNights,
-    contributors: buildContributors(score, [hrv, sleepMins, restingHr, trimp]),
+    contributors,
     dailyRead: reads[verdict],
   };
 }
@@ -306,7 +272,20 @@ function buildUnscoredReadiness(
   };
 }
 
-function buildDay(date: string, index: number, seed: number, baselineNights: number): DemoDay {
+function historyOf(earlier: readonly DemoDay[]): History {
+  return {
+    hrv: earlier.slice(-BALANCE_DAYS).flatMap((day) => day.hrv ?? []),
+    trimp: earlier.slice(-28).map((day) => day.trimp),
+  };
+}
+
+function buildDay(
+  date: string,
+  index: number,
+  seed: number,
+  baselineNights: number,
+  earlier: readonly DemoDay[],
+): DemoDay {
   if (STRAP_OFF.some(([start, end]) => index >= start && index <= end)) {
     return {
       date,
@@ -349,17 +328,20 @@ function buildDay(date: string, index: number, seed: number, baselineNights: num
   const trimp = Math.round(exerciseMins * (1.2 + activityRng() * 0.8) + 6 + activityRng() * 10);
   const pai = index % 13 === 5 ? 0 : Math.round(12 + activityRng() * 61);
 
-  const hrv = 28 + Math.round(vitalsRng() * 65);
-  const respiration = round1(12 + vitalsRng() * 5.5);
-  const restingHr = 48 + Math.round(vitalsRng() * 12);
+  const hrvDraw = vitalsRng();
+  const respirationDraw = vitalsRng();
+  const restingDraw = vitalsRng();
   const samples = index % 17 === 6 ? 2 : Math.round(vitalsRng() * 9);
   const spo2: Spo2 = {
     value: samples >= MIN_SPO2_SAMPLES ? 94 + Math.round(vitalsRng() * 5) : null,
     samples,
   };
-  const skinTemperature: SkinTemperature = {
-    value: round1(33.6 + vitalsRng() * 1.8),
-    deviation: round1(-0.5 + vitalsRng()),
+  const noise: Noise = {
+    hrv: hrvDraw,
+    restingHr: restingDraw,
+    respiration: respirationDraw,
+    skinSide: vitalsRng(),
+    skin: vitalsRng(),
   };
   const sdnn = 22 + Math.round(overnightRng() * 58);
 
@@ -370,20 +352,23 @@ function buildDay(date: string, index: number, seed: number, baselineNights: num
         ? 'no_baseline'
         : 'scored';
 
+  const usual = usualFor(index);
+  let readiness: Readiness;
+  let vitals = vitalsFor(usual, noise, 0);
+  if (status === 'scored') {
+    const score = clamp(Math.round(scoreCenter(index) + (readinessRng() - 0.5) * 24), 3, 98);
+    const night = scoredNight(score, usual, noise, demoSleepScore(sleep.main), historyOf(earlier));
+    vitals = night.vitals;
+    readiness = buildScoredReadiness(score, baselineNights, vitals.hrv, sleep.main.timeInBed, night.contributors);
+  } else {
+    readiness = buildUnscoredReadiness(status, index, baselineNights);
+  }
+  const { hrv, respiration } = vitals;
+  const skinTemperature: SkinTemperature = { value: vitals.skinTemperature, deviation: vitals.deviation };
+
   return {
     date,
-    readiness:
-      status === 'scored'
-        ? buildScoredReadiness(
-            index,
-            baselineNights,
-            hrv,
-            sleep.main.timeInBed,
-            restingHr,
-            trimp,
-            readinessRng,
-          )
-        : buildUnscoredReadiness(status, index, baselineNights),
+    readiness,
     steps,
     stress,
     pai,
@@ -398,7 +383,7 @@ function buildDay(date: string, index: number, seed: number, baselineNights: num
     respiration,
     spo2,
     skinTemperature,
-    skinTemperatureSeries: buildSkinTemperatureSeries(date, skinTemperature.value ?? 34, overnightRng),
+    skinTemperatureSeries: buildSkinTemperatureSeries(date, vitals.skinTemperature, overnightRng),
   };
 }
 
@@ -417,7 +402,7 @@ export function buildDemo(opts: {
 
   for (let index = 0; index < DEMO_DAYS; index += 1) {
     const date = addDays(anchor, index - ANCHOR_INDEX);
-    const day = buildDay(date, index, seed, recordedNights);
+    const day = buildDay(date, index, seed, recordedNights, days);
     days.push(day);
     if (day.sleep.main) recordedNights += 1;
   }

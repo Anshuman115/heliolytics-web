@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import type { DemoDataset } from '@shared/lib/demo';
-import { dayAt } from '@shared/lib/store';
+import type { ContributorEffect, ContributorName, DemoDataset } from '@shared/lib/demo';
+import { dayAt } from '@shared/lib/dashboard/days';
 import {
   ACTIVE_MINUTES_AIM,
   HEART_POINTS_AIM,
@@ -23,7 +23,7 @@ import {
   type AllMetricId,
   type MetricBand,
 } from '@/lib/views';
-import { nightVitalsView } from '@shared/lib/views/day/night-vitals';
+import { nightVitalsView } from '@/lib/views/day/night-vitals';
 import { count, decimal, formatDayShort, formatDurationPadded, signed } from '@shared/lib/format';
 import type { PhoneScreenDef } from '../screen-registry';
 import { DetailCard, DetailRow, MetricPage } from './metric-page';
@@ -473,7 +473,7 @@ export function DistancePage({ screen, onBack, dataset, day }: MetricPageProps) 
   }
 
   const value = view.value;
-  const steps = dayAt(dataset, day)?.steps ?? null;
+  const steps = dayAt(dataset.days, day)?.steps ?? null;
   return (
     <MetricPage
       screen={screen}
@@ -806,28 +806,26 @@ export function TimeToRecoverPage({ screen, onBack, dataset, day }: MetricPagePr
   );
 }
 
-const CONTRIBUTOR_LABEL: Record<string, string> = {
-  hrv: 'HRV',
-  sleep: "Last night's sleep",
-  sleeping_hr: 'Resting HR',
-  load: "Yesterday's Load",
+const CONTRIBUTOR: Record<ContributorName, { label: string; format: (value: number) => string }> = {
+  hrv: { label: 'HRV', format: (value) => `${Math.round(value)} ms` },
+  // The value is a mean of ln(ms).
+  hrv_balance: { label: 'HRV balance', format: (value) => `${Math.round(Math.exp(value))} ms` },
+  sleeping_hr: { label: 'Resting HR', format: (value) => `${Math.round(value)} bpm` },
+  sleep: { label: "Last night's sleep", format: (value) => `${Math.round(value)} of 100` },
+  skin_temp: { label: 'Skin temperature', format: (value) => `${value.toFixed(1)} °C` },
+  resp_rate: { label: 'Breathing rate', format: (value) => `${value.toFixed(1)} br/min` },
+  load: { label: "Yesterday's Load", format: (value) => String(Math.round(value)) },
 };
 
-const EFFECT_WORD: Record<string, string> = {
-  positive: 'Helping',
-  neutral: 'Your normal',
-  negative: 'Holding back',
+const EFFECT_WORD: Record<ContributorEffect, string> = {
+  helping: 'Helping',
+  normal: 'Your normal',
+  holdingBackALittle: 'Holding back',
+  holdingBack: 'Holding back',
 };
-
-function contributorValue(name: string, value: number): string {
-  if (name === 'sleep') return formatDurationPadded(value);
-  if (name === 'hrv') return `${Math.round(value)} ms`;
-  if (name === 'sleeping_hr') return `${Math.round(value)} bpm`;
-  return String(Math.round(value));
-}
 
 export function RecoveryContributorsPage({ screen, onBack, dataset, day }: MetricPageProps) {
-  const readiness = dayAt(dataset, day)?.readiness;
+  const readiness = dayAt(dataset.days, day)?.readiness;
   const points = metricPoints(dataset, day, 'recovery');
   const chart = chartFor(points, 'Recovery · last 30 days', 'Recovery', '%');
   const dots = (
@@ -876,15 +874,13 @@ export function RecoveryContributorsPage({ screen, onBack, dataset, day }: Metri
             className={`flex min-h-9 items-center justify-between gap-2 py-1 ${index === 0 ? '' : 'border-t border-line'}`}
           >
             <span className="flex min-w-0 flex-col">
-              <span className="truncate text-sm text-ink">
-                {CONTRIBUTOR_LABEL[contributor.name] ?? contributor.name}
-              </span>
-              <span className="truncate text-caption text-mut">
-                {EFFECT_WORD[contributor.effect] ?? contributor.effect}
-              </span>
+              <span className="truncate text-sm text-ink">{CONTRIBUTOR[contributor.name].label}</span>
+              {contributor.effect ? (
+                <span className="truncate text-caption text-mut">{EFFECT_WORD[contributor.effect]}</span>
+              ) : null}
             </span>
             <span className="shrink-0 text-sm font-semibold text-ink">
-              {contributorValue(contributor.name, contributor.value)}
+              {contributor.value === null ? 'n/a' : CONTRIBUTOR[contributor.name].format(contributor.value)}
             </span>
           </div>
         ))}

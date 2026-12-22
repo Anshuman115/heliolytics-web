@@ -9,7 +9,7 @@
  * dataset.
  */
 
-import { dayToLocalDate } from '@shared/lib/demo/dates';
+import { dayToLocalDate } from '@shared/lib/dates';
 import { hashSeed, mulberry32 } from '@shared/lib/demo/rng';
 import type { DemoDataset, DemoDay } from '@shared/lib/demo/types';
 import type { ViewResult } from '@shared/lib/views/types';

@@ -3,7 +3,7 @@
 import { Grip, House, User } from 'lucide-react';
 import { AnimatedBackground } from '@/components/motion/animated-background';
 import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
-import { demoActions, useDemoState, type PhoneTab } from '@shared/lib/store';
+import { demoActions, useDemoState, type PhoneTab } from '@/lib/store';
 
 const TABS = [
   { id: 'today', label: 'Today', Icon: House },

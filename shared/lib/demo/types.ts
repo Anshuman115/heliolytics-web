@@ -6,33 +6,16 @@
  * Times are ISO strings in IST (UTC+05:30); day keys are `YYYY-MM-DD`.
  */
 
-export type ReadinessStatus =
-  | 'scored'
-  | 'calibrating'
-  | 'no_baseline'
-  | 'no_data'
-  /**
-   * Website-only status. The anchor day is the demo morning: its readiness has
-   * not arrived until the first simulated sync completes, so pre-sync reports
-   * `pending` rather than inventing a score.
-   */
-  | 'pending';
+import type {
+  Contributor,
+  ReadinessBand,
+  ReadinessStatus,
+  ReadinessVerdict,
+} from '../health/types';
 
-export type ReadinessBand = 'good' | 'fair' | 'low';
+export type { ContributorEffect, ContributorName, ReadinessBand, ReadinessStatus, ReadinessVerdict } from '../health/types';
 
-export type ReadinessVerdict = 'Push' | 'Train' | 'Easy' | 'Rest';
-
-export type ReadinessContributorEffect = 'positive' | 'neutral' | 'negative';
-
-export type ReadinessContributor = {
-  name: string;
-  value: number;
-  /** Share of the score this contributor may move; weights sum to 1. */
-  weight: number;
-  /** Points contributed to the score; the points sum to `score`. */
-  points: number;
-  effect: ReadinessContributorEffect;
-};
+export type ReadinessContributor = Contributor;
 
 export type Readiness = {
   status: ReadinessStatus;

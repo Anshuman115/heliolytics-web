@@ -6,7 +6,7 @@ The web front ends of Heliolytics. Both sites build to static files.
 |---|---|
 | `website/` | Public product website, `heliolytics.anshuman115.in`. See [website/README.md](website/README.md). |
 | `dashboard/` | Browser dashboard, `dashboard-heliolytics.anshuman115.in`. A placeholder page for now. |
-| `shared/` | Code both sites use: theme tokens, base styles, fonts, the logo, the dashboard cards with their charts and UI parts, and the demo data and store behind them. Imported as `@shared/*`; files in it never import from a site. |
+| `shared/` | Code both sites use: theme tokens, base styles, fonts, the logo, the dashboard cards with their charts and UI parts, the health day types the cards take, and the demo data. The demo store lives in `website/`. Imported as `@shared/*`; files in it never import from a site. |
 
 ## Setup
 

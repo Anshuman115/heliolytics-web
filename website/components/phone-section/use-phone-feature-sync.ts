@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { demoActions, useDemoDataset, useDemoState, type PhoneTab } from '@shared/lib/store';
+import { demoActions, useDemoDataset, useDemoState, type PhoneTab } from '@/lib/store';
 import { screenFor } from '@/components/phone/screen-registry';
 import {
   FEATURE_DESCRIPTIONS,

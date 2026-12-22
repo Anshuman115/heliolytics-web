@@ -5,7 +5,7 @@ import {
   sleepEfficiency,
   stressZone,
   verdictFor,
-} from './index';
+} from './rules';
 
 describe('readiness rules', () => {
   it('maps scores to bands at the spec thresholds', () => {

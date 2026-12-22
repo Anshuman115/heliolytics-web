@@ -1,7 +1,7 @@
 'use client';
 
 import { DotDigits, dotSizeForFont } from '@shared/components/dots/dot-digits';
-import { useDemoState } from '@shared/lib/store';
+import { useDemoState } from '@/lib/store';
 
 export type PhoneNumberProps = {
   /** The formatted numeral, for example "62", "7:48" or "58.2". */

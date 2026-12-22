@@ -4,8 +4,8 @@ import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { Progress } from '@shared/components/ui/progress';
 import { batteryView } from '@/lib/views';
 import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
-import { demoActions, useDemoDataset, useDemoState } from '@shared/lib/store';
-import { etaMinutes, isSyncBusy, isSyncRunning, startSync } from '@shared/lib/store/sync-driver';
+import { demoActions, useDemoDataset, useDemoState } from '@/lib/store';
+import { etaMinutes, isSyncBusy, isSyncRunning, startSync } from '@/lib/store/sync-driver';
 import { PhoneNumber } from '../phone-number';
 import {
   STRAP_LABEL,

@@ -16,7 +16,7 @@ import {
   vo2MaxView,
   yourNormalView,
 } from '../lib/views';
-import { nightVitalsView } from '@shared/lib/views/day/night-vitals';
+import { nightVitalsView } from '../lib/views/day/night-vitals';
 
 // Same anchor rule as next.config.mjs, so expected values come from the dataset the build exported.
 const anchor = process.env.DEMO_ANCHOR ?? anchorFromDate(new Date());

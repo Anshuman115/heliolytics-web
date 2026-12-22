@@ -1,10 +1,10 @@
 'use client';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@shared/components/ui/tooltip';
-import { MIN_SPO2_SAMPLES, type DemoDay } from '@shared/lib/demo';
-import type { NightVitals } from '@shared/lib/views/day/night-vitals';
+import { MIN_SPO2_SAMPLES } from '@shared/lib/health/rules';
+import type { HealthDay } from '@shared/lib/health/types';
 import { Value } from './value';
-import { formatDeviation, sampleWord } from './vitals-data';
+import { formatDeviation, rounded, sampleWord } from './vitals-data';
 
 type Chip = {
   label: string;
@@ -17,7 +17,7 @@ type Chip = {
 };
 
 const HINTS = {
-  restingHr: 'The lowest heart rate recorded while you slept, five-minute samples from the night before this day.',
+  restingHr: 'The lowest heart rate recorded while you slept, from the night before this day.',
   hrv: 'How much the time between heartbeats varies overnight. Higher usually means more recovery.',
   respiration: 'Breathing rate while you slept, breaths per minute.',
   spo2: 'Oxygen saturation from the strap. Below three samples the overnight value stays unscored.',
@@ -25,18 +25,18 @@ const HINTS = {
   skinTemperature: 'Skin temperature while you slept, with how far it sits from your usual nightly reading.',
 } as const;
 
-function chipsFor(day: DemoDay, vitals: NightVitals | null): Chip[] {
-  const resting = vitals?.restingHr ?? null;
-  const hrv = vitals?.hrv ?? null;
-  const respiration = vitals?.respiration ?? null;
-  const spo2 = vitals?.spo2 ?? { value: null, samples: 0 };
-  const skinTemperature = vitals?.skinTemperature ?? { value: null, deviation: null };
+function chipsFor(day: HealthDay): Chip[] {
+  const resting = rounded(day.restingHr);
+  const hrv = rounded(day.hrv);
+  const respiration = rounded(day.respiration, 1);
+  const stress = rounded(day.stress);
+  const spo2 = rounded(day.spo2.value);
+  const { samples } = day.spo2;
+  const temperature = rounded(day.skinTemperature.value, 1);
+  const { deviation } = day.skinTemperature;
   const skin =
-    skinTemperature.value === null
-      ? 'No strap data'
-      : skinTemperature.deviation === null
-        ? 'No normal recorded'
-        : formatDeviation(skinTemperature.deviation);
+    temperature === null ? 'No strap data' : deviation === null ? 'No normal recorded' : formatDeviation(deviation);
+  const counted = samples === null ? null : sampleWord(samples);
 
   return [
     {
@@ -65,31 +65,30 @@ function chipsFor(day: DemoDay, vitals: NightVitals | null): Chip[] {
     },
     {
       label: 'SpO2',
-      spoken: `SpO2: ${spo2.value === null ? 'n/a' : `${spo2.value} %`}, ${sampleWord(spo2.samples)}`,
+      spoken: `SpO2: ${spo2 === null ? 'n/a' : `${spo2} %`}${counted === null ? '' : `, ${counted}`}`,
       hint: HINTS.spo2,
-      value: spo2.value,
+      value: spo2,
       unit: '%',
       note:
-        spo2.value === null && spo2.samples < MIN_SPO2_SAMPLES
-          ? `${sampleWord(spo2.samples)}, too few to score`
-          : sampleWord(spo2.samples),
+        counted === null
+          ? 'No strap data'
+          : spo2 === null && samples! < MIN_SPO2_SAMPLES
+            ? `${counted}, too few to score`
+            : counted,
     },
     {
       label: 'Stress',
-      spoken: day.stress === null ? 'Stress: n/a' : `Stress: ${day.stress.average} of 100`,
+      spoken: stress === null ? 'Stress: n/a' : `Stress: ${stress} of 100`,
       hint: HINTS.stress,
-      value: day.stress?.average ?? null,
+      value: stress,
       unit: 'of 100',
-      note: day.stress === null ? 'No strap data' : 'Across the waking day',
+      note: stress === null ? 'No strap data' : 'Across the waking day',
     },
     {
       label: 'Skin temperature',
-      spoken:
-        skinTemperature.value === null
-          ? 'Skin temperature: n/a'
-          : `Skin temperature: ${skinTemperature.value} °C, ${skin}`,
+      spoken: temperature === null ? 'Skin temperature: n/a' : `Skin temperature: ${temperature} °C, ${skin}`,
       hint: HINTS.skinTemperature,
-      value: skinTemperature.value,
+      value: temperature,
       unit: '°C',
       note: skin,
     },
@@ -121,9 +120,9 @@ function ChipCard({ chip }: { chip: Chip }) {
   );
 }
 
-/** The selected day's vitals from the shared night-vitals view, one chip per metric. */
-export function VitalsChips({ day, vitals }: { day: DemoDay; vitals: NightVitals | null }) {
-  const chips = chipsFor(day, vitals);
+/** The selected day's vitals one chip per metric. */
+export function VitalsChips({ day }: { day: HealthDay }) {
+  const chips = chipsFor(day);
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {chips.map((chip) => (

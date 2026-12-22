@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 
 import { Button } from '@shared/components/ui/button';
-import { demoActions } from '@shared/lib/store';
+import { demoActions } from '@/lib/store';
 
 import {
   Caption,

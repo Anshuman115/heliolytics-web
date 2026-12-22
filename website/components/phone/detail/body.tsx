@@ -8,9 +8,10 @@ import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion'
 import type { DemoDataset } from '@shared/lib/demo';
 import { stressZone } from '@shared/lib/demo';
 import { clockAt, count, decimal, formatDayLong } from '@shared/lib/format';
-import { dayAt, demoActions, useDemoDataset } from '@shared/lib/store';
+import { demoActions, useDemoDataset } from '@/lib/store';
+import { dayAt } from '@shared/lib/dashboard/days';
 import { energyView, stressView, yourNormalView } from '@/lib/views';
-import { nightVitalsView } from '@shared/lib/views/day/night-vitals';
+import { nightVitalsView } from '@/lib/views/day/night-vitals';
 import { PhoneNumber } from '../phone-number';
 import { Caption, Card, DetailFrame, EmptyBox, HandNote, SectionHead } from './common';
 
@@ -105,7 +106,7 @@ function MinuteChart({ points, reduced }: { points: readonly Point[]; reduced: b
 
 /** The six vitals in the app's order, each against the user's own usual band. */
 function vitalsFor(dataset: DemoDataset, day: string) {
-  const record = dayAt(dataset, day);
+  const record = dayAt(dataset.days, day);
   const vitals = nightVitalsView(dataset, day);
   const opened = vitals.status === 'ok' ? vitals.value : null;
   const normal = yourNormalView(dataset, day);
@@ -182,7 +183,7 @@ export type BodyScreenProps = { day: string; onBack: (() => void) | null };
 export function BodyScreen({ day, onBack }: BodyScreenProps) {
   const dataset = useDemoDataset();
   const reduced = usePrefersReducedMotion();
-  const record = dayAt(dataset, day);
+  const record = dayAt(dataset.days, day);
   const chart = record?.heartRate ?? null;
   const energy = energyView(dataset, day);
   const energyLevel = energy.status === 'ok' ? energy.value.now : null;

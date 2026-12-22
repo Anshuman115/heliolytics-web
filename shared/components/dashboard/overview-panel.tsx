@@ -1,35 +1,56 @@
 'use client';
 
-import { dayAt, overviewAverages, rangeDays, useDemoDataset, useDemoState } from '@shared/lib/store';
+import { combineLoad, useDashboard } from '@shared/lib/dashboard/context';
+import { dayAt, overviewAverages, rangeDays } from '@shared/lib/dashboard/days';
 import { ContributorsCard } from './contributors-card';
 import { DailyRead } from './daily-read';
 import { DayPickerCard } from './day-picker-card';
+import { Loadable } from './loadable';
 import { OverviewCharts } from './overview-charts';
 import { ReadinessHero } from './readiness-hero';
 import { StatGrid } from './stat-grid';
 
-/** The Overview view: every value comes from the dataset for the current selection. */
+/** The Overview view: every value comes from the days for the current selection. */
 export function OverviewPanel() {
-  const dataset = useDemoDataset();
-  const { day, range, windowEnd } = useDemoState((state) => state.dashboard);
-  const selected = dayAt(dataset, day);
-  const days = rangeDays(dataset, windowEnd, range);
-  if (!selected) return null;
+  const { days, selection, numberStyle, load } = useDashboard();
+  const { day, range, windowEnd } = selection;
+  const selected = dayAt(days, day);
+  const inRange = rangeDays(days, windowEnd, range);
 
   return (
     <div className="flex flex-col gap-3">
       <div className="grid gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="flex min-w-0 flex-col gap-3">
-          <ReadinessHero day={selected} />
-          <ContributorsCard day={selected} />
-          <DailyRead day={selected} />
+          <Loadable state={load.daily} className="h-52">
+            {selected && <ReadinessHero day={selected} numberStyle={numberStyle} />}
+          </Loadable>
+          <Loadable state={load.daily} className="h-96">
+            {selected && <ContributorsCard day={selected} />}
+          </Loadable>
+          <Loadable state={load.daily} className="h-36">
+            {selected && <DailyRead day={selected} />}
+          </Loadable>
         </div>
         <div className="flex min-w-0 flex-col gap-3">
-          <DayPickerCard />
-          <StatGrid averages={overviewAverages(days)} day={selected} range={range} windowEnd={windowEnd} />
+          <Loadable state={load.daily} className="h-80">
+            <DayPickerCard />
+          </Loadable>
+          <Loadable state={load.daily} className="h-72">
+            {selected && (
+              <StatGrid
+                averages={overviewAverages(inRange)}
+                sleepLoad={combineLoad(load.daily, load.sleep)}
+                day={selected}
+                range={range}
+                windowEnd={windowEnd}
+              />
+            )}
+          </Loadable>
         </div>
       </div>
-      <OverviewCharts days={days} windowEnd={windowEnd} />
+      <Loadable state={load.daily} className="h-56">
+        <OverviewCharts days={inRange} windowEnd={windowEnd} />
+      </Loadable>
     </div>
   );
 }

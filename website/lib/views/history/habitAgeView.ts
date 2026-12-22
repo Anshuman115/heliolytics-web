@@ -12,8 +12,8 @@
  */
 
 import { sleepScoreView } from '../day';
-import { nightVitalsView } from '@shared/lib/views/day/night-vitals';
-import { addDays } from '@shared/lib/demo/dates';
+import { nightVitalsView } from '@/lib/views/day/night-vitals';
+import { addDays } from '@shared/lib/dates';
 import type { DemoDataset, DemoDay } from '@shared/lib/demo/types';
 import type { ViewResult } from '@shared/lib/views/types';
 import {

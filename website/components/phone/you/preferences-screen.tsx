@@ -1,6 +1,6 @@
 import { Palette, SlidersHorizontal, UserRound } from 'lucide-react';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { demoActions } from '@shared/lib/store';
+import { demoActions } from '@/lib/store';
 import { ScreenBody, ScreenHeader, ScreenScroll } from '../chrome';
 import { DisabledReason, SEGMENT_ITEM, SEGMENT_TRACK } from './controls';
 import { HubHero, SettingsRow } from './settings-row';

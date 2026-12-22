@@ -3,7 +3,7 @@
 import { Check, RefreshCw } from 'lucide-react';
 import { TransitionPanel } from '@/components/motion/transition-panel';
 import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
-import { useDemoState } from '@shared/lib/store';
+import { useDemoState } from '@/lib/store';
 
 const variants = {
   enter: { opacity: 0, y: 8 },

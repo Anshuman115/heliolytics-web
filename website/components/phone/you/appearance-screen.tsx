@@ -1,7 +1,7 @@
 import { Check, Moon, Sun, SunMoon } from 'lucide-react';
 import { DotDigits, dotSizeForFont } from '@shared/components/dots/dot-digits';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { demoActions, useDemoState } from '@shared/lib/store';
+import { demoActions, useDemoState } from '@/lib/store';
 import { InstalledNote, ScreenBody, ScreenHeader, ScreenScroll } from '../chrome';
 import { DisabledReason } from './controls';
 import { HubHero } from './settings-row';

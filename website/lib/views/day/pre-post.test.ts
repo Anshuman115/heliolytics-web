@@ -7,7 +7,7 @@ import { distanceView } from './distance';
 import { energyView } from './energy';
 import { floorsView } from './floors';
 import { heartPointsView } from './heart-points';
-import { nightVitalsView } from '@shared/lib/views/day/night-vitals';
+import { nightVitalsView } from '@/lib/views/day/night-vitals';
 import { onYourFeetView } from './on-your-feet';
 import { recoveryTimeView } from './recovery-time';
 import { sleepScoreView } from './sleep-score';
