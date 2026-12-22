@@ -20,7 +20,7 @@ export function GuideCommand({ block, instance }: { block: CommandBlock; instanc
               value="command"
               className="text-caption tracking-caps text-mut uppercase data-[state=active]:bg-transparent data-[state=active]:text-ink"
             >
-              {block.label}
+              Terminal
             </SnippetTabsTrigger>
           </SnippetTabsList>
           <SnippetCopyButton
@@ -36,22 +36,13 @@ export function GuideCommand({ block, instance }: { block: CommandBlock; instanc
           <pre
             id={codeId}
             tabIndex={0}
-            aria-label={`${block.label} command`}
+            aria-label="Terminal command"
             className="overflow-x-auto p-4 font-mono text-sm leading-relaxed text-ink"
           >
             <code>{block.code}</code>
           </pre>
         </TabsContent>
       </Snippet>
-      <SourceLine block={block} />
     </div>
-  );
-}
-
-function SourceLine({ block }: { block: CommandBlock }) {
-  return (
-    <p className="mt-1 font-mono text-caption text-mut">
-      {block.source.repo}/{block.source.path} · {block.source.sha.slice(0, 8)}
-    </p>
   );
 }

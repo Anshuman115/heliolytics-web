@@ -140,6 +140,8 @@ test.describe('phone layout-only screens', () => {
         const title = current.locator('[data-phone-title]');
 
         await expect(title).toHaveText(def.title);
+        // Today animates out under the pushed screen; its controls must be gone.
+        await expect(current.locator('header')).toHaveCount(1);
         await expect(current.getByText(NOTE)).toHaveCount(1);
         await expect(current.getByText(NOTE)).toBeVisible();
 

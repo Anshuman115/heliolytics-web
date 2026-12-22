@@ -5,13 +5,13 @@ import { SectionBlocks } from '@/components/guide/section-blocks';
 import { ScrollProgress } from '@/components/motion/scroll-progress';
 import { SiteFooter } from '@/components/site/site-footer';
 import type { TocItem } from '@/components/docs/toc';
-import { GUIDE_SECTIONS, SOURCE_COMMITS } from '@/lib/guide/content';
+import { GUIDE_SECTIONS } from '@/lib/guide/content';
 import { GUIDE_STEPS } from '@/lib/links';
 
 export const metadata: Metadata = {
   title: 'Self-hosting',
   description:
-    'Run the Heliolytics database, API, dashboard, website and Android app on your own host.',
+    'Run your own Heliolytics server with one command, then connect the Android app to it.',
 };
 
 const TOC_ITEMS: TocItem[] = GUIDE_SECTIONS.map((section) => ({
@@ -31,12 +31,8 @@ export default function SelfHostingPage() {
             <h1 className="text-m-h2 font-bold">Self-hosting</h1>
           </div>
           <p className="max-w-2xl text-m-lead text-mut">
-            Twelve steps take one Linux host from prerequisites to your own dashboard. Every
-            command below is quoted from the project repositories.
-          </p>
-          <p className="font-mono text-caption text-mut">
-            Backend {SOURCE_COMMITS.backend.slice(0, 8)} · App {SOURCE_COMMITS.app.slice(0, 8)} ·
-            Website {SOURCE_COMMITS.website.slice(0, 8)}
+            One command starts your server. Then install the app, type your address and password, and
+            sync the strap.
           </p>
         </header>
 

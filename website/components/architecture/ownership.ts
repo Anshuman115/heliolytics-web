@@ -20,14 +20,14 @@ export interface OwnershipBenefit {
 export const OWNERSHIP_BENEFITS: readonly OwnershipBenefit[] = [
   {
     id: 'devices',
-    title: 'Every device reads the same history',
-    body: 'Phone, laptop and tablet ask the same API, so no record is trapped in one install.',
+    title: 'A new phone keeps your history',
+    body: 'Sign in on the next phone and every night and workout is there. No record is trapped in one install.',
     icon: MonitorSmartphone,
   },
   {
     id: 'dashboard',
-    title: 'A web dashboard as well as the app',
-    body: 'The Next.js dashboard reads with the web key on the server; the key never reaches the browser.',
+    title: 'A web dashboard, coming next',
+    body: 'The dashboard on this page reads the same history in a browser. It joins the install in a later version.',
     icon: LayoutDashboard,
   },
   {
@@ -45,7 +45,7 @@ export const OWNERSHIP_BENEFITS: readonly OwnershipBenefit[] = [
   {
     id: 'backups',
     title: 'Your own backups',
-    body: 'A daily pg_dump copies the database to a second host you control and checks the checksum.',
+    body: 'The server saves a backup every day and before every update. One command restores it.',
     icon: HardDriveDownload,
   },
 ];
@@ -62,7 +62,7 @@ export const EGRESS_FACTS: readonly EgressFact[] = [
   {
     id: 'tunnel',
     title: 'Traffic through a Cloudflare Tunnel',
-    body: 'If you publish the API and dashboard with the tunnel, Cloudflare sees the traffic that passes through it.',
+    body: 'If you reach your server through the tunnel, Cloudflare can see the traffic that passes through it.',
     icon: Cloud,
   },
   {

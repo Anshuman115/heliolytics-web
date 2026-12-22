@@ -38,7 +38,7 @@ export function ArchitectureSection() {
         <p className="text-caption uppercase tracking-caps text-mut">Architecture</p>
         <h3 className="text-h3 font-semibold">How the pieces fit</h3>
         <p className="max-w-prose text-body text-mut">
-          Arrows show where data goes. Hover over or focus a node to read its role; the keys and ports on each
+          Arrows show where data goes. Hover over or focus a node to read its role; the transport on each
           link are listed under the diagram.
         </p>
         <div className="mt-2">

@@ -19,8 +19,6 @@ const SELECTED: Record<string, string[]> = {
   ui: [
     'button', 'tabs', 'toggle-group', 'toggle', 'tooltip', 'sheet', 'scroll-area', 'chart', 'card',
     'accordion', 'progress', 'switch', 'input', 'table', 'calendar',
-    // Select is a registry dependency of Kibo Code Block (language picker).
-    'select',
   ],
   effects: [
     'light-rays', 'dot-pattern', 'noise-texture', 'backlight', 'border-beam', 'magic-card',
@@ -36,7 +34,7 @@ const SELECTED: Record<string, string[]> = {
   // chart-preview and lazy-chart are the chart-free card and the deferred chart mount the
   // capability sections use.
   charts: ['contribution-graph', 'mini-calendar', 'chart-frame', 'hypnogram', 'chart-card', 'chart-preview', 'lazy-chart'],
-  docs: ['snippet', 'code-block', 'code-block-server', 'code-highlight', 'file-tree', 'terminal', 'terminal-frame', 'toc'],
+  docs: ['snippet', 'terminal', 'terminal-frame', 'toc'],
   sections: ['features-with-panel'],
 };
 

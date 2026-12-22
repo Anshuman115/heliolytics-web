@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { EXTERNAL, FOOTER_LINKS, HOME_SECTIONS, NAV_CTA, NAV_LINKS } from '../lib/links';
+import { EXTERNAL, FOOTER_LINKS, GUIDE_STEPS, HOME_SECTIONS, NAV_CTA, NAV_LINKS } from '../lib/links';
 
 // next/link adds the trailing slash that `trailingSlash: true` exports.
 const internal = (href: string) => href.replace(/^(\/[^/#]+)(#|$)/, '$1/$2');
@@ -18,7 +18,7 @@ test('external hrefs equal the verified link table and open safely', async ({ pa
     await expect(a).toContainText('(opens in new tab)');
   }
   const header = page.locator('header');
-  await expect(header.getByRole('link', { name: /Open dashboard/ })).toHaveAttribute('href', NAV_CTA.href);
+  await expect(header.getByRole('link', { name: NAV_CTA.label })).toHaveAttribute('href', internal(NAV_CTA.href));
   await expect(page.locator('footer a[href^="http"]')).toHaveCount(FOOTER_LINKS.length);
 });
 
@@ -120,12 +120,12 @@ test('mobile menu opens in a sheet', async ({ page }) => {
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('link', { name: 'Self-hosting' })).toHaveAttribute('href', internal('/self-hosting'));
-  await expect(dialog.getByRole('link', { name: /Open dashboard/ })).toHaveAttribute('href', NAV_CTA.href);
+  await expect(dialog.getByRole('link', { name: NAV_CTA.label })).toHaveAttribute('href', internal(NAV_CTA.href));
 });
 
 test('guide has every step anchor', async ({ page }) => {
   await page.goto('/self-hosting/');
-  for (const id of ['prerequisites', 'get-the-source', 'configure', 'database', 'deploy-backend', 'deploy-dashboard', 'public-https', 'product-website', 'android-app', 'pair-the-strap', 'first-sync', 'open-dashboard']) {
+  for (const { id } of GUIDE_STEPS) {
     await expect(page.locator(`#${id}`)).toHaveCount(1);
   }
 });

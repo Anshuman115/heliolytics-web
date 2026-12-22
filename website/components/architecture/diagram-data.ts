@@ -20,7 +20,7 @@ export interface DiagramEdge {
   id: string;
   from: string;
   to: string;
-  /** The transport and the key or port on the link. */
+  /** The transport and what it carries. */
   label: string;
 }
 
@@ -66,14 +66,14 @@ export const DIAGRAM_NODES: readonly DiagramNode[] = [
     id: 'app',
     title: 'Android app',
     detail: 'Flutter',
-    role: 'Pairs with your strap key, pulls every raw file, uploads it with the phone key and shows what the server parsed.',
+    role: 'Pairs with your strap key, pulls every raw file, uploads it to your server and shows what the server parsed.',
     glyph: { kind: 'brand' },
   },
   {
     id: 'api',
     title: 'Go API',
-    detail: 'signed HMAC',
-    role: 'Checks each signed request, parses the raw uploads, writes the daily summaries and answers reads.',
+    detail: 'your server',
+    role: 'Checks the sign-in of every request, parses the raw uploads, writes the daily summaries and answers reads.',
     glyph: { kind: 'lucide', icon: Server },
   },
   {
@@ -87,26 +87,25 @@ export const DIAGRAM_NODES: readonly DiagramNode[] = [
     id: 'tunnel',
     title: 'Cloudflare Tunnel',
     detail: 'optional',
-    role: 'Optional: publishes the API and the dashboard over HTTPS so the phone and browser can reach them from anywhere.',
+    role: 'Optional: gives the API an https address so the phone can reach it from anywhere. Your own domain or Tailscale work too.',
     glyph: { kind: 'lucide', icon: Cloud },
   },
   {
     id: 'dashboard',
     title: 'Web dashboard',
-    detail: 'Next.js',
-    role: 'Reads the API on the server with the web key and keeps only a password session in the browser.',
+    detail: 'coming next',
+    role: 'Will read the same history in a browser. It is not part of the install yet.',
     glyph: { kind: 'brand' },
   },
 ];
 
 export const DIAGRAM_EDGES: readonly DiagramEdge[] = [
   { id: 'strap-app', from: 'strap', to: 'app', label: 'BLE · strap key' },
-  { id: 'app-api', from: 'app', to: 'api', label: 'signed upload · phone key' },
+  { id: 'app-api', from: 'app', to: 'api', label: 'uploads · device token' },
   { id: 'app-tunnel', from: 'app', to: 'tunnel', label: 'HTTPS when the tunnel is used' },
   { id: 'tunnel-api', from: 'tunnel', to: 'api', label: 'HTTP origin · api:8080' },
-  { id: 'tunnel-dashboard', from: 'tunnel', to: 'dashboard', label: 'HTTP origin · web:3000' },
   { id: 'api-db', from: 'api', to: 'db', label: 'parsed writes · data network' },
-  { id: 'api-dashboard', from: 'api', to: 'dashboard', label: 'signed reads · web key' },
+  { id: 'api-dashboard', from: 'api', to: 'dashboard', label: 'reads · coming next' },
 ];
 
 export const DIAGRAM_LAYOUTS: { readonly wide: DiagramLayout; readonly narrow: DiagramLayout } = {
@@ -126,7 +125,7 @@ export const DIAGRAM_ROUTES: {
   wide: {
     // Android app sits above the tunnel, Go API above the dashboard: both
     // diagonals swing out of their own captions, and the tunnel's reads swing
-    // left of "signed HMAC".
+    // left of the API caption.
     'app-tunnel': { bend: 90 },
     'tunnel-api': { bend: -60, curvature: 20 },
     'api-dashboard': { bend: 130 },
@@ -137,7 +136,6 @@ export const DIAGRAM_ROUTES: {
     'strap-app': { bend: -70 },
     'app-api': { bend: 60, endXOffset: -12 },
     'tunnel-api': { bend: -60, endXOffset: 12 },
-    'tunnel-dashboard': { bend: 150 },
     'api-db': { bend: -60, endXOffset: -8 },
     'api-dashboard': { bend: 60, endXOffset: 8 },
   },

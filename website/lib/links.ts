@@ -2,7 +2,9 @@ export const EXTERNAL = {
   backendSource: 'https://github.com/Anshuman115/heliolytics',
   appSource: 'https://github.com/Anshuman115/heliolytics-app',
   webSource: 'https://github.com/Anshuman115/heliolytics-web',
-  dashboardLogin: 'https://dashboard-heliolytics.anshuman115.in/login',
+  setupScript: 'https://github.com/Anshuman115/heliolytics/releases/latest/download/setup.sh',
+  appDownload: 'https://github.com/Anshuman115/heliolytics-app/releases/latest/download/heliolytics.apk',
+  appReleases: 'https://github.com/Anshuman115/heliolytics-app/releases',
   siteOrigin: 'https://heliolytics.anshuman115.in',
 } as const;
 
@@ -12,18 +14,12 @@ export type HomeSectionId = (typeof HOME_SECTIONS)[number];
 
 /** Self-hosting guide step anchors, in guide order. */
 export const GUIDE_STEPS = [
-  { id: 'prerequisites', title: 'Prerequisites' },
-  { id: 'get-the-source', title: 'Get the source' },
-  { id: 'configure', title: 'Configure' },
-  { id: 'database', title: 'Database' },
-  { id: 'deploy-backend', title: 'Deploy the backend' },
-  { id: 'deploy-dashboard', title: 'Deploy the dashboard' },
-  { id: 'public-https', title: 'Public HTTPS' },
-  { id: 'product-website', title: 'Product website' },
-  { id: 'android-app', title: 'Android app' },
-  { id: 'pair-the-strap', title: 'Pair the strap' },
+  { id: 'before-you-start', title: 'Before you start' },
+  { id: 'run-setup', title: 'Run setup' },
+  { id: 'https-address', title: 'Choose the https address' },
+  { id: 'android-app', title: 'Install the app' },
+  { id: 'connect-the-app', title: 'Connect the app' },
   { id: 'first-sync', title: 'First sync' },
-  { id: 'open-dashboard', title: 'Open the dashboard' },
 ] as const;
 export type GuideStepId = (typeof GUIDE_STEPS)[number]['id'];
 
@@ -46,10 +42,9 @@ export const NAV_LINKS: readonly NavLink[] = [
   { label: 'Features', href: ROUTES.features, external: false },
   { label: 'Self-hosting', href: ROUTES.guide, external: false },
   { label: 'GitHub', href: EXTERNAL.webSource, external: true },
-  { label: 'App', href: ROUTES.androidStep, external: false },
 ];
 
-export const NAV_CTA: NavLink = { label: 'Open dashboard', href: EXTERNAL.dashboardLogin, external: true };
+export const NAV_CTA: NavLink = { label: 'Download app', href: ROUTES.androidStep, external: false };
 
 export const FOOTER_LINKS: readonly NavLink[] = [
   { label: 'Dashboard and website source', href: EXTERNAL.webSource, external: true },
