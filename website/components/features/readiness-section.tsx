@@ -6,7 +6,7 @@ import { BAND_LABEL } from '@/components/dashboard/readiness-status';
 import { formatDayLong, formatDayShort } from '@/lib/format';
 import { READINESS_STATUS } from '@/components/dashboard/readiness-status';
 import { Value } from '@/components/dashboard/value';
-import { Dot, type DotKind } from '@/components/dots/dot';
+import { Dot, type DotKind } from '@shared/components/dots/dot';
 import { ThirtyDots, type ThirtyDotsDay } from '@/components/dots/thirty-dots';
 import { MagicCard } from '@/components/effects/magic-card';
 import { addDays, type DemoDay, type Readiness, type ReadinessVerdict } from '@/lib/demo';

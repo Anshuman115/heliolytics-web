@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowDownRight, ArrowUpRight, Moon } from 'lucide-react';
-import { Dot } from '@/components/dots/dot';
+import { Dot } from '@shared/components/dots/dot';
 import type { DemoDataset, ReadinessVerdict } from '@/lib/demo';
 import { formatDayShort } from '@/lib/format';
 import { PhoneNumber } from '../phone-number';

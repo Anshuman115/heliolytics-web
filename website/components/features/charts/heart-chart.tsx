@@ -6,7 +6,7 @@ import type { BandTrendPoint } from '@/components/charts/chart-preview';
 import { frameAxis, frameTooltip } from '@/components/charts/chart-frame';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
-import { cn } from '@/lib/utils';
+import { cn } from '@shared/lib/utils';
 
 const CHART_CONFIG = {
   value: { label: 'HRV', color: 'var(--ac)' },

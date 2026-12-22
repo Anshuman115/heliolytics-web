@@ -3,7 +3,7 @@
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import { useSyncExternalStore } from 'react';
 import { SlidingNumber } from '@/components/motion/sliding-number';
-import { cn } from '@/lib/utils';
+import { cn } from '@shared/lib/utils';
 
 const noSubscription = () => () => {};
 

@@ -2,8 +2,8 @@
 
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
-import { Dot, DOT_HALO, type DotKind } from './dot';
+import { cn } from '@shared/lib/utils';
+import { Dot, DOT_HALO, type DotKind } from '@shared/components/dots/dot';
 
 export type ThirtyDotsDay = {
   /** Day key, `YYYY-MM-DD`. Passed back to `onSelect`. */

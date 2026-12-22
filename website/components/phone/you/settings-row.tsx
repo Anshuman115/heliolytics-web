@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { ChevronRight } from 'lucide-react';
 import { IconTile } from '@/components/icons/icon-tile';
-import { cn } from '@/lib/utils';
+import { cn } from '@shared/lib/utils';
 
 export type SettingsRowProps = {
   icon: LucideIcon;

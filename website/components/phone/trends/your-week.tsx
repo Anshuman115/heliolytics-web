@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Dumbbell, Star } from 'lucide-react';
-import { Dot } from '@/components/dots/dot';
+import { Dot } from '@shared/components/dots/dot';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { activeMinutesView, asleepMinutes, STEP_GOAL, stepsView } from '@/lib/views';
 import { addDays, parseDay, type DemoDataset } from '@/lib/demo';

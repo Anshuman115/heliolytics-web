@@ -11,7 +11,7 @@ import {
   type MotionStyle,
 } from "motion/react"
 
-import { cn } from "@/lib/utils"
+import { cn } from "@shared/lib/utils"
 
 interface MagicCardBaseProps extends Omit<HTMLMotionProps<"div">, "children"> {
   children?: React.ReactNode

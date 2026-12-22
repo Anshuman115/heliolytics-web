@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@shared/lib/utils';
 
 /** The terminal's window chrome and body, without the typing library. */
 export function TerminalFrame({

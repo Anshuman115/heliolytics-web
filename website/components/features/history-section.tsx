@@ -10,7 +10,7 @@ import {
 } from '@/components/charts/contribution-graph';
 import { formatDayLong } from '@/lib/format';
 import { READINESS_STATUS } from '@/components/dashboard/readiness-status';
-import { Dot } from '@/components/dots/dot';
+import { Dot } from '@shared/components/dots/dot';
 import { MagicCard } from '@/components/effects/magic-card';
 import { useDemoDataset } from '@/lib/store';
 import { CapabilityHeading } from './capability-heading';

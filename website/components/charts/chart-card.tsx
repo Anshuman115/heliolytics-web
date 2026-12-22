@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, type ReactNode } from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@shared/lib/utils';
 
 /** The plot's focus ring, shared by the chart cards and the dashboard frame. */
 export const chartFocusClass =

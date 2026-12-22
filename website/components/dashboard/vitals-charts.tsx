@@ -6,7 +6,7 @@ import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-f
 import type { ChartConfig } from '@/components/ui/chart';
 import type { DemoDay } from '@/lib/demo';
 import { clockAt, formatDayLong } from '@/lib/format';
-import { cn } from '@/lib/utils';
+import { cn } from '@shared/lib/utils';
 import {
   axisTicks,
   clockPoints,

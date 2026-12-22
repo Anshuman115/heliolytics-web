@@ -2,7 +2,7 @@
 
 import type { SleepSession } from '@/lib/demo';
 import { clockTime, formatDuration } from '@/lib/format';
-import { cn } from '@/lib/utils';
+import { cn } from '@shared/lib/utils';
 import { asleepMinutes } from '@/lib/views';
 
 const STAGE_ROWS: { label: string; fill: string; pick: (session: SleepSession) => number }[] = [

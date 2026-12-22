@@ -4,7 +4,7 @@ import { AnimatedBackground } from '@/components/motion/animated-background';
 import { MagicCard } from '@/components/effects/magic-card';
 import { IconTile } from '@/components/icons/icon-tile';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
-import { cn } from '@/lib/utils';
+import { cn } from '@shared/lib/utils';
 import { FEATURE_DESCRIPTIONS, type FeatureDescription } from './descriptions';
 import type { FeatureActivation } from './use-phone-feature-sync';
 

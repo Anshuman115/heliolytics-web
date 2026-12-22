@@ -1,127 +1,56 @@
 # Heliolytics Web
 
-Private browser dashboard for Heliolytics. The Next.js server signs requests to
-the Go API; the browser shows overview, sleep, activity and vitals views.
+The web front ends of Heliolytics. Both sites build to static files.
 
-## How it works
-
-1. Sign in with the owner's password.
-2. Middleware verifies the signed browser-session cookie.
-3. `app/page.tsx` calls `loadSnapshot(istRange(30))` from `lib/api`, which starts
-   seven server-side reads in parallel: six ranged routes plus coverage.
-4. `DashboardApp` manages tabs, the selected day and the 7/30-day range;
-   `selectDashboardView` in `components/dashboard/model.ts` derives the visible
-   slice.
-5. Recharts renders the stored values. Tab, day and range changes make no new
-   API calls.
-
-The API key stays server-side. The browser receives metric data only, and the
-open page is a snapshot with no polling.
-
-## Requests
-
-Each request is signed by the pure `sign` in `lib/api/signing.ts`; the transport
-in `lib/api/client.ts` supplies the key, timestamp and nonce. The canonical text is eight
-newline-joined lines: kid, timestamp, nonce, uppercase method, escaped path, raw
-query, body SHA-256 and the exact Content-Type. A GET signs an empty body and an
-empty Content-Type. Headers are `X-Heliolytics-Auth` and
-`X-Heliolytics-Content-SHA256`. The URL is built once and split for signing, so
-the signed path and query are the bytes that reach the socket.
-
-Reads are one table in `lib/api/index.ts`:
-
-| Read | Route | Collection |
-|---|---|---|
-| `days` | `/api/daily-metrics` | `days` |
-| `sleep` | `/api/sleep` | `days` |
-| `activities` | `/api/activities` | `activities` |
-| `temperature` | `/api/metrics/temperature` | `days`, compact |
-| `series` | `/api/metrics/series` | `days`, compact |
-| `heartRate` | `/api/metrics/hr` | `days`, compact |
-| `coverage` | `/api/metrics/coverage` | one object |
-
-Compact days pair second offsets with values. Unequal lengths are a contract
-error for that read; unusable points are dropped. A failed read keeps its empty
-value and is listed by name above the dashboard, so one failure never hides the
-others. The client does not retry a 401 or a 429 automatically.
-
-## What the dashboard shows
-
-- One shared IST range. A 30-day window starts today minus 29 and dates never
-  depend on the browser timezone.
-- Sleep main vs naps: `main` is the main session, naps are listed separately and
-  are never scored. The daily non-nap total is labeled apart from the main
-  session, and a stored truncation flag is shown as a warning.
-- Activities split by `kind` into recorded workouts and automatic movement. Both
-  keep start, end, duration, calories, steps, min/average/max heart rate and the
-  `hasDetail` indicator. Nothing is deduplicated in the browser.
-- Readiness is the persisted score, band, status, baseline nights and all seven
-  components. Calibrating, no-baseline and no-data states are distinct and never
-  show a guessed score.
-- Overview also shows PAI points, TRIMP training load and workout calories under
-  their stored names; workout calories are never presented as total daily burn.
-- Vitals show nightly skin temperature and its deviation, continuous heart rate
-  and the series metrics. SpO2 shows a sample count and stays missing until three
-  valid samples exist.
-- A null value is `n/a` or an explicit missing note. A known zero stays zero.
-
-Heliolytics readiness is a research-informed product score. Its weights are
-product choices, not a validated medical formula, and it is not a Zepp or WHOOP
-equivalent. Automatic movement is a heuristic, not a decoded vendor sport.
-
-## Stack and configuration
-
-Next.js 14, React 18, TypeScript, Tailwind, Recharts and Vitest are declared in
-`package.json`. `server-only` keeps transport, signing and the login guard out of
-Client Components.
-
-| Variable | Purpose |
+| Folder | What it is |
 |---|---|
-| `HELIOLYTICS_WEB_PASSWORD_HASH` | Owner's scrypt password verifier |
-| `HELIOLYTICS_SESSION_SECRET` | Independent 64 lowercase hex session secret |
-| `HELIOLYTICS_WEB_API_KEY` | This instance's own key, `web.<64 lowercase hex>` |
-| `API_INTERNAL_URL` | Go base URL, `http://api:8080` inside Compose |
-| `TRUST_PROXY` | `true` only with the isolated cloudflared ingress |
-| `COOKIE_SECURE` | Explicit boolean; must be `true` in production |
+| `website/` | Public product website, `heliolytics.anshuman115.in`. See [website/README.md](website/README.md). |
+| `dashboard/` | Browser dashboard, `dashboard-heliolytics.anshuman115.in`. A placeholder page for now. |
+| `shared/` | Code both sites use: theme tokens, base styles, fonts, `cn` and the day dot. Imported as `@shared/*`. |
 
-`scripts/validate-runtime.mjs` runs as a Node preload for `npm run dev`,
-`npm run start` and the image command. It validates the fields above before the
-server listens, rejects malformed values, the published example secret and a
-session secret equal to the web API key, and prints a field name and rule only.
-`npm run build` never runs the preload and needs no secret.
+## Setup
 
-`HELIOLYTICS_WEB_API_KEY` holds one `web.<hex>` key. The web reads no other API
-key variable and needs no phone key to serve reads.
-
-Production requires `TRUST_PROXY=true` and `COOKIE_SECURE=true`. Login trusts one
-syntactically valid `CF-Connecting-IP` only because the web port is reachable
-solely through cloudflared; that is an ingress property, not a claim that Next
-sees the socket peer. Cookies are Secure, HttpOnly, SameSite=Lax and Path=/ for
-issue, renewal and logout, and responses carry `Strict-Transport-Security` with
-`max-age=31536000`. Edge HTTPS redirect is an owner step outside this repository.
-
-Generate the password verifier with `npm run auth:hash-password`. Single-quote it
-in any dotenv file so the `$` bytes survive.
-
-## Run and verify
+Node 24 (`.nvmrc`) and npm. One install at the root serves all three folders.
 
 ```bash
-npm run test
-npm run typecheck
-npm run lint
-npm run test:live   # requires a local seeded API and a web key
+npm ci
 ```
 
-`npm run test:live` reads `HELIOLYTICS_TEST_API_URL` and
-`HELIOLYTICS_TEST_API_KEY`, fails when either is missing or the host is not
-loopback, and proves signed reads plus 403 on both write routes. It never runs
-against production.
+## Run, check and build
 
-The image is built from `Dockerfile` with digest-pinned Node 24.22.0 stages,
-`npm ci`, a nonroot `node` user and `GIT_SHA`/`BUILD_TIME` build args for the OCI
-labels. Keep `/tmp` and `/app/.next/cache` writable for the read-only runtime.
+All commands run at the repository root.
 
-Read [dashboard](docs/features/dashboard.md) and [authentication](docs/features/auth.md).
+| Task | Website | Dashboard |
+|---|---|---|
+| Dev server | `npm run dev -w website` (port 3000) | `npm run dev -w dashboard` (port 3001) |
+| Typecheck | `npm run typecheck -w website` | `npm run typecheck -w dashboard` |
+| Lint | `npm run lint -w website` | `npm run lint -w dashboard` |
+| Unit tests | `npm test -w website` | `npm test -w dashboard` |
+| Build | `npm run build -w website` | `npm run build -w dashboard` |
+| Output | `website/out/` | `dashboard/out/` |
+
+`npm run check` runs typecheck, lint and unit tests in all three folders. `npm run build` builds both sites. For `shared/` alone, use `-w shared`.
+
+Website browser tests run against the build. Run `npx playwright install chromium` once, then `npm run build -w website` and `npm run test:e2e -w website`.
+
+A folder declares every package it imports. Each site compiles the shared files itself, so a site also declares what `shared/` imports. Keep one version range per package across the folders.
+
+## Deploy on Cloudflare
+
+Each site is its own Cloudflare Worker with static assets, connected to this repository under Workers Builds.
+
+| Setting | Website (exists) | Dashboard (to create) |
+|---|---|---|
+| Worker name | `heliolytics-website` | `heliolytics-dashboard` |
+| Production branch | `main` | `main` |
+| Root directory | `website` | `dashboard` |
+| Build command | `npm run build` | `npm run build` |
+| Deploy command | `npx wrangler deploy` | `npx wrangler deploy` |
+| Build watch paths | default (`*`) | default (`*`) |
+| Build variables | none | none |
+
+The website settings do not change. Cloudflare installs from inside the root directory, and npm then uses the root `package.json` and lockfile. Each folder's `.node-version` sets Node, its `wrangler.jsonc` sets the domain and `public/_headers` sets the response headers.
+
+Keep the watch paths at the default: a change in `shared/` or in the root lockfile affects both sites.
+
 [Apache License 2.0](LICENSE).
-
-Validation: not run for this revision.

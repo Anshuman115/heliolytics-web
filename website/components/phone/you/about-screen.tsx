@@ -1,6 +1,6 @@
 import { Check, ChevronRight, PackageOpen } from 'lucide-react';
 import { Brand } from '@/components/brand';
-import { Dot, type DotKind } from '@/components/dots/dot';
+import { Dot, type DotKind } from '@shared/components/dots/dot';
 import { demoActions } from '@/lib/store';
 import { ScreenBody, ScreenHeader, ScreenScroll } from '../chrome';
 

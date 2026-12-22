@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { cn } from '@/lib/utils';
+import { cn } from '@shared/lib/utils';
 import { formatDayLong } from '@/lib/format';
 import { PhoneNumber } from '../phone-number';
 import type { PhoneScreenDef } from '../screen-registry';

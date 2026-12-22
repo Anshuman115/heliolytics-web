@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { hashSeed, mulberry32, type SleepSession, type SleepStages } from '@/lib/demo';
 import { clockAt as clockFromMinutes, minuteOf } from '@/lib/format';
-import { cn } from '@/lib/utils';
+import { cn } from '@shared/lib/utils';
 
 /** The four stages, top to bottom as the app's Night timeline draws them. */
 export const HYPNOGRAM_LANES = ['awake', 'rem', 'light', 'deep'] as const;

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, Check, ChevronRight, ChevronsUpDown } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ReferenceArea, XAxis, YAxis } from 'recharts';
 import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-frame';
-import { Dot, type DotKind } from '@/components/dots/dot';
+import { Dot, type DotKind } from '@shared/components/dots/dot';
 import type { ChartConfig } from '@/components/ui/chart';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import { addDays, type DemoDataset } from '@/lib/demo';

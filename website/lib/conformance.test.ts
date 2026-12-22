@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+const shared = fileURLToPath(new URL('../../shared', import.meta.url));
 
 const SKIP_DIRS = new Set(['node_modules', '.next', 'out', 'playwright-report', 'test-results']);
 
@@ -67,9 +68,9 @@ describe('upstream default colours', () => {
   ].map((parts) => parts.join(''));
   const SCANNED = new Set(['.ts', '.tsx', '.css', '.mjs', '.md', '.json']);
 
-  it('appears nowhere in the website source', () => {
+  it('appears nowhere in the website or shared source', () => {
     const hits: string[] = [];
-    for (const file of walk(root)) {
+    for (const file of [...walk(root), ...walk(shared)]) {
       if (!SCANNED.has(extname(file)) || basename(file) === 'package-lock.json') continue;
       const text = readFileSync(file, 'utf8').replace(/\s+/g, '');
       for (const needle of FORBIDDEN) {

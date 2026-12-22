@@ -1,6 +1,6 @@
 'use client';
 
-import { tokens } from '@/lib/theme/tokens';
+import { tokens } from '@shared/lib/theme/tokens';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 const VERTEX = `#version 300 es

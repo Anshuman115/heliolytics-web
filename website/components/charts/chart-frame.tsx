@@ -3,7 +3,7 @@
 import { useId, type ReactNode } from 'react';
 import { chartFocusClass } from '@/components/charts/chart-card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
-import { cn } from '@/lib/utils';
+import { cn } from '@shared/lib/utils';
 
 /**
  * The dashboard's chart card around the installed shadcn Chart (Recharts 3).

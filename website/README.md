@@ -1,6 +1,6 @@
 # Heliolytics product website
 
-Standalone Next.js (App Router) site, statically exported. It has its own `package.json`, lockfile, TypeScript, lint and test setup, and imports nothing from the dashboard in the repository root.
+Next.js (App Router) site, statically exported. It is one workspace of this repository (see the [root README](../README.md)), with its own TypeScript, lint and test setup. It shares theme tokens, base styles, fonts, `cn` and the day dot with the dashboard through `@shared/*`.
 
 The site is the homepage (hero, dashboard and phone replicas, capabilities, architecture, self-hosting summary), the self-hosting guide at `/self-hosting/`, and a 404 page. Everything is sample data: no backend, account, strap or network call.
 
@@ -11,16 +11,15 @@ The replicas were built from these commits:
 | Source | Branch | Commit | What reads it |
 |---|---|---|---|
 | App (`heliolytics-app`) | `upgrades-v4` | `22c1bd19` | Dashboard and phone replicas: screens, rows, copy and health rules |
-| Root dashboard (this repository) | `new-website` | `39461f2` | Dashboard replica layout and chart treatments |
+| Old root dashboard (this repository, since removed) | `new-website` | `39461f2` | Dashboard replica layout and chart treatments |
 
 Re-check the app commit before a release: the phone replica follows the app's visible copy, and a renamed row or entry makes the replica stale.
 
 ## Commands
 
-Node 24 and npm.
+Node 24 and npm. Install once at the repository root with `npm ci`, then run these in `website/`.
 
 ```bash
-npm ci               # install from the lockfile
 npm run dev          # dev server
 npm run lint         # eslint (Next rules)
 npm run typecheck    # next typegen + tsc
@@ -48,11 +47,11 @@ The site runs on Cloudflare Workers static assets at `heliolytics.anshuman115.in
 | Build command | `npm run build` |
 | Deploy command | `npx wrangler deploy` |
 
-Every push to `main` then builds and deploys. To deploy by hand, run the last two commands in `website/`.
+Every push to `main` then builds and deploys. To deploy by hand, run the last two commands in `website/`. The dependencies come from the root lockfile.
 
 ## Theme
 
-`lib/theme/tokens.ts` is the single source of colours (dark, tones "on" and "off"), type scale, spacing and radii. The root layout writes CSS custom properties from it (`tokensToCss()`); Tailwind utilities and every shadcn variable read those. Change a value in that one file only.
+`shared/lib/theme/tokens.ts` is the single source of colours (dark, tones "on" and "off"), type scale, spacing and radii. The root layout writes CSS custom properties from it (`tokensToCss()`); Tailwind utilities and every shadcn variable read those. Change a value in that one file only.
 
 ## Links
 
@@ -119,7 +118,7 @@ Installed once with the shadcn CLI (registries in `components.json`), restyled t
 | Terminal | docs | https://magicui.design/docs/components/terminal | `@magicui/terminal` | MIT |
 | Table of Contents (`toc.tsx`) | docs | https://21st.dev/@mohammadshehadeh/components/toc | 21st id `18113` | MIT (hirael) |
 | Features With Panel (`features-with-panel.tsx`) | sections | https://21st.dev/@scrollxui/components/features-with-panel | 21st id `29767` | MIT + Commons Clause (ScrollX UI) |
-| 30-dot grid (`thirty-dots.tsx`, `dot.tsx`) | dots | Custom (this site) | — | — |
+| 30-dot grid (`thirty-dots.tsx`; its dot is `shared/components/dots/dot.tsx`) | dots | Custom (this site) | — | — |
 | Dot digits (`dot-digits.tsx`) | dots | Custom (this site) | — | — |
 | Icon tile (`icon-tile.tsx`) | icons | Custom (this site) | — | — |
 | Brand (`brand.tsx`) | brand | Custom (this site); renders the owner's supplied logo files | — | — |
@@ -139,7 +138,7 @@ Every component above is free and MIT or MIT + Commons Clause; none is paid, and
 
 ## Fonts
 
-Space Grotesk (400, 500, 600, 700), Space Mono (400, 700) and Caveat (400, 700), self-hosted from `app/fonts/` (SIL Open Font License; license texts alongside the files). `app/layout.tsx` loads them with `next/font/local` and the `--font-grotesk`, `--font-spacemono` and `--font-caveat` variables. The Grotesk faces carry the hero copy, so they preload; Space Mono and Caveat set `preload: false` because their first text is below the fold.
+Space Grotesk (400, 500, 600, 700), Space Mono (400, 700) and Caveat (400, 700), self-hosted from `shared/fonts/` (SIL Open Font License; license texts alongside the files). `shared/fonts/index.ts` loads them with `next/font/local` and defines the `--font-grotesk`, `--font-spacemono` and `--font-caveat` variables. The Grotesk faces carry the hero copy, so they preload; Space Mono and Caveat set `preload: false` because their first text is below the fold.
 
 The files are per-weight static instances from the Google Fonts releases, subset per family with fontTools (`pip install fonttools brotli`) and written as WOFF2 with the layout features and hinting kept. Regenerate one weight with:
 

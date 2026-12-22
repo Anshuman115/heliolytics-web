@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
-import { Dot } from '@/components/dots/dot';
+import { Dot } from '@shared/components/dots/dot';
 import { Input } from '@/components/ui/input';
 import type { DemoDataset } from '@/lib/demo';
 import { demoActions } from '@/lib/store';

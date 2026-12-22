@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { cn } from '@/lib/utils';
+import { cn } from '@shared/lib/utils';
 import type { DemoDataset } from '@/lib/demo';
 import { dayAt, useDemoDataset } from '@/lib/store';
 import { Caption, Card as ChromeCard, ScreenHeader, SectionHead } from '../chrome';

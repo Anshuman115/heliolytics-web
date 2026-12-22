@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Dumbbell, Flower, Footprints, Mountain, Pencil, Plus, Route, Wind, type LucideIcon } from 'lucide-react';
-import { Dot } from '@/components/dots/dot';
+import { Dot } from '@shared/components/dots/dot';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { addDays, type DemoDataset } from '@/lib/demo';
 import { demoActions, rangeDays, useDemoDataset, useDemoState } from '@/lib/store';

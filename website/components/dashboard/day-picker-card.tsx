@@ -3,7 +3,7 @@
 import { useId } from 'react';
 import { format } from 'date-fns';
 import { MiniCalendar, MiniCalendarDay, MiniCalendarDays, MiniCalendarNavigation } from '@/components/charts/mini-calendar';
-import { Dot, type DotKind } from '@/components/dots/dot';
+import { Dot, type DotKind } from '@shared/components/dots/dot';
 import { ThirtyDots, type ThirtyDotsDay } from '@/components/dots/thirty-dots';
 import { addDays, dayToLocalDate, localDateToDay, type DemoDay } from '@/lib/demo';
 import {

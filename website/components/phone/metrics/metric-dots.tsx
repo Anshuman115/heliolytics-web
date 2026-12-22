@@ -1,6 +1,6 @@
 'use client';
 
-import { Dot, type DotKind } from '@/components/dots/dot';
+import { Dot, type DotKind } from '@shared/components/dots/dot';
 import { ThirtyDots, type ThirtyDotsDay } from '@/components/dots/thirty-dots';
 import type { MetricBand } from '@/lib/views';
 import { formatDayShort } from '@/lib/format';

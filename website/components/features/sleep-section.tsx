@@ -12,7 +12,7 @@ import { MagicCard } from '@/components/effects/magic-card';
 import type { SleepStages } from '@/lib/demo';
 import { rangeDays, useDemoDataset } from '@/lib/store';
 import { trendsView } from '@/lib/views';
-import { cn } from '@/lib/utils';
+import { cn } from '@shared/lib/utils';
 import { CapabilityHeading } from './capability-heading';
 import { FeatureReveal } from './feature-reveal';
 

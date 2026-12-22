@@ -2,7 +2,7 @@
 
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { DotDigits, dotSizeForFont } from '@/components/dots/dot-digits';
-import { Dot, type DotKind } from '@/components/dots/dot';
+import { Dot, type DotKind } from '@shared/components/dots/dot';
 import type { DemoDay, ReadinessVerdict } from '@/lib/demo';
 import { useDemoState } from '@/lib/store';
 import { formatDayLong } from '@/lib/format';

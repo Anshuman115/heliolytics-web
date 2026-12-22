@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronLeft } from 'lucide-react';
-import { Dot } from '@/components/dots/dot';
+import { Dot } from '@shared/components/dots/dot';
 import { SlidingNumber } from '@/components/motion/sliding-number';
 import { usePrefersReducedMotion } from '@/components/home/hero-media';
 import { SYNC_KINDS } from '@/lib/demo';

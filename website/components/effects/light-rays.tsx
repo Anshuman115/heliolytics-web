@@ -4,7 +4,7 @@ import { useEffect, useState, type CSSProperties } from "react"
 import { motion } from "motion/react"
 
 import { usePrefersReducedMotion } from "@/components/home/hero-media"
-import { cn } from "@/lib/utils"
+import { cn } from "@shared/lib/utils"
 
 interface LightRaysProps extends React.HTMLAttributes<HTMLDivElement> {
   ref?: React.Ref<HTMLDivElement>

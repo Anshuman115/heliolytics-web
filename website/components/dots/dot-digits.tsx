@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn } from '@shared/lib/utils';
 
 /** Dot spacing as ratios of the dot size, as in the app: gap inside a digit and gap between digits. */
 export const DOT_SPACING = {

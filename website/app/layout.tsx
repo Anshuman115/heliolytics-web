@@ -1,43 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import './globals.css';
 import { SiteNav } from '@/components/site/site-nav';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { EXTERNAL } from '@/lib/links';
-import { tokensToCss } from '@/lib/theme/tokens';
-
-// Latin subsets in WOFF2; the grotesk families carry the hero, so only they are preloaded.
-const grotesk = localFont({
-  variable: '--font-grotesk',
-  display: 'swap',
-  src: [
-    { path: './fonts/SpaceGrotesk-Regular.woff2', weight: '400' },
-    { path: './fonts/SpaceGrotesk-Medium.woff2', weight: '500' },
-    { path: './fonts/SpaceGrotesk-SemiBold.woff2', weight: '600' },
-    { path: './fonts/SpaceGrotesk-Bold.woff2', weight: '700' },
-  ],
-});
-
-const spaceMono = localFont({
-  variable: '--font-spacemono',
-  display: 'swap',
-  preload: false,
-  src: [
-    { path: './fonts/SpaceMono-Regular.woff2', weight: '400' },
-    { path: './fonts/SpaceMono-Bold.woff2', weight: '700' },
-  ],
-});
-
-const caveat = localFont({
-  variable: '--font-caveat',
-  display: 'swap',
-  preload: false,
-  src: [
-    { path: './fonts/Caveat-Regular.woff2', weight: '400' },
-    { path: './fonts/Caveat-Bold.woff2', weight: '700' },
-  ],
-});
+import { fontVariables } from '@shared/fonts';
+import { tokensToCss } from '@shared/lib/theme/tokens';
 
 const DESCRIPTION = 'Self-hosted health analytics for the Amazfit Helio Strap.';
 
@@ -69,7 +37,7 @@ export const viewport: Viewport = { themeColor: '#121310', colorScheme: 'dark' }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-tone="on" className={`dark ${grotesk.variable} ${spaceMono.variable} ${caveat.variable}`}>
+    <html lang="en" data-tone="on" className={`dark ${fontVariables}`}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: tokensToCss() }} />
       </head>

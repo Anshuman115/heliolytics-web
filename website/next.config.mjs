@@ -1,3 +1,5 @@
+import { join } from 'node:path';
+
 const IST_OFFSET_MS = 330 * 60 * 1000;
 
 function demoAnchor() {
@@ -16,7 +18,8 @@ const nextConfig = {
   output: 'export',
   trailingSlash: true,
   images: { unoptimized: true },
-  turbopack: { root: import.meta.dirname },
+  // The repository root, so that files in ../shared are compiled.
+  turbopack: { root: join(import.meta.dirname, '..') },
   env: { NEXT_PUBLIC_DEMO_ANCHOR: demoAnchor() },
 };
 

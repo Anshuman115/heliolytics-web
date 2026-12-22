@@ -6,7 +6,7 @@ import {
   motion,
   MotionProps,
 } from 'motion/react';
-import { cn } from '@/lib/utils';
+import { cn } from '@shared/lib/utils';
 
 export type TransitionPanelProps = {
   children: React.ReactNode[];

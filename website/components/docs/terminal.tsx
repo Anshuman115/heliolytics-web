@@ -20,7 +20,7 @@ import {
 } from "motion/react"
 
 import { TerminalFrame } from "@/components/docs/terminal-frame"
-import { cn } from "@/lib/utils"
+import { cn } from "@shared/lib/utils"
 
 interface SequenceContextValue {
   completeItem: (index: number) => void

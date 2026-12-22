@@ -3,7 +3,7 @@
 import { Hypnogram, stageTimeline } from '@/components/charts/hypnogram';
 import type { SleepSession } from '@/lib/demo';
 import { clockTime, formatDayShort, formatDuration, splitMinutes } from '@/lib/format';
-import { cn } from '@/lib/utils';
+import { cn } from '@shared/lib/utils';
 import { asleepMinutes } from '@/lib/views';
 import { TriangleAlert } from 'lucide-react';
 import { Value } from './value';

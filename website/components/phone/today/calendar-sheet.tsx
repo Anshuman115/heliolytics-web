@@ -1,6 +1,6 @@
 'use client';
 
-import { Dot } from '@/components/dots/dot';
+import { Dot } from '@shared/components/dots/dot';
 import { Calendar, CalendarDayButton as BaseDayButton } from '@/components/ui/calendar';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import type { DemoDataset } from '@/lib/demo';
