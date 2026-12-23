@@ -6,12 +6,11 @@ The site is the homepage (hero, dashboard and phone replicas, capabilities, arch
 
 ## Provenance
 
-The replicas were built from these commits:
+The replicas follow this commit:
 
 | Source | Branch | Commit | What reads it |
 |---|---|---|---|
 | App (`heliolytics-app`) | `upgrades-v4` | `22c1bd19` | Dashboard and phone replicas: screens, rows, copy and health rules |
-| Old root dashboard (this repository, since removed) | `new-website` | `39461f2` | Dashboard replica layout and chart treatments |
 
 Re-check the app commit before a release: the phone replica follows the app's visible copy, and a renamed row or entry makes the replica stale.
 
@@ -79,7 +78,7 @@ Browser assets use Next's file conventions: `app/favicon.ico`, `app/icon.svg`, `
 
 ## Components
 
-Installed once with the shadcn CLI (registries in `components.json`), restyled to the tokens, and placed in `components/`, or in `shared/components/` when the dashboard uses them too (button, chart, input, progress, scroll area, tabs, toggle group, tooltip, mini calendar, animated background, transition panel). Vendored files keep to the upstream code so they can be diffed against it. Files marked "Commons Clause" may be used as part of this website only; do not sell or redistribute them on their own.
+Installed once with the shadcn CLI (registries in `components.json`), restyled to the tokens, and placed in `components/`, or in `shared/components/` when the dashboard uses them too (button, chart, input, progress, scroll area, tabs, toggle group, tooltip, mini calendar, animated background, sliding number, transition panel). Vendored files keep to the upstream code so they can be diffed against it. Files marked "Commons Clause" may be used as part of this website only; do not sell or redistribute them on their own.
 
 | Name | Folder | Source | Registry id | License |
 |---|---|---|---|---|
