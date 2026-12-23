@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react';
 import { Bluetooth, RefreshCw } from 'lucide-react';
 import { NoiseTexture } from '@/components/effects/noise-texture';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
+import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
 import { AnimatedListItem } from '@/components/motion/animated-list';
-import { SYNC_KINDS } from '@/lib/demo';
+import { SYNC_KINDS } from '@/lib/demo/sync';
 import { CapabilityHeading } from './capability-heading';
 import { FeatureReveal } from './feature-reveal';
 

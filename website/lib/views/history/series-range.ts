@@ -2,7 +2,7 @@
  * The lowest and highest value in a series, plus how many points carry a
  * value. Gaps stay gaps: a null point is skipped, never treated as zero.
  */
-import type { SeriesPoint } from '../types';
+import type { SeriesPoint } from '@shared/lib/views/types';
 
 export type SeriesRange = { min: number; max: number; withData: number };
 

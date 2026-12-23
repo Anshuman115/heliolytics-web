@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { recoveryBaselineView } from './recovery-baseline';
-import { dayOf, okValue, post, shifted } from './test-data';
+import { dayOf, okValue, post, shifted } from '@shared/lib/views/day/test-data';
 
 const ANCHOR_INDEX = post.days.length - 3;
 

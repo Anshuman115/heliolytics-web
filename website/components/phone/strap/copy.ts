@@ -1,4 +1,5 @@
-import { SYNC_KINDS, type DemoDataset, type SyncState } from '@/lib/demo';
+import { type DemoDataset } from '@shared/lib/demo';
+import { SYNC_KINDS, type SyncState } from '@/lib/demo/sync';
 import { isSyncRunning } from '@/lib/store/sync-driver';
 
 /** The demo strap's name and MAC suffix, as the app writes it on the battery card. */

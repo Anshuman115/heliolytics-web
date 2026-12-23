@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadView } from './load';
-import { dayOf, okValue, post } from './test-data';
+import { dayOf, okValue, post } from '@shared/lib/views/day/test-data';
 
 describe('loadView', () => {
   it('returns the day load and the 30-day average of the known loads', () => {

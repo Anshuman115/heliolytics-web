@@ -3,9 +3,9 @@
  * The dataset carries the daily total only, so "usual by now" is the median of
  * the previous 30 recorded days rather than an hour-by-hour median.
  */
-import type { DemoDataset } from '../../demo';
-import type { ViewResult } from '../types';
-import { dayAt, dayIndex, median, precedingDays, strapOff } from './helpers';
+import type { DemoDataset } from '@shared/lib/demo';
+import type { ViewResult } from '@shared/lib/views/types';
+import { dayAt, dayIndex, median, precedingDays, strapOff } from '@shared/lib/views/day/helpers';
 
 export const STEP_GOAL = 8000;
 

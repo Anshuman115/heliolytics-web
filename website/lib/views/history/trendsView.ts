@@ -10,10 +10,11 @@
  * are drawn.
  */
 
-import { nightVitalsView, sleepScoreView } from '../day';
-import { isoAt } from '../../demo/dates';
-import type { DemoDataset, DemoDay } from '../../demo/types';
-import type { SeriesPoint, ViewResult } from '../types';
+import { sleepScoreView } from '../day';
+import { nightVitalsView } from '@/lib/views/day/night-vitals';
+import { isoAt } from '@shared/lib/dates';
+import type { DemoDataset, DemoDay } from '@shared/lib/demo/types';
+import type { SeriesPoint, ViewResult } from '@shared/lib/views/types';
 import type { MetricBand } from './types';
 import {
   dayIndexOf,

@@ -3,8 +3,8 @@
  * band is the 25th to 75th percentile of the previous 30 nights, as the
  * backend builds it, and needs at least 14 recorded nights.
  */
-import type { DemoDataset, DemoDay } from '../../demo';
-import type { ViewResult } from '../types';
+import type { DemoDataset, DemoDay } from '@shared/lib/demo';
+import type { ViewResult } from '@shared/lib/views/types';
 import {
   dayAt,
   dayIndex,
@@ -14,7 +14,7 @@ import {
   round1,
   round2,
   strapOff,
-} from './helpers';
+} from '@shared/lib/views/day/helpers';
 
 /** The backend's percentile band needs this many nights. */
 export const NORMAL_BAND_MIN_NIGHTS = 14;

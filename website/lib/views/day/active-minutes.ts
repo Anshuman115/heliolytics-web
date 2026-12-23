@@ -3,9 +3,9 @@
  * seven-day total against the app's weekly aim of 150. Workout minutes and
  * automatic Walk/Run minutes are classified by heart rate.
  */
-import type { DemoDataset, DemoDay } from '../../demo';
-import type { ViewResult } from '../types';
-import { dayAt, dayIndex, strapOff } from './helpers';
+import type { DemoDataset, DemoDay } from '@shared/lib/demo';
+import type { ViewResult } from '@shared/lib/views/types';
+import { dayAt, dayIndex, strapOff } from '@shared/lib/views/day/helpers';
 
 export const ACTIVE_MINUTES_AIM = 150;
 const VIGOROUS_HR = 140;

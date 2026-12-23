@@ -2,10 +2,10 @@
 
 import { useState } from 'react';
 import { BatteryMedium, CalendarDays, ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-react';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@shared/components/ui/scroll-area';
 import { batteryView } from '@/lib/views';
 import { demoActions, useDemoDataset, useDemoState } from '@/lib/store';
-import { formatDayLong } from '@/lib/format';
+import { formatDayLong } from '@shared/lib/format';
 import { BodyCard } from './body-card';
 import { CalendarSheet } from './calendar-sheet';
 import { DayCard } from './day-card';

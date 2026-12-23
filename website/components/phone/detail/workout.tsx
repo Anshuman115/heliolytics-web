@@ -2,13 +2,14 @@
 
 import { Dumbbell, Footprints, Share2 } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
-import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-frame';
-import type { ChartConfig } from '@/components/ui/chart';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
-import type { DemoDataset, DemoDay, Movement, Workout } from '@/lib/demo';
-import { dayAt, demoActions, useDemoDataset } from '@/lib/store';
+import { ChartFrame, frameAxis, frameTooltip } from '@shared/components/charts/chart-frame';
+import type { ChartConfig } from '@shared/components/ui/chart';
+import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
+import type { DemoDataset, DemoDay, Movement, Workout } from '@shared/lib/demo';
+import { demoActions, useDemoDataset } from '@/lib/store';
+import { dayAt } from '@shared/lib/dashboard/days';
 import { workoutZonesView } from '@/lib/views';
-import { clockAt, clockTime, count, formatDayLong, minuteOf } from '@/lib/format';
+import { clockAt, clockTime, count, formatDayLong, minuteOf } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { Caption, Card, DetailFrame, EmptyBox, SectionHead, StatTile } from './common';
 
@@ -31,7 +32,7 @@ function findActivity(dataset: DemoDataset, day: string, id?: string): Found | n
     }
     return null;
   }
-  const record = dayAt(dataset, day);
+  const record = dayAt(dataset.days, day);
   if (!record) return null;
   let newest: Workout | null = null;
   for (const workout of record.workouts) {

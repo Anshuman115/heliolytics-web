@@ -5,10 +5,10 @@
  * every anchor. The strap reads live before a sync, so the view stays `ok` on
  * the pre-sync anchor morning and reports the strap as connected.
  */
-import { addDays, isoAt } from '../../demo';
-import type { DemoDataset } from '../../demo';
-import type { SeriesPoint, ViewResult } from '../types';
-import { clamp, dayAt, dayIndex, seeded, strapOff } from './helpers';
+import { addDays, isoAt } from '@shared/lib/demo';
+import type { DemoDataset } from '@shared/lib/demo';
+import type { SeriesPoint, ViewResult } from '@shared/lib/views/types';
+import { clamp, dayAt, dayIndex, seeded, strapOff } from '@shared/lib/views/day/helpers';
 
 const SALT = 0x42415454;
 const CYCLE_DAYS = 15;

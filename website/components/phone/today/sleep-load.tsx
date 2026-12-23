@@ -1,10 +1,11 @@
 'use client';
 
 import { TrendingUp } from 'lucide-react';
-import type { DemoDataset } from '@/lib/demo';
-import { asleepMinutes, sleepScoreView } from '@/lib/views';
-import { dayAt, windowDays } from '@/lib/store';
-import { clockTime, count, decimal, formatDurationPadded } from '@/lib/format';
+import type { DemoDataset } from '@shared/lib/demo';
+import { sleepScoreView } from '@/lib/views';
+import { asleepMinutes } from '@shared/lib/views/day/helpers';
+import { dayAt, windowDays } from '@shared/lib/dashboard/days';
+import { clockTime, count, decimal, formatDurationPadded } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { Caption, Pill } from '../chrome';
 
@@ -28,7 +29,7 @@ const STAGES = [
 
 /** The night's score, length and stage strip beside the week's load bars and the day's steps. */
 export function SleepLoad({ dataset, day, onOpenNight, onOpenSteps }: SleepLoadProps) {
-  const record = dayAt(dataset, day);
+  const record = dayAt(dataset.days, day);
   const main = record?.sleep.main ?? null;
   const score = sleepScoreView(dataset, day);
   const asleep = main ? asleepMinutes(main) : null;
@@ -40,7 +41,7 @@ export function SleepLoad({ dataset, day, onOpenNight, onOpenSteps }: SleepLoadP
       ? 'Your night is still syncing.'
       : 'No session';
 
-  const heights = windowDays(dataset, day, 7).map((entry) => {
+  const heights = windowDays(dataset.days, day, 7).map((entry) => {
     const value = entry?.trimp ?? null;
     return value === null ? BAR_MIN : Math.min(BAR_MAX, Math.max(BAR_MIN, value * BAR_PER_LOAD));
   });

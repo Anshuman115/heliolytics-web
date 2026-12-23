@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { stressView } from './stress';
-import { ANCHOR, dayOf, okValue, post, pre, STRAP_OFF_INDEX } from './test-data';
+import { ANCHOR, dayOf, okValue, post, pre, STRAP_OFF_INDEX } from '@shared/lib/views/day/test-data';
 
 describe('stressView', () => {
   it('returns the day average and zone minutes from the dataset', () => {

@@ -1,8 +1,8 @@
 'use client';
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { AnimatedBackground } from '@/components/motion/animated-background';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
+import { AnimatedBackground } from '@shared/components/motion/animated-background';
+import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
 import { TREND_METRICS, type TrendMetricId } from '@/lib/views';
 
 const ARROW =

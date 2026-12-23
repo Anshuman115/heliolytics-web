@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { addDays, anchorFromDate, buildDemo, DEMO_SEED, parseDay } from '../lib/demo';
+import { addDays, anchorFromDate, buildDemo, DEMO_SEED, parseDay } from '@shared/lib/demo';
 import { trendsView, TREND_METRICS, TREND_PERIODS, type TrendMetricId, type TrendPeriodId } from '../lib/views';
-import { count, formatDayLong } from '../lib/format';
+import { count, formatDayLong } from '@shared/lib/format';
 import { PERIOD_NAME, trendValue } from '../components/phone/trends/format';
 
 // Same anchor rule as next.config.mjs, so the expected values come from the dataset the build exported.

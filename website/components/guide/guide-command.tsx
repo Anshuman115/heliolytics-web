@@ -6,7 +6,7 @@ import {
   SnippetTabsList,
   SnippetTabsTrigger,
 } from '@/components/docs/snippet';
-import { TabsContent } from '@/components/ui/tabs';
+import { TabsContent } from '@shared/components/ui/tabs';
 
 export function GuideCommand({ block, instance }: { block: CommandBlock; instance: string }) {
   const codeId = `code-${block.id}-${instance}`;

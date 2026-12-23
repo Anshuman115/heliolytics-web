@@ -2,9 +2,9 @@ name: ci
 
 on:
   push:
-    branches: [v7, main]
+    branches: [main]
   pull_request:
-    branches: [v7, main]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -15,40 +15,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  web:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24.22.0
-          cache: npm
-
-      - name: Install
-        run: npm ci
-
-      - name: Test
-        run: npm test
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Build
-        run: npm run build
-
   website:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: website
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -58,24 +27,74 @@ jobs:
         with:
           node-version: 24.22.0
           cache: npm
-          cache-dependency-path: website/package-lock.json
 
       - name: Install
         run: npm ci
 
+      - name: Test shared
+        run: npm test -w shared
+
+      - name: Typecheck shared
+        run: npm run typecheck -w shared
+
+      - name: Lint shared
+        run: npm run lint -w shared
+
       - name: Test
-        run: npm test
+        run: npm test -w website
 
       - name: Typecheck
-        run: npm run typecheck
+        run: npm run typecheck -w website
 
       - name: Lint
-        run: npm run lint
+        run: npm run lint -w website
 
       - name: Build
-        run: npm run build
+        run: npm run build -w website
 
       - name: Browser tests
         run: |
           npx playwright install --with-deps chromium
-          npm run test:e2e
+          npm run test:e2e -w website
+
+  dashboard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.0
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Test shared
+        run: npm test -w shared
+
+      - name: Typecheck shared
+        run: npm run typecheck -w shared
+
+      - name: Lint shared
+        run: npm run lint -w shared
+
+      - name: Test
+        run: npm test -w dashboard
+
+      - name: Typecheck
+        run: npm run typecheck -w dashboard
+
+      - name: Lint
+        run: npm run lint -w dashboard
+
+      - name: Build
+        run: npm run build -w dashboard
+
+      - name: Browser tests
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e -w dashboard

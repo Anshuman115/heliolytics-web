@@ -1,4 +1,4 @@
-import { Brand } from '@/components/brand';
+import { Brand } from '@shared/components/brand';
 import { FRAME_HEIGHT } from '@/components/dashboard/frame-height';
 
 const TABS = ['Overview', 'Sleep', 'Activity', 'Vitals'];

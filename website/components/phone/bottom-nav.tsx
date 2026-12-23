@@ -1,8 +1,8 @@
 'use client';
 
 import { Grip, House, User } from 'lucide-react';
-import { AnimatedBackground } from '@/components/motion/animated-background';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
+import { AnimatedBackground } from '@shared/components/motion/animated-background';
+import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
 import { demoActions, useDemoState, type PhoneTab } from '@/lib/store';
 
 const TABS = [

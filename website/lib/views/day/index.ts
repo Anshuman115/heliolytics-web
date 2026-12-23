@@ -1,4 +1,3 @@
-export { asleepMinutes } from './helpers';
 export * from './load';
 export * from './active-minutes';
 export * from './battery';
@@ -6,7 +5,6 @@ export * from './distance';
 export * from './energy';
 export * from './floors';
 export * from './heart-points';
-export * from './night-vitals';
 export * from './on-your-feet';
 export * from './recovery-baseline';
 export * from './recovery-time';

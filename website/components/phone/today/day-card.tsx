@@ -1,9 +1,9 @@
 'use client';
 
 import { Dumbbell, Footprints } from 'lucide-react';
-import type { DemoDataset } from '@/lib/demo';
-import { dayAt } from '@/lib/store';
-import { clockTime, count, formatDayShort } from '@/lib/format';
+import type { DemoDataset } from '@shared/lib/demo';
+import { dayAt } from '@shared/lib/dashboard/days';
+import { clockTime, count, formatDayShort } from '@shared/lib/format';
 import { Caption, Card } from '../chrome';
 
 export type DayCardProps = {
@@ -17,7 +17,7 @@ export type DayCardProps = {
 type Row = { id: string; title: string; start: string; minutes: number; steps: number; kind: 'workout' | 'movement' };
 
 function rowsFor(dataset: DemoDataset, day: string): Row[] {
-  const record = dayAt(dataset, day);
+  const record = dayAt(dataset.days, day);
   if (!record) return [];
   return [
     ...record.workouts.map((workout) => ({
@@ -41,7 +41,7 @@ function rowsFor(dataset: DemoDataset, day: string): Row[] {
 
 /** The day card: the day's calories and one row per activity. */
 export function DayCard({ dataset, day, isLatest, onOpenWorkout, onAdd }: DayCardProps) {
-  const record = dayAt(dataset, day);
+  const record = dayAt(dataset.days, day);
   const rows = rowsFor(dataset, day);
 
   return (

@@ -11,10 +11,11 @@
  * day has no reading at all.
  */
 
-import { nightVitalsView, sleepScoreView } from '../day';
-import { addDays } from '../../demo/dates';
-import type { DemoDataset, DemoDay } from '../../demo/types';
-import type { ViewResult } from '../types';
+import { sleepScoreView } from '../day';
+import { nightVitalsView } from '@/lib/views/day/night-vitals';
+import { addDays } from '@shared/lib/dates';
+import type { DemoDataset, DemoDay } from '@shared/lib/demo/types';
+import type { ViewResult } from '@shared/lib/views/types';
 import {
   clamp,
   dayIndexOf,

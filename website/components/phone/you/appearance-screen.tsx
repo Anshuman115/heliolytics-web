@@ -1,6 +1,6 @@
 import { Check, Moon, Sun, SunMoon } from 'lucide-react';
-import { DotDigits, dotSizeForFont } from '@/components/dots/dot-digits';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { DotDigits, dotSizeForFont } from '@shared/components/dots/dot-digits';
+import { ToggleGroup, ToggleGroupItem } from '@shared/components/ui/toggle-group';
 import { demoActions, useDemoState } from '@/lib/store';
 import { InstalledNote, ScreenBody, ScreenHeader, ScreenScroll } from '../chrome';
 import { DisabledReason } from './controls';

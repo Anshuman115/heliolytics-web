@@ -7,8 +7,8 @@
  * reading at all.
  */
 
-import type { DemoDataset } from '../../demo/types';
-import type { ViewResult } from '../types';
+import type { DemoDataset } from '@shared/lib/demo/types';
+import type { ViewResult } from '@shared/lib/views/types';
 import {
   circularMean,
   clamp,

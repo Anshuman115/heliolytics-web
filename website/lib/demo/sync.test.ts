@@ -3,8 +3,8 @@ import {
   initialSyncState,
   SYNC_KINDS,
   syncReducer,
-} from './index';
-import type { SyncEvent, SyncState } from './index';
+} from './sync';
+import type { SyncEvent, SyncState } from './sync';
 
 const EXPECTED_LABELS = [
   'Activity',

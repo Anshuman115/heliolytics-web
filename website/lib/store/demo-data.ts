@@ -1,4 +1,4 @@
-import { buildDemo, DEMO_SEED, type DemoDataset } from '../demo';
+import { buildDemo, DEMO_SEED, type DemoDataset } from '@shared/lib/demo';
 
 type Demo = { pre: DemoDataset; post: DemoDataset };
 

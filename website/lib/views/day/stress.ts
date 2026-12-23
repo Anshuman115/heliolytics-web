@@ -4,10 +4,10 @@
  * are a deterministic reconstruction that keeps each half hour inside its
  * zone and lands on the day's average where the zones allow it.
  */
-import { isoAt } from '../../demo';
-import type { DemoDataset, StressZones } from '../../demo';
-import type { ViewResult } from '../types';
-import { dayAt, dayIndex, seeded, strapOff } from './helpers';
+import { isoAt } from '@shared/lib/demo';
+import type { DemoDataset, StressZones } from '@shared/lib/demo';
+import type { ViewResult } from '@shared/lib/views/types';
+import { dayAt, dayIndex, seeded, strapOff } from '@shared/lib/views/day/helpers';
 
 export type StressZoneMinutes = StressZones;
 

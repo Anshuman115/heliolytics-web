@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+const shared = fileURLToPath(new URL('../../shared', import.meta.url));
 
 const SKIP_DIRS = new Set(['node_modules', '.next', 'out', 'playwright-report', 'test-results']);
 
@@ -39,11 +40,12 @@ const SELECTED: Record<string, string[]> = {
 };
 
 describe('component inventory', () => {
-  const files = walk(join(root, 'components'));
+  const roots = [join(root, 'components'), join(shared, 'components')];
+  const files = roots.flatMap((dir) => walk(dir).map((file) => relative(dir, file)));
 
   it('has every selected component exactly once and nothing else in the foundation folders', () => {
     const found = files
-      .map((f) => relative(join(root, 'components'), f).split('/'))
+      .map((f) => f.split('/'))
       .filter(([folder]) => folder in SELECTED)
       .map(([folder, file]) => `${folder}/${basename(file, extname(file))}`);
     const expected = Object.entries(SELECTED).flatMap(([folder, names]) => names.map((n) => `${folder}/${n}`));
@@ -53,7 +55,7 @@ describe('component inventory', () => {
   it('keeps foundation components out of the other component folders', () => {
     const names = Object.values(SELECTED).flat();
     for (const file of files) {
-      const [folder] = relative(join(root, 'components'), file).split('/');
+      const [folder] = file.split('/');
       if (folder in SELECTED) continue;
       expect(names).not.toContain(basename(file, extname(file)));
     }
@@ -67,9 +69,9 @@ describe('upstream default colours', () => {
   ].map((parts) => parts.join(''));
   const SCANNED = new Set(['.ts', '.tsx', '.css', '.mjs', '.md', '.json']);
 
-  it('appears nowhere in the website source', () => {
+  it('appears nowhere in the website or shared source', () => {
     const hits: string[] = [];
-    for (const file of walk(root)) {
+    for (const file of [...walk(root), ...walk(shared)]) {
       if (!SCANNED.has(extname(file)) || basename(file) === 'package-lock.json') continue;
       const text = readFileSync(file, 'utf8').replace(/\s+/g, '');
       for (const needle of FORBIDDEN) {

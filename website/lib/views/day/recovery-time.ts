@@ -4,10 +4,10 @@
  * its average heart rate. The demo's "now" is the anchor morning at 07:30 IST,
  * which keeps the view clock-free and identical before and after a sync.
  */
-import { diffDays, isoAt } from '../../demo';
-import type { DemoDataset } from '../../demo';
-import type { ViewResult } from '../types';
-import { dayAt, dayIndex, minuteOfIso, strapOff } from './helpers';
+import { diffDays, isoAt } from '@shared/lib/demo';
+import type { DemoDataset } from '@shared/lib/demo';
+import type { ViewResult } from '@shared/lib/views/types';
+import { dayAt, dayIndex, minuteOfIso, strapOff } from '@shared/lib/views/day/helpers';
 
 const DEMO_NOW_MIN = 7 * 60 + 30;
 const VIGOROUS_HR = 150;

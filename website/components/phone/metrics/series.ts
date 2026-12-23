@@ -1,4 +1,4 @@
-import { addDays, type DemoDataset } from '@/lib/demo';
+import { addDays, type DemoDataset } from '@shared/lib/demo';
 import {
   allMetricsView,
   habitAgeView,

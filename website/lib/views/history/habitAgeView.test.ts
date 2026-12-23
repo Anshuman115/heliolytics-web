@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, buildDemo, DEMO_SEED } from '../../demo';
+import { addDays, buildDemo, DEMO_SEED } from '@shared/lib/demo';
 import { HABIT_AGE_MIN_WEAR_DAYS, habitAgeView } from './index';
 
 const ANCHOR = '2026-12-20';

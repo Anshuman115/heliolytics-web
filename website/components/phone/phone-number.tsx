@@ -1,6 +1,6 @@
 'use client';
 
-import { DotDigits, dotSizeForFont } from '@/components/dots/dot-digits';
+import { DotDigits, dotSizeForFont } from '@shared/components/dots/dot-digits';
 import { useDemoState } from '@/lib/store';
 
 export type PhoneNumberProps = {

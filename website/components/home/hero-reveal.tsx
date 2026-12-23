@@ -11,7 +11,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Backlight } from '@/components/effects/backlight';
 import { BorderBeam } from '@/components/effects/border-beam';
 import { ProgressiveBlur } from '@/components/effects/progressive-blur';
-import { useMediaQuery, usePrefersReducedMotion } from '@/components/home/hero-media';
+import { useMediaQuery, usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
 
 /** Distance from the viewport top, in px, at which the dashboard reaches its flat state (just under the nav). */
 const FLAT_AT = 96;

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { anchorFromDate, buildDemo, DEMO_SEED, type DemoDay, type SleepSession } from '../lib/demo';
+import { anchorFromDate, buildDemo, DEMO_SEED, type DemoDay, type SleepSession } from '@shared/lib/demo';
 
 // Same anchor rule as next.config.mjs, so the expected values come from the dataset the build exported.
 const anchor = process.env.DEMO_ANCHOR ?? anchorFromDate(new Date());
@@ -153,7 +153,7 @@ test('a strap-off day shows the missing note and never a neighbour’s values', 
   await openTab(page, 'Sleep');
   await expect(mainSession(page)).toHaveCount(0);
   await expect(sleepView(page).getByText('No sleep recorded for this night.')).toBeVisible();
-  await expect(sleepView(page)).toContainText(`no sleep stages for ${short(noData!.date)}`);
+  await expect(sleepView(page)).toContainText(`no main sleep for ${short(noData!.date)}`);
 });
 
 test('a day without a recorded night shows the missing note and no stage breakdown', async ({ page }) => {
@@ -161,7 +161,7 @@ test('a day without a recorded night shows the missing note and no stage breakdo
   await openTab(page, 'Sleep');
   const sleep = sleepView(page);
   await expect(sleep.getByText('No sleep recorded for this night.')).toBeVisible();
-  await expect(sleep).toContainText(`no sleep stages for ${short(pre.days[LAST]!.date)}`);
+  await expect(sleep).toContainText(`no main sleep for ${short(pre.days[LAST]!.date)}`);
   await expect(sleep.getByRole('region', { name: 'Main session', exact: true })).toHaveCount(0);
   await expect(sleep.getByRole('list', { name: 'Stage breakdown' })).toHaveCount(0);
 });

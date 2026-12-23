@@ -11,12 +11,13 @@ import {
   YAxis,
   type BarShapeProps,
 } from 'recharts';
-import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-frame';
+import { ChartFrame, frameAxis, frameTooltip } from '@shared/components/charts/chart-frame';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import type { ChartConfig } from '@/components/ui/chart';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
-import { stressZone, type StressZone } from '@/lib/demo';
-import { dayAt, demoActions, useDemoDataset } from '@/lib/store';
+import type { ChartConfig } from '@shared/components/ui/chart';
+import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
+import { stressZone, type StressZone } from '@shared/lib/demo';
+import { demoActions, useDemoDataset } from '@/lib/store';
+import { dayAt } from '@shared/lib/dashboard/days';
 import { energyView, stressView } from '@/lib/views';
 import {
   clockAt,
@@ -25,7 +26,7 @@ import {
   formatDayShort,
   formatDurationPadded,
   minuteOf,
-} from '@/lib/format';
+} from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { usePhonePortal } from '../phone-portal';
 import { Caption, Card, DetailFrame, EmptyBox, HandNote, SectionHead } from './common';
@@ -129,7 +130,7 @@ export function StressScreen({ day, onBack }: StressScreenProps) {
   const dataset = useDemoDataset();
   const reduced = usePrefersReducedMotion();
   const [sheetOpen, setSheetOpen] = useState(false);
-  const record = dayAt(dataset, day);
+  const record = dayAt(dataset.days, day);
   const stress = stressView(dataset, day);
   const energy = energyView(dataset, day);
   const energyLevel = energy.status === 'ok' ? energy.value.now : null;

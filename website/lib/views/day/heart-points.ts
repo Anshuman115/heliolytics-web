@@ -3,9 +3,9 @@
  * app's weekly aim of 100. A workout minute is a point, doubled when its
  * average heart rate is vigorous; every 250 steps are a walking point.
  */
-import type { DemoDataset, DemoDay } from '../../demo';
-import type { ViewResult } from '../types';
-import { dayAt, dayIndex, strapOff } from './helpers';
+import type { DemoDataset, DemoDay } from '@shared/lib/demo';
+import type { ViewResult } from '@shared/lib/views/types';
+import { dayAt, dayIndex, strapOff } from '@shared/lib/views/day/helpers';
 
 export const HEART_POINTS_AIM = 100;
 const VIGOROUS_HR = 140;

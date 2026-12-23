@@ -5,15 +5,19 @@
  * the awake minutes after sleep started. A trimmed night is left unscored,
  * as the app shows it.
  */
-import { bandFor } from '../../demo';
-import type { DemoDataset, ReadinessBand } from '../../demo';
-import type { ViewResult } from '../types';
-import { asleepMinutes, clamp, dayAt, dayIndex, strapOff } from './helpers';
+import { bandFor } from '@shared/lib/demo';
+import type { DemoDataset, ReadinessBand } from '@shared/lib/demo';
+import type { ViewResult } from '@shared/lib/views/types';
+import { asleepMinutes, dayAt, dayIndex, strapOff } from '@shared/lib/views/day/helpers';
+import {
+  AWAKE_BOUNDS,
+  demoSleepScore,
+  rateAwake,
+  SLEEP_NEED_MIN,
+  type SleepFactorRating,
+} from '@shared/lib/demo/sleep-score';
 
-/** The backend goals default: eight hours in bed asleep. */
-export const SLEEP_NEED_MIN = 480;
-
-export type SleepFactorRating = 'helping' | 'onTrack' | 'holdingBackALittle' | 'holdingBack';
+export { SLEEP_NEED_MIN, type SleepFactorRating };
 
 export type SleepScoreFactor = {
   key: 'asleep' | 'awakeAfterOnset';
@@ -41,27 +45,13 @@ export type SleepScoreDay = {
 const THRESHOLDS: SleepScoreThresholds = {
   onTrackPct: 90,
   holdingBackPct: 75,
-  awake: { helpingMaxMin: 20, onTrackMaxMin: 30, holdingBackMaxMin: 45 },
-};
-
-const AWAKE_QUALITY: Record<SleepFactorRating, number> = {
-  helping: 1,
-  onTrack: 0.85,
-  holdingBackALittle: 0.6,
-  holdingBack: 0.35,
+  awake: AWAKE_BOUNDS,
 };
 
 function rateAsleep(value: number, need: number): SleepFactorRating {
   const percent = (value * 100) / need;
   if (percent >= THRESHOLDS.onTrackPct) return 'onTrack';
   if (percent >= THRESHOLDS.holdingBackPct) return 'holdingBackALittle';
-  return 'holdingBack';
-}
-
-function rateAwake(value: number): SleepFactorRating {
-  if (value < THRESHOLDS.awake.helpingMaxMin) return 'helping';
-  if (value <= THRESHOLDS.awake.onTrackMaxMin) return 'onTrack';
-  if (value <= THRESHOLDS.awake.holdingBackMaxMin) return 'holdingBackALittle';
   return 'holdingBack';
 }
 
@@ -72,19 +62,13 @@ export function sleepScoreView(dataset: DemoDataset, day: string): ViewResult<Sl
   if (!record || index < 0 || strapOff(record) || main === null) {
     return { status: 'no_data' };
   }
-  // The app shows no score for a night whose stage timeline was trimmed.
-  if (main.truncated) return { status: 'no_data' };
+  const score = demoSleepScore(main);
+  if (score === null) return { status: 'no_data' };
 
   const asleep = asleepMinutes(main);
   const awake = main.stages.wake;
   const asleepRating = rateAsleep(asleep, SLEEP_NEED_MIN);
   const awakeRating = rateAwake(awake);
-  const asleepShare = clamp(asleep / SLEEP_NEED_MIN, 0, 1);
-  const score = clamp(
-    Math.round(100 * (0.7 * asleepShare + 0.3 * AWAKE_QUALITY[awakeRating])),
-    1,
-    100,
-  );
 
   return {
     status: 'ok',

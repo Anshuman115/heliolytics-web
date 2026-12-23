@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { anchorFromDate, buildDemo, DEMO_SEED, parseDay, type DemoDay } from '../lib/demo';
+import { anchorFromDate, buildDemo, DEMO_SEED, parseDay, type DemoDay } from '@shared/lib/demo';
 import { sleepScoreView } from '../lib/views';
-import { clockTime, count, decimal, formatDayLong, formatDayShort } from '../lib/format';
+import { clockTime, count, decimal, formatDayLong, formatDayShort } from '@shared/lib/format';
 import { dotLabel } from '../components/phone/labels';
 
 // Same anchor rule as next.config.mjs, so the expected values come from the dataset the build exported.
@@ -133,7 +133,7 @@ test('the Recovery card opens Recovery for the shown day, with its score, contri
   await expect(panel.getByText(String(day.readiness.score), { exact: true }).first()).toBeVisible();
   await expect(panel.getByText(day.readiness.verdict!, { exact: true })).toBeVisible();
   await expect(panel.getByText(day.readiness.dailyRead, { exact: false })).toBeVisible();
-  for (const label of ['Contributors', 'HRV', 'Sleep', 'Resting HR', 'Load', '30-day baseline', 'Strap']) {
+  for (const label of ['Contributors', 'HRV', 'HRV balance', 'Resting HR', 'Sleep', 'Skin temp', 'Breathing', 'Load', '30-day baseline', 'Strap']) {
     await expect(panel.getByText(label, { exact: false }).first()).toBeVisible();
   }
 

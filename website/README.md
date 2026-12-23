@@ -1,6 +1,6 @@
 # Heliolytics product website
 
-Standalone Next.js (App Router) site, statically exported. It has its own `package.json`, lockfile, TypeScript, lint and test setup, and imports nothing from the dashboard in the repository root.
+Next.js (App Router) site, statically exported. It is one workspace of this repository (see the [root README](../README.md)), with its own TypeScript, lint and test setup. It shares theme tokens, base styles, fonts, `cn` and the day dot with the dashboard through `@shared/*`.
 
 The site is the homepage (hero, dashboard and phone replicas, capabilities, architecture, self-hosting summary), the self-hosting guide at `/self-hosting/`, and a 404 page. Everything is sample data: no backend, account, strap or network call.
 
@@ -11,16 +11,15 @@ The replicas were built from these commits:
 | Source | Branch | Commit | What reads it |
 |---|---|---|---|
 | App (`heliolytics-app`) | `upgrades-v4` | `22c1bd19` | Dashboard and phone replicas: screens, rows, copy and health rules |
-| Root dashboard (this repository) | `new-website` | `39461f2` | Dashboard replica layout and chart treatments |
+| Old root dashboard (this repository, since removed) | `new-website` | `39461f2` | Dashboard replica layout and chart treatments |
 
 Re-check the app commit before a release: the phone replica follows the app's visible copy, and a renamed row or entry makes the replica stale.
 
 ## Commands
 
-Node 24 and npm.
+Node 24 and npm. Install once at the repository root with `npm ci`, then run these in `website/`.
 
 ```bash
-npm ci               # install from the lockfile
 npm run dev          # dev server
 npm run lint         # eslint (Next rules)
 npm run typecheck    # next typegen + tsc
@@ -48,11 +47,13 @@ The site runs on Cloudflare Workers static assets at `heliolytics.anshuman115.in
 | Build command | `npm run build` |
 | Deploy command | `npx wrangler deploy` |
 
-Every push to `main` then builds and deploys. To deploy by hand, run the last two commands in `website/`.
+Every push to `main` then builds and deploys. To deploy by hand, run the last two commands in `website/`. The dependencies come from the root lockfile.
 
 ## Theme
 
-`lib/theme/tokens.ts` is the single source of colours (dark, tones "on" and "off"), type scale, spacing and radii. The root layout writes CSS custom properties from it (`tokensToCss()`); Tailwind utilities and every shadcn variable read those. Change a value in that one file only.
+Paths starting with `shared/` are from the repository root; the others are inside `website/`.
+
+`shared/lib/theme/tokens.ts` is the single source of colours (dark, tones "on" and "off"), type scale, spacing and radii. The root layout writes CSS custom properties from it (`tokensToCss()`); Tailwind utilities and every shadcn variable read those. Change a value in that one file only.
 
 ## Links
 
@@ -60,11 +61,11 @@ Every push to `main` then builds and deploys. To deploy by hand, run the last tw
 
 ## Branding
 
-The brand assets come from the owner's `heliolytics-brand-assets.zip` and live in `public/branding/`. `logos/` holds the eight supplied SVGs byte for byte; `web/` holds the 16 and 32 px favicons, the 192 and 512 px app icons and the maskable 512 px icon.
+The brand assets come from the owner's `heliolytics-brand-assets.zip` and live in two places. `shared/components/brand/logos/` holds the eight supplied SVGs byte for byte and the two derived ones; `public/branding/web/` holds the 16 and 32 px favicons, the 192 and 512 px app icons and the maskable 512 px icon.
 
-`logos/symbol.svg` and `logos/wordmark.svg` are the supplied `-dark` exports with the single full-size background `<rect>` removed. Every path is unchanged, so the mark sits on a dark surface without a box around it, which is what `variant="color"` uses. `lib/brand.test.ts` pins both derivations and checks that no logo embeds a bitmap.
+`symbol.svg` and `wordmark.svg` are the supplied `-dark` exports with the single full-size background `<rect>` removed. Every path is unchanged, so the mark sits on a dark surface without a box around it, which is what `variant="color"` uses. `shared/lib/brand.test.ts` pins both derivations and checks that no logo embeds a bitmap.
 
-All logo paths are known only to `components/brand/brand.tsx`:
+The logo files are imported only by `shared/components/brand/brand.tsx`, so each site serves its own hashed copy under `/_next/static/media/`:
 
 ```tsx
 <Brand kind="wordmark" height={22} />                 // colour mark, default
@@ -78,7 +79,7 @@ Browser assets use Next's file conventions: `app/favicon.ico`, `app/icon.svg`, `
 
 ## Components
 
-Installed once with the shadcn CLI (registries in `components.json`), restyled to the tokens, and placed in `components/`. Vendored files keep to the upstream code so they can be diffed against it. Files marked "Commons Clause" may be used as part of this website only; do not sell or redistribute them on their own.
+Installed once with the shadcn CLI (registries in `components.json`), restyled to the tokens, and placed in `components/`, or in `shared/components/` when the dashboard uses them too (button, chart, input, progress, scroll area, tabs, toggle group, tooltip, mini calendar, animated background, transition panel). Vendored files keep to the upstream code so they can be diffed against it. Files marked "Commons Clause" may be used as part of this website only; do not sell or redistribute them on their own.
 
 | Name | Folder | Source | Registry id | License |
 |---|---|---|---|---|
@@ -119,7 +120,7 @@ Installed once with the shadcn CLI (registries in `components.json`), restyled t
 | Terminal | docs | https://magicui.design/docs/components/terminal | `@magicui/terminal` | MIT |
 | Table of Contents (`toc.tsx`) | docs | https://21st.dev/@mohammadshehadeh/components/toc | 21st id `18113` | MIT (hirael) |
 | Features With Panel (`features-with-panel.tsx`) | sections | https://21st.dev/@scrollxui/components/features-with-panel | 21st id `29767` | MIT + Commons Clause (ScrollX UI) |
-| 30-dot grid (`thirty-dots.tsx`, `dot.tsx`) | dots | Custom (this site) | — | — |
+| 30-dot grid (`shared/components/dots/thirty-dots.tsx`; its dot is `dot.tsx` beside it) | dots | Custom (this site) | — | — |
 | Dot digits (`dot-digits.tsx`) | dots | Custom (this site) | — | — |
 | Icon tile (`icon-tile.tsx`) | icons | Custom (this site) | — | — |
 | Brand (`brand.tsx`) | brand | Custom (this site); renders the owner's supplied logo files | — | — |
@@ -133,13 +134,13 @@ Adaptations made in place:
 - Features With Panel: keeps the upstream scrolling list with its sticky panel, but the panel is the one live phone (no image swap), the items are the phone-section descriptions that select screens, and the list becomes a horizontal selector on small screens.
 - Tabs and Table: the tab panel and the table's scroll container take a visible focus ring, and the table container takes focus so it scrolls by keyboard.
 
-Custom components: `charts/chart-frame.tsx` (the shared chart card and tooltip around the installed shadcn Chart), `charts/chart-card.tsx` and `charts/chart-preview.tsx` (the same card without the chart library, plus the static SVG each capability chart shows until its module loads), `charts/lazy-chart.tsx` (mounts a chart module once its card comes near the viewport), `charts/hypnogram.tsx` (the sleep-stage strip; Recharts has no hypnogram), `icons/icon-tile.tsx` (40x40, radius 13, `well` fill, 20 px Lucide icon in `acx`), `dots/` (the app's 30-dot grid and 3x5 dot digits), and `brand/` (the one owner of the logo paths; see Branding). `lib/use-near-view.ts` is the one loader for modules that must stay off the first request (capability charts, phone screen groups, the diagram's beams, the typed terminal and the dashboard replica). Demo data, the sync reducer, the shared store, the health views and the replica screens are product code, listed in `lib/` and `components/phone/`. Site chrome is in `components/site/` and the homepage sections in `components/home/`.
+Custom components: `shared/components/charts/chart-frame.tsx` (the shared chart card and tooltip around the installed shadcn Chart), `shared/components/charts/chart-card.tsx` and `charts/chart-preview.tsx` (the same card without the chart library, plus the static SVG each capability chart shows until its module loads), `charts/lazy-chart.tsx` (mounts a chart module once its card comes near the viewport), `shared/components/charts/hypnogram.tsx` (the sleep-stage strip; Recharts has no hypnogram), `shared/components/icons/icon-tile.tsx` (40x40, radius 13, `well` fill, 20 px Lucide icon in `acx`), `shared/components/dots/` (the app's 30-dot grid and 3x5 dot digits), and `shared/components/brand/` (the one owner of the logo files; see Branding). `lib/use-near-view.ts` is the one loader for modules that must stay off the first request (capability charts, phone screen groups, the diagram's beams, the typed terminal and the dashboard replica). Demo data, the sync reducer, the shared store, the health views and the replica screens are product code, listed in `lib/` and `components/phone/`. Site chrome is in `components/site/` and the homepage sections in `components/home/`.
 
 Every component above is free and MIT or MIT + Commons Clause; none is paid, and `@magicui`, `@shadcn`, `@motion-primitives`, `@kibo-ui`, React Bits and the two 21st items are the only sources. `lib/conformance.test.ts` pins the list: it fails if a foundation folder holds a file outside the table or an upstream default colour survives.
 
 ## Fonts
 
-Space Grotesk (400, 500, 600, 700), Space Mono (400, 700) and Caveat (400, 700), self-hosted from `app/fonts/` (SIL Open Font License; license texts alongside the files). `app/layout.tsx` loads them with `next/font/local` and the `--font-grotesk`, `--font-spacemono` and `--font-caveat` variables. The Grotesk faces carry the hero copy, so they preload; Space Mono and Caveat set `preload: false` because their first text is below the fold.
+Space Grotesk (400, 500, 600, 700), Space Mono (400, 700) and Caveat (400, 700), self-hosted from `shared/fonts/` (SIL Open Font License; license texts alongside the files). `shared/fonts/index.ts` loads them with `next/font/local` and defines the `--font-grotesk`, `--font-spacemono` and `--font-caveat` variables. The Grotesk faces carry the hero copy, so they preload; Space Mono and Caveat set `preload: false` because their first text is below the fold.
 
 The files are per-weight static instances from the Google Fonts releases, subset per family with fontTools (`pip install fonttools brotli`) and written as WOFF2 with the layout features and hinting kept. Regenerate one weight with:
 

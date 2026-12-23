@@ -1,11 +1,11 @@
 'use client';
 
 import { Line, LineChart, XAxis, YAxis } from 'recharts';
-import { ChartFrame, frameAxis, frameTooltip } from '@/components/charts/chart-frame';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
-import type { ChartConfig } from '@/components/ui/chart';
+import { ChartFrame, frameAxis, frameTooltip } from '@shared/components/charts/chart-frame';
+import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
+import type { ChartConfig } from '@shared/components/ui/chart';
 import type { TrendsValue } from '@/lib/views';
-import { clockTime, formatDayLong, formatDayShort } from '@/lib/format';
+import { clockTime, formatDayLong, formatDayShort } from '@shared/lib/format';
 import { PERIOD_NAME, trendCoverage, trendValue } from './format';
 
 type ChartPoint = { date: string; tick: string; dateLabel: string; value: number | null };

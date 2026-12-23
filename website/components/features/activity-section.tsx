@@ -1,11 +1,11 @@
 'use client';
 
 import { Dumbbell, Flower2, HeartPulse, Route, Shapes, Trophy } from 'lucide-react';
-import { ChartCard } from '@/components/charts/chart-card';
+import { ChartCard } from '@shared/components/charts/chart-card';
 import { ActivityPreview, type ActivityPoint } from '@/components/charts/chart-preview';
 import { LazyChart } from '@/components/charts/lazy-chart';
-import { IconTile } from '@/components/icons/icon-tile';
-import { formatDayShort } from '@/lib/format';
+import { IconTile } from '@shared/components/icons/icon-tile';
+import { formatDayShort } from '@shared/lib/format';
 import { useDemoDataset } from '@/lib/store';
 import { activeMinutesView } from '@/lib/views';
 import { CapabilityHeading } from './capability-heading';
