@@ -486,12 +486,15 @@ test('the keyboard alone opens the account menu and signs out', async ({ page })
   await page.keyboard.press('Tab');
   await expectVisibleFocus(account(page));
   await page.keyboard.press('Enter');
+  await expectVisibleFocus(page.getByRole('menuitem', { name: 'Refresh' }));
+  await page.keyboard.press('ArrowDown');
   const item = page.getByRole('menuitem', { name: 'Sign out' });
   await expectVisibleFocus(item);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('menu')).toHaveCount(0);
   await expectVisibleFocus(account(page));
   await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowDown');
   await expect(item).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/connect/');

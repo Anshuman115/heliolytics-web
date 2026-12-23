@@ -2,34 +2,23 @@
 
 import { useQueries, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
-import type { LoadState } from '@shared/lib/dashboard/context';
 import { DOT_COUNT } from '@shared/lib/dashboard/selection';
 import { addDays } from '@shared/lib/dates';
-import { readServer } from '@/lib/server/api';
 import { BLOCK_COUNT, HISTORY_DAYS, historyBlocks, overlaps, type Block } from '@/lib/server/blocks';
 import { healthDays, type Answer, type DailyRow, type Night, type ServerActivity } from '@/lib/server/health';
-import type { Session } from '@/lib/server/session';
+import { loadState, readOf, type Read } from '@/lib/server/reads';
+import { FRESH_MS, useRead } from './live-provider';
 
 const ENDPOINTS = ['daily-metrics', 'sleep', 'activities'] as const;
 
 type Rows = { days: DailyRow[] } | { days: Night[] } | { activities: ServerActivity[] };
-type Read = { answered: boolean; failed: boolean; retry: () => void };
 
 /** Outside the hook, so that the result changes only when an answer does. */
 function combine(results: UseQueryResult<Block & Rows>[]) {
   return {
     answers: results.map((result) => result.data),
-    reads: results.map(
-      ({ data, isError, refetch }): Read => ({ answered: data !== undefined, failed: isError, retry: () => void refetch() }),
-    ),
+    reads: results.map(readOf),
   };
-}
-
-function loadState(reads: readonly Read[]): LoadState {
-  const missing = reads.filter((read) => !read.answered);
-  const failed = missing.filter((read) => read.failed);
-  if (failed.length > 0) return { status: 'failed', retry: () => failed.forEach((read) => read.retry()) };
-  return { status: missing.length > 0 ? 'loading' : 'ready' };
 }
 
 /** The entries of one endpoint in a list that holds every block of each endpoint in turn. */
@@ -41,8 +30,9 @@ function ofEndpoint<T>(list: readonly T[], endpoint: number): T[] {
  * The year ending on `latest`. Only the blocks that the 30 days up to `windowEnd`
  * touch are asked for; the load states speak for those.
  */
-export function useServerDays(session: Session, anchor: string, latest: string, windowEnd: string) {
+export function useServerDays(anchor: string, latest: string, windowEnd: string) {
   const client = useQueryClient();
+  const read = useRead();
   const blocks = historyBlocks(anchor, latest);
   const newest = blocks[0]!.from;
   const first = addDays(latest, 1 - HISTORY_DAYS);
@@ -54,10 +44,11 @@ export function useServerDays(session: Session, anchor: string, latest: string, 
       blocks.map(({ from, to }, index) => ({
         queryKey: [endpoint, from],
         queryFn: async ({ signal }: { signal: AbortSignal }): Promise<Block & Rows> => {
-          const rows = await readServer<Rows>(session, `/api/${endpoint}?from=${from}&to=${to}`, signal);
+          const rows = await read<Rows>(`/api/${endpoint}?from=${from}&to=${to}`, signal);
           return { from, to, ...rows };
         },
         enabled: onScreen[index],
+        staleTime: index === 0 ? FRESH_MS : Infinity,
       })),
     ),
     combine,
@@ -74,7 +65,13 @@ export function useServerDays(session: Session, anchor: string, latest: string, 
     return healthDays(latest, of<{ days: DailyRow[] }>(0), of<{ days: Night[] }>(1), of<{ activities: ServerActivity[] }>(2));
   }, [latest, answers]);
 
-  const load = (endpoint: number) => loadState(ofEndpoint(reads, endpoint).filter((_, index) => onScreen[index]));
+  const [daily, sleep, activities] = ENDPOINTS.map((_, endpoint) =>
+    ofEndpoint(reads, endpoint).filter((_, index) => onScreen[index]),
+  ) as [Read[], Read[], Read[]];
 
-  return { days, load: { daily: load(0), sleep: load(1), activities: load(2) } };
+  return {
+    days,
+    load: { daily: loadState(daily), sleep: loadState(sleep), activities: loadState(activities) },
+    reads: [...daily, ...sleep, ...activities],
+  };
 }

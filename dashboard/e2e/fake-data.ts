@@ -135,3 +135,14 @@ export function activity(
     ...fields,
   };
 }
+
+/** One day of samples in the compact shape: the first sample's time, then seconds after it. */
+export function series(dayKey: string, samples: [time: string, value: number][]) {
+  const start = Date.parse(samples[0]![0]);
+  return {
+    dayKey,
+    startTime: samples[0]![0],
+    offsets: samples.map(([time]) => (Date.parse(time) - start) / 1000),
+    values: samples.map(([, value]) => value),
+  };
+}

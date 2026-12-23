@@ -24,6 +24,8 @@ export type DashboardData = {
 
 export type SyncFacts = {
   syncing: boolean;
+  /** The data on screen is being asked for again. */
+  refreshing?: boolean;
   lastIngest: number | null;
   dataThrough: string | null;
   streams: number | null;

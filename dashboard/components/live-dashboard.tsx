@@ -1,19 +1,22 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState, type ReactNode } from 'react';
 import { Loadable } from '@shared/components/dashboard/loadable';
 import { SyncLine } from '@shared/components/dashboard/sync-status';
 import { Button } from '@shared/components/ui/button';
 import type { LoadState, SyncFacts } from '@shared/lib/dashboard/context';
 import { anchorFromDate } from '@shared/lib/dates';
-import { readServer, ServerError, signOut, type Coverage } from '@/lib/server/api';
+import { ServerError, signOut, type Coverage } from '@/lib/server/api';
 import { latestDay } from '@/lib/server/health';
+import { limitedText } from '@/lib/server/messages';
+import { readOf } from '@/lib/server/reads';
 import { forgetSession, reportRevokeNeeded, type Session } from '@/lib/server/session';
 import { AccountMenu } from './account-menu';
 import { DashboardHeader } from './dashboard-header';
+import { FailureBanner } from './failure-banner';
 import { LiveData } from './live-data';
-import { LiveProvider } from './live-provider';
+import { LiveProvider, useRead } from './live-provider';
 import { useRequiredSession } from './session-guard';
 
 export function LiveDashboard() {
@@ -21,7 +24,7 @@ export function LiveDashboard() {
   if (!session) return null;
 
   return (
-    <LiveProvider key={session.token} token={session.token}>
+    <LiveProvider key={session.token} session={session}>
       <ConnectedServer session={session} />
     </LiveProvider>
   );
@@ -34,35 +37,48 @@ function leave(session: Session) {
 }
 
 function ConnectedServer({ session }: { session: Session }) {
-  const { data, error, isFetching, refetch } = useQuery({
+  const client = useQueryClient();
+  const read = useRead();
+  const coverage = useQuery({
     queryKey: ['coverage'],
-    queryFn: ({ signal }) => readServer<Coverage>(session, '/api/metrics/coverage', signal),
+    queryFn: ({ signal }) => read<Coverage>('/api/metrics/coverage', signal),
   });
+  const { data, error, isFetching, refetch } = coverage;
+  const [refreshing, setRefreshing] = useState(false);
+
+  async function refresh() {
+    if (refreshing) return;
+    setRefreshing(true);
+    await client.invalidateQueries();
+    setRefreshing(false);
+  }
+
   // A failure is explained by the page, and older facts stay; the header never repeats it.
   const load: LoadState = { status: data || error ? 'ready' : 'loading' };
   const facts: SyncFacts = {
     syncing: false,
+    refreshing,
     lastIngest: data?.lastIngestAt ? Date.parse(data.lastIngestAt) : null,
     dataThrough: data?.dataThrough ? anchorFromDate(new Date(data.dataThrough)) : null,
     streams: data ? Object.values(data.types).filter((time) => time !== null).length : null,
   };
-  const account = <AccountMenu url={session.url} onSignOut={() => leave(session)} />;
+  const account = <AccountMenu url={session.url} onRefresh={() => void refresh()} onSignOut={() => leave(session)} />;
 
   if (data?.hasData) {
-    return <LiveData session={session} latest={latestDay(data.dataThrough)} facts={facts} account={account} />;
+    const latest = latestDay(data.dataThrough);
+    return <LiveData latest={latest} coverage={readOf(coverage)} facts={facts} account={account} />;
   }
 
   return (
     <div className="min-h-svh text-ink">
       <DashboardHeader status={(compact) => <SyncLine load={load} {...facts} compact={compact} />} account={account} />
+      {data && <FailureBanner reads={[readOf(coverage)]} />}
       <main className="mx-auto flex w-full max-w-content flex-col items-center gap-4 px-3 py-16 text-center md:px-5">
         {error && !data ? (
           <>
             <h1 className="sr-only">Heliolytics dashboard</h1>
             <p role="alert" className="text-body-lg">
-              {error instanceof ServerError && error.kind === 'unreachable'
-                ? 'Your server cannot be reached. You are still signed in.'
-                : 'Your server could not answer.'}
+              {failureMessage(error)}
             </p>
             <Button type="button" variant="outline" className="border-dim" onClick={() => void refetch()}>
               Try again
@@ -86,6 +102,14 @@ function ConnectedServer({ session }: { session: Session }) {
       </main>
     </div>
   );
+}
+
+/** For a page with nothing on it. */
+function failureMessage(error: Error): string {
+  if (error instanceof ServerError && error.kind === 'limited') return limitedText(error.retryAfter);
+  return error instanceof ServerError && error.kind === 'unreachable'
+    ? 'Your server cannot be reached. You are still signed in.'
+    : 'Your server could not answer.';
 }
 
 function Notice({ title, children }: { title: string; children: ReactNode }) {

@@ -1,11 +1,13 @@
 /** The server's answers as the days the cards read. */
 import { addDays, anchorFromDate } from '@shared/lib/dates';
+import { dayAt } from '@shared/lib/dashboard/days';
 import {
   CONTRIBUTOR_NAMES,
   type ActivitySession,
   type Contributor,
   type HealthDay,
   type Readiness,
+  type Sample,
   type SleepSession,
   type SleepStage,
 } from '@shared/lib/health/types';
@@ -129,6 +131,21 @@ function activityOf(activity: ServerActivity): ActivitySession {
   };
 }
 
+export type CompactDay = { startTime: string; offsets: number[]; values: number[] };
+
+/** The server's compact samples: seconds after each day's start, beside their values. */
+export function samplesOf(days: readonly CompactDay[]): Sample[] {
+  return days.flatMap(({ startTime, offsets, values }) => {
+    const start = Date.parse(startTime);
+    return offsets.map((offset, index) => ({ time: start + offset * 1000, value: values[index]! }));
+  });
+}
+
+/** The samples taken while asleep: the server's nightly values count only those. */
+export function duringSleep(samples: readonly Sample[], { start, end }: { start: number; end: number }): Sample[] {
+  return samples.filter(({ time }) => time >= start && time < end);
+}
+
 export function healthDay(
   date: string,
   row: DailyRow | undefined,
@@ -178,5 +195,22 @@ export function healthDays(
     const day = healthDay(date, rows.get(date), nights.get(date), sessions.get(date) ?? []);
     const answered = daily.some((answer) => answer && answer.from <= date && date <= answer.to);
     return answered ? day : { ...day, unloaded: true };
+  });
+}
+
+/** The days with the samples of `date` on them; skin temperature only from its main sleep. */
+export function withSamples(
+  days: readonly HealthDay[],
+  date: string,
+  heartRate: readonly Sample[] | undefined,
+  temperature: readonly Sample[] | undefined,
+): readonly HealthDay[] {
+  const day = dayAt(days, date);
+  if (!day || (!heartRate && !temperature)) return days;
+  const night = day.sleep.main;
+  return days.with(days.indexOf(day), {
+    ...day,
+    heartRate: heartRate ?? null,
+    skinTemperatureSamples: temperature && night ? duringSleep(temperature, night) : null,
   });
 }

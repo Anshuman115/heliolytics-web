@@ -14,7 +14,7 @@ import { SleepTrend } from './sleep-trend';
 /** The day's sleep in three lines: the non-nap main session, the naps apart, and the whole day. */
 function SleepDayTotal({ main, naps, date }: { main: SleepSession; naps: readonly SleepSession[]; date: string }) {
   const rows = [
-    { label: 'Night sleep (no naps)', value: totalAsleep([main]) },
+    { label: 'Night sleep', value: totalAsleep([main]) },
     { label: `Naps (${naps.length})`, value: totalAsleep(naps) },
     { label: 'Whole day', value: totalAsleep([main, ...naps]) },
   ];

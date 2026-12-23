@@ -1,6 +1,6 @@
 'use client';
 
-import type { ComponentProps, ReactElement } from 'react';
+import type { ComponentProps, ComponentType } from 'react';
 import { AnimatedBackground } from '@shared/components/motion/animated-background';
 import { TransitionPanel } from '@shared/components/motion/transition-panel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@shared/components/ui/tabs';
@@ -14,11 +14,11 @@ import { OverviewPanel } from './overview-panel';
 import { SleepPanel } from './sleep-panel';
 import { VitalsPanel } from './vitals-panel';
 
-const TABS: { id: DashboardTab; label: string; panel: ReactElement }[] = [
-  { id: 'overview', label: 'Overview', panel: <OverviewPanel key="overview" /> },
-  { id: 'sleep', label: 'Sleep', panel: <SleepPanel key="sleep" /> },
-  { id: 'activity', label: 'Activity', panel: <ActivityPanel key="activity" /> },
-  { id: 'vitals', label: 'Vitals', panel: <VitalsPanel key="vitals" /> },
+const TABS: { id: DashboardTab; label: string; Panel: ComponentType<{ dayPicker?: boolean }> }[] = [
+  { id: 'overview', label: 'Overview', Panel: OverviewPanel },
+  { id: 'sleep', label: 'Sleep', Panel: SleepPanel },
+  { id: 'activity', label: 'Activity', Panel: ActivityPanel },
+  { id: 'vitals', label: 'Vitals', Panel: VitalsPanel },
 ];
 
 const PANEL_VARIANTS = {
@@ -91,8 +91,8 @@ export function DashboardTabContent(props: Omit<ComponentProps<typeof TabsConten
   return <TabsContent value={tab} forceMount {...props} />;
 }
 
-/** The selected view, animated when the tab changes. */
-export function DashboardPanels() {
+/** The selected view, animated when the tab changes. `vitalsDayPicker` lets a day be picked on Vitals too. */
+export function DashboardPanels({ vitalsDayPicker }: { vitalsDayPicker?: boolean }) {
   const { tab } = useDashboard().selection;
   const reduced = usePrefersReducedMotion();
 
@@ -102,7 +102,9 @@ export function DashboardPanels() {
       variants={reduced ? INSTANT_VARIANTS : PANEL_VARIANTS}
       transition={reduced ? { duration: 0 } : { duration: 0.2, ease: 'easeOut' }}
     >
-      {TABS.map((entry) => entry.panel)}
+      {TABS.map(({ id, Panel }) => (
+        <Panel key={id} dayPicker={id === 'vitals' && vitalsDayPicker} />
+      ))}
     </TransitionPanel>
   );
 }

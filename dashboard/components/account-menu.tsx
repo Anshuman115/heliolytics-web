@@ -1,9 +1,19 @@
-import { LogOut, Server } from 'lucide-react';
+import { LogOut, RefreshCw, Server } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
 import { Button } from '@shared/components/ui/button';
 
-export function AccountMenu({ url, onSignOut }: { url: string; onSignOut: () => void }) {
+export function AccountMenu({
+  url,
+  onRefresh,
+  onSignOut,
+}: {
+  url: string;
+  onRefresh: () => void;
+  onSignOut: () => void;
+}) {
   const { host } = new URL(url);
+  const item =
+    'flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-body outline-none select-none focus-visible:ring-2 focus-visible:ring-ring data-highlighted:bg-navon';
 
   return (
     <DropdownMenu.Root>
@@ -22,10 +32,11 @@ export function AccountMenu({ url, onSignOut }: { url: string; onSignOut: () => 
         >
           <DropdownMenu.Label className="px-3 py-2 text-label wrap-anywhere text-mut">{url}</DropdownMenu.Label>
           <DropdownMenu.Separator className="my-1 h-px bg-line" />
-          <DropdownMenu.Item
-            onSelect={onSignOut}
-            className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-body outline-none select-none focus-visible:ring-2 focus-visible:ring-ring data-highlighted:bg-navon"
-          >
+          <DropdownMenu.Item onSelect={onRefresh} className={item}>
+            <RefreshCw aria-hidden className="size-4" />
+            Refresh
+          </DropdownMenu.Item>
+          <DropdownMenu.Item onSelect={onSignOut} className={item}>
             <LogOut aria-hidden className="size-4" />
             Sign out
           </DropdownMenu.Item>

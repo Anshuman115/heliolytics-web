@@ -100,7 +100,7 @@ test('the Sleep tab shows the selected night’s stages, efficiency and time in 
   }
 
   const total = sleepView(page).getByRole('region', { name: 'Day total', exact: true });
-  await expect(total).toContainText('Night sleep (no naps)');
+  await expect(total).toContainText('Night sleep');
   await expect(total).toContainText(duration(session.stages.deep + session.stages.light + session.stages.rem));
 });
 

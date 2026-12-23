@@ -104,6 +104,7 @@ export async function signOut({ url, token }: Session): Promise<void> {
 export async function readServer<T>({ url, token }: Session, path: string, signal: AbortSignal): Promise<T> {
   const response = await send(`${url}${path}`, { headers: { Authorization: `Bearer ${token}` } }, signal);
   if (response.status === 401) throw new ServerError('ended');
+  if (response.status === 429) throw new ServerError('limited', Number(response.headers.get('Retry-After')) || 30);
   if (!response.ok) throw new ServerError('failed');
   return response.json().catch(() => {
     signal.throwIfAborted();

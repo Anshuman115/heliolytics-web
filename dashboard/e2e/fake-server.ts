@@ -1,6 +1,6 @@
 /** An owner's server, faked at the network: the rules of the real one, with switches for its failures. */
 import type { Route } from '@playwright/test';
-import type { ActivityJson, DayJson, NightJson } from './fake-data';
+import type { ActivityJson, DayJson, NightJson, series } from './fake-data';
 import { FAKE_HOST, test as base } from './fixtures';
 
 export const SERVER = `https://${FAKE_HOST}`;
@@ -31,6 +31,8 @@ export class FakeServer {
   days: DayJson[] = [];
   nights: NightJson[] = [];
   activities: ActivityJson[] = [];
+  heartRate: ReturnType<typeof series>[] = [];
+  temperature: ReturnType<typeof series>[] = [];
 
   private issued = 0;
   private readonly answers = new Map<string, Answer>();
@@ -115,11 +117,14 @@ export class FakeServer {
       '/api/daily-metrics': () => ({ days: within(this.days) }),
       '/api/sleep': () => ({ days: within(this.nights) }),
       '/api/activities': () => ({ activities: within(this.activities) }),
+      '/api/metrics/hr': () => ({ metric: 'hr', unit: 'bpm', days: within(this.heartRate) }),
+      '/api/metrics/temperature': () => ({ metric: 'temperature', unit: 'C', days: within(this.temperature) }),
     };
     if (!lists[path]) return refusal(404, 'not_found');
     if (!from || !to) return refusal(400, 'invalid_date');
     if (from > to) return refusal(400, 'invalid_range');
-    if ((Date.parse(to) - Date.parse(from)) / 86_400_000 >= 366) return refusal(400, 'range_too_large');
+    const longest = path.startsWith('/api/metrics/') ? 31 : 366;
+    if ((Date.parse(to) - Date.parse(from)) / 86_400_000 >= longest) return refusal(400, 'range_too_large');
     return { json: lists[path]() };
   }
 

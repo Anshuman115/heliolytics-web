@@ -45,7 +45,7 @@ export function SleepNight({ session, date }: { session: SleepSession; date: str
             <Value value={asleep?.minutes ?? null} />
             <span className="text-body font-medium tracking-normal text-mut">m</span>
           </p>
-          <span className="text-sm text-mut">Asleep, no naps</span>
+          <span className="text-sm text-mut">Asleep, naps not counted</span>
         </div>
         <div className="flex flex-col items-end gap-1 text-sm text-mut">
           <span className="font-medium text-ink">{formatDayShort(date)}</span>

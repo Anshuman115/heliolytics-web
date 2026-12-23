@@ -1,122 +1,30 @@
-import type { Page } from '@playwright/test';
-import { activity, component, day, night, scoring, session, type Fields } from './fake-data';
-import { refusal, SERVER, test, type FakeServer } from './fake-server';
+import { day } from './fake-data';
+import { refusal, test } from './fake-server';
 import { expect } from './fixtures';
-
-const DAILY = '/api/daily-metrics';
-const ENDPOINTS = [DAILY, '/api/sleep', '/api/activities'];
-const COVERAGE = '/api/metrics/coverage';
-const NEWEST = '?from=2026-11-23&to=2026-12-22';
-const SECOND = '?from=2026-10-24&to=2026-11-22';
-/** 11:30 IST on 23 December. */
-const NOW = '2026-12-23T06:00:00Z';
-const REQUEST_ERRORS = [/Failed to load resource/, /blocked by CORS policy/];
+import {
+  comeBack,
+  COVERAGE,
+  DAILY,
+  dot,
+  ENDPOINTS,
+  group,
+  NEWEST,
+  next,
+  noBrokenValues,
+  open,
+  picker,
+  previous,
+  reads,
+  region,
+  REQUEST_ERRORS,
+  scored,
+  SECOND,
+  seed,
+  sidewaysScroll,
+  tab,
+} from './live-page';
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
-
-const scored = (score: number, band: string, verdict: string, nights: number, components: Fields[] = []) => ({
-  readiness: score,
-  readinessStatus: 'scored',
-  readinessBand: band,
-  verdict,
-  readinessComponents: scoring('scored', nights, components),
-});
-
-const unscored = (status: string, nights: number) => ({ readinessStatus: status, readinessComponents: scoring(status, nights) });
-
-const CONTRIBUTORS = [
-  component('hrv', { value: 52, delta: 4, weight: 0.3, points: 24, effect: 'helping' }),
-  component('hrv_balance', { value: Math.log(50), weight: 0.15, points: 9, effect: 'normal' }),
-  component('sleeping_hr', { value: 54, delta: 2, weight: 0.2, points: 9, effect: 'holdingBackALittle' }),
-  component('sleep', { value: 80, weight: 0.15, points: 12 }),
-  component('skin_temp', { value: 34.2, weight: 0.1, points: 2, effect: 'holdingBack' }),
-  component('resp_rate', { value: 14.6, weight: 0.05, points: 3, effect: 'normal' }),
-  component('load', { value: 61, weight: 0.05, points: 2 }),
-  component('something_new', { value: 1, weight: 0.5, points: 50, effect: 'helping' }),
-];
-
-/** 22 Dec is full, 21 is nearly empty, 20 has no row, 19 calibrates, 18 has no baseline, 17 has only a nap. */
-function seed(server: FakeServer) {
-  server.days = [
-    day('2026-11-10', { steps: 4321, ...scored(40, 'fair', 'Easy', 20) }),
-    day('2026-12-17', { steps: 1000, stressAvg: 41, ...scored(50, 'fair', 'Easy', 36) }),
-    day('2026-12-18', { ...unscored('no_baseline', 17) }),
-    day('2026-12-19', { steps: 3001, ...unscored('calibrating', 9) }),
-    day('2026-12-21', { steps: 0, trainingLoad: 0, ...unscored('no_data', 40) }),
-    day('2026-12-22', {
-      steps: 8000,
-      restingHr: 54,
-      hrvRmssd: 52,
-      respRate: 14.6,
-      spo2Avg: 96.8,
-      spo2Samples: 42,
-      stressAvg: 30,
-      skinTempNightC: 34.2,
-      skinTempDeviationC: 0.3,
-      timeInBedMins: 450,
-      sleepEfficiencyPct: 96,
-      workoutCalories: 310,
-      trainingLoad: 87.6,
-      paiScore: 55,
-      ...scored(72, 'good', 'Train', 41, CONTRIBUTORS),
-    }),
-  ];
-  server.nights = [
-    night('2026-12-17', null, [
-      session('2026-12-17T07:30:00Z', '2026-12-17T08:00:00Z', { total: 30, deep: 0, rem: 0, light: 30, wake: 0 }),
-    ]),
-    night('2026-12-19', session('2026-12-18T18:00:00Z', '2026-12-19T00:00:00Z', { total: 360, deep: 60, rem: 60, light: 240, wake: 0 })),
-    night(
-      '2026-12-22',
-      session('2026-12-21T17:30:00Z', '2026-12-22T01:00:00Z', { total: 432, deep: 90, rem: 102, light: 240, wake: 18 }, [
-        ['2026-12-21T17:30:00Z', '2026-12-21T21:30:00Z', 4],
-        ['2026-12-21T21:30:00Z', '2026-12-21T23:00:00Z', 5],
-        ['2026-12-21T23:00:00Z', '2026-12-21T23:18:00Z', 7],
-        ['2026-12-21T23:18:00Z', '2026-12-22T01:00:00Z', 8],
-      ]),
-      [session('2026-12-22T07:30:00Z', '2026-12-22T08:10:00Z', { total: 35, deep: 0, rem: 0, light: 35, wake: 5 })],
-    ),
-  ];
-  server.activities = [
-    activity('2026-12-22', '2026-12-22T02:00:00Z', 1800, 'Workout'),
-    activity('2026-12-22', '2026-12-22T12:30:00Z', 2700, 'Outdoor run', {
-      calories: 310,
-      steps: 4200,
-      minHr: 98,
-      avgHr: 141,
-      maxHr: 172,
-    }),
-    activity('2026-12-22', '2026-12-22T05:00:00Z', 600, 'walk', { kind: 'auto', steps: 900, calories: 0 }),
-  ];
-}
-
-const region = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
-const group = (page: Page, name: string | RegExp) => page.getByRole('group', { name, exact: true });
-const picker = (page: Page) => region(page, 'Pick a day');
-const dot = (page: Page, label: string) => picker(page).getByRole('button', { name: label, exact: true });
-const previous = (page: Page) => page.getByRole('button', { name: 'Previous 30 days' });
-const next = (page: Page) => page.getByRole('button', { name: 'Next 30 days' });
-const tab = (page: Page, name: string) => page.getByRole('tab', { name });
-const reads = (server: FakeServer, path: string) => server.sent(path).map((request) => request.query);
-const sidewaysScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-
-async function open(page: Page, server: FakeServer) {
-  await page.clock.setFixedTime(NOW);
-  const saved = JSON.stringify({ url: SERVER, serverId: 'server-1', token: server.issueToken() });
-  await page.addInitScript((value) => localStorage.setItem('heliolytics.server', value), saved);
-  await page.goto('/dashboard/');
-  await expect(tab(page, 'Overview')).toHaveAttribute('aria-selected', 'true');
-}
-
-async function noBrokenValues(page: Page) {
-  await expect(page.getByRole('main')).not.toContainText(/NaN|\bnull\b|undefined/);
-}
-
-/** The return to the page that makes old data be read again. */
-async function comeBack(page: Page) {
-  await page.clock.setFixedTime(new Date(Date.parse(NOW) + 6 * 60_000));
-  await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')));
-}
 
 test.beforeEach(({ server }) => seed(server));
 
@@ -203,7 +111,7 @@ test('activity keeps workouts and movement apart and lists a manual workout with
   await noBrokenValues(page);
 });
 
-test('vitals show the daily values, and the day charts have no samples yet', async ({ page, server }) => {
+test('vitals show the daily values, and say when there are no samples', async ({ page, server }) => {
   await open(page, server);
   await tab(page, 'Vitals').click();
   for (const name of [
@@ -344,7 +252,7 @@ test('newer data on return joins the newest period and leaves the selection', as
   await expect(dot(page, '23 Dec, readiness 90, good')).toHaveAttribute('aria-current', 'date');
 });
 
-test('a refresh that fails keeps the data on screen', async ({ page, server, expectedErrors }) => {
+test('a refresh that fails keeps the data on screen and says so', async ({ page, server, expectedErrors }) => {
   expectedErrors.push(...REQUEST_ERRORS);
   await open(page, server);
   await expect(region(page, 'Readiness')).toContainText('Train');
@@ -353,7 +261,8 @@ test('a refresh that fails keeps the data on screen', async ({ page, server, exp
   await expect.poll(() => [COVERAGE, ...ENDPOINTS].map((path) => server.sent(path).length)).toEqual([2, 2, 2, 2]);
 
   await expect(region(page, 'Readiness')).toContainText('Train');
-  await expect(page.getByText('could not')).toHaveCount(0);
+  await expect(page.getByRole('alert').filter({ hasText: 'Some data could not be refreshed. This data is from 11:30.' })).toBeVisible();
+  await expect(page.getByText('could not be loaded')).toHaveCount(0);
   await expect(page.getByRole('banner').getByLabel('Sync status')).toContainText('Data through 22 Dec');
 });
 

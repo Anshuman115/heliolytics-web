@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { activity, component, day, night, scoring, session } from '@/e2e/fake-data';
 import { historyBlocks } from './blocks';
-import { healthDay, healthDays, latestDay, type DailyRow, type Night, type ServerActivity } from './health';
+import { duringSleep, healthDay, healthDays, latestDay, samplesOf, type DailyRow, type Night, type ServerActivity } from './health';
 
 // The builders write the server's JSON; this is the step from it to the typed rows, as parsing does.
 const row = (...args: Parameters<typeof day>) => day(...args) as unknown as DailyRow;
@@ -131,5 +131,27 @@ describe('healthDays', () => {
     expect(days.find((entry) => entry.date === '2026-11-22')!.unloaded).toBe(true);
     expect(days.at(-1)).toMatchObject({ date: '2026-12-22', recorded: false });
     expect(days.at(-1)!.unloaded).toBeUndefined();
+  });
+});
+
+describe('samplesOf', () => {
+  it('places each value its offset after the start of its day', () => {
+    const days = [
+      { startTime: '2026-12-21T23:50:00+05:30', offsets: [0, 300], values: [33.5, 33.6] },
+      { startTime: '2026-12-22T00:05:00+05:30', offsets: [0], values: [0] },
+    ];
+    expect(samplesOf(days)).toEqual([
+      { time: Date.parse('2026-12-21T18:20:00Z'), value: 33.5 },
+      { time: Date.parse('2026-12-21T18:25:00Z'), value: 33.6 },
+      { time: Date.parse('2026-12-21T18:35:00Z'), value: 0 },
+    ]);
+    expect(samplesOf([])).toEqual([]);
+  });
+});
+
+describe('duringSleep', () => {
+  it('keeps the samples from the start of the sleep up to, not at, its end', () => {
+    const samples = [99, 100, 150, 199, 200].map((time) => ({ time, value: time }));
+    expect(duringSleep(samples, { start: 100, end: 200 }).map((sample) => sample.time)).toEqual([100, 150, 199]);
   });
 });
