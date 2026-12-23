@@ -78,8 +78,6 @@ test('the form checks each field, announces the problem and sends and saves noth
 
   await password(page).fill('secret');
   await expect(problem('Enter your password.')).toHaveCount(0);
-  await connect(page).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Connecting is not available yet.' })).toBeVisible();
 
   expect(requests).toEqual([]);
   expect(await context.cookies()).toEqual([]);
@@ -101,21 +99,22 @@ test('Show and Hide reveal and mask the password, and the guide link leads to th
   );
 });
 
-test('an unknown address shows the 404 page with a way back', async ({ page, problems }) => {
+test('an unknown address shows the 404 page with a way back', async ({ page, expectedErrors }) => {
+  // The browser reports the 404 itself as an error.
+  expectedErrors.push(/\/nothing-here\//);
   const response = await page.goto('/nothing-here/');
   expect(response!.status()).toBe(404);
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
   await page.getByRole('link', { name: 'Back to the start' }).click();
   await expect(page).toHaveURL('/');
-  // The browser reports the 404 itself as an error.
-  problems.splice(0, problems.length, ...problems.filter((text) => !text.includes('/nothing-here/')));
 });
 
 const sidewaysScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
 for (const width of [375, 768, 1024, 1600]) {
-  test(`no route scrolls sideways at ${width} px`, async ({ page, problems }) => {
+  test(`no route scrolls sideways at ${width} px`, async ({ page, expectedErrors }) => {
+    expectedErrors.push(/\/nothing-here\//);
     await page.setViewportSize({ width, height: 900 });
     for (const route of ['/', '/connect/', '/demo/', '/nothing-here/']) {
       await page.goto(route);
@@ -128,7 +127,6 @@ for (const width of [375, 768, 1024, 1600]) {
       await expect(page.getByRole('region', { name })).toBeVisible();
       expect(await sidewaysScroll(page), name).toBeLessThanOrEqual(0);
     }
-    problems.splice(0, problems.length, ...problems.filter((text) => !text.includes('/nothing-here/')));
   });
 }
 

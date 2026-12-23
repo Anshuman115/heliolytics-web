@@ -17,9 +17,7 @@ export function ActivityPanel() {
     <section aria-label="Activity" className="flex flex-col gap-3">
       <div className="grid gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="flex min-w-0 flex-col gap-3">
-          <Loadable state={load.daily} className="h-80">
-            <DayPickerCard />
-          </Loadable>
+          <DayPickerCard />
         </div>
         <div className="flex min-w-0 flex-col gap-3">
           <Loadable state={load.activities} className="h-96">

@@ -5,6 +5,7 @@ import symbol from '@shared/components/brand/logos/symbol.svg';
 import { TooltipProvider } from '@shared/components/ui/tooltip';
 import { fontVariables } from '@shared/fonts';
 import { tokensToCss } from '@shared/lib/theme/tokens';
+import { ENTRY_SCRIPT } from '@/lib/server/entry-script';
 
 export const metadata: Metadata = {
   title: { default: 'Heliolytics dashboard', template: '%s · Heliolytics dashboard' },
@@ -19,6 +20,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-tone="on" data-scroll-behavior="smooth" className={`dark ${fontVariables}`}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: ENTRY_SCRIPT }} />
         <style dangerouslySetInnerHTML={{ __html: tokensToCss() }} />
       </head>
       <body>

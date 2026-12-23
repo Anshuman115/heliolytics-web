@@ -1,21 +1,50 @@
 'use client';
 
 import { TriangleAlert } from 'lucide-react';
-import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from '@shared/components/ui/button';
 import { Input } from '@shared/components/ui/input';
+import { parseAddress } from '@/lib/server/address';
+import { checkServer, ServerError, signIn, signOut, type ServerErrorKind } from '@/lib/server/api';
+import { errorMessage, NOTICES } from '@/lib/server/messages';
+import { getSession, reportRevokeNeeded, saveSession, useSession } from '@/lib/server/session';
 
 type Field = 'url' | 'password';
-type Result = { status: 'idle' } | { status: 'invalid'; field: Field; message: string } | { status: 'unavailable' };
+type State =
+  | { status: 'idle' }
+  | { status: 'running' }
+  | { status: 'invalid'; field: Field; message: string }
+  | { status: 'failed'; message: string };
 
-const IDLE: Result = { status: 'idle' };
+const IDLE: State = { status: 'idle' };
+/** What the address check finds wrong with the address itself. */
+const ADDRESS_FAULTS: ReadonlySet<ServerErrorKind> = new Set(['unreachable', 'not-heliolytics', 'blocked']);
 const inputClass = 'h-12 rounded-lg border-dim bg-bg px-4 text-base md:text-base dark:bg-bg';
 
-function problemWith(url: string, password: string): Result {
-  if (!url) return { status: 'invalid', field: 'url', message: 'Enter your server URL.' };
-  if (!/^https:\/\//i.test(url)) return { status: 'invalid', field: 'url', message: 'Use an address that starts with https://.' };
-  if (!password) return { status: 'invalid', field: 'password', message: 'Enter your password.' };
-  return { status: 'unavailable' };
+/** Server commands in the text are set in the mono font. */
+function Message({ text }: { text: string }) {
+  return text
+    .split(/(\.\/heliolytics (?:update|password|devices|revoke ID))/)
+    .map((part, index) =>
+      index % 2 ? (
+        <code key={index} className="font-mono">
+          {part}
+        </code>
+      ) : (
+        part
+      ),
+    );
+}
+
+function Problem({ text }: { text: string }) {
+  return (
+    <p className="flex items-start gap-2 text-label">
+      <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-acx" />
+      <span className="min-w-0">
+        <Message text={text} />
+      </span>
+    </p>
+  );
 }
 
 /** The label, the input and the error under it. The alert region stays mounted so that a new error is announced. */
@@ -27,12 +56,7 @@ function FormField({ id, label, error, children }: { id: string; label: string; 
       </label>
       {children}
       <div id={`${id}-error`} role="alert" className="min-h-5">
-        {error && (
-          <p className="flex items-start gap-2 text-label">
-            <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-acx" />
-            <span className="min-w-0">{error}</span>
-          </p>
-        )}
+        {error && <Problem text={error} />}
       </div>
     </div>
   );
@@ -45,29 +69,84 @@ function describe(id: string, error: string | null) {
 export function ConnectForm() {
   const urlRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
-  const [result, setResult] = useState<Result>(IDLE);
+  const run = useRef<AbortController | null>(null);
+  const [state, setState] = useState(IDLE);
   const [visible, setVisible] = useState(false);
+  const notice = useSession()?.notice;
 
-  const errorOf = (field: Field) => (result.status === 'invalid' && result.field === field ? result.message : null);
+  const running = state.status === 'running';
+  const errorOf = (field: Field) => (state.status === 'invalid' && state.field === field ? state.message : null);
   const urlError = errorOf('url');
   const passwordError = errorOf('password');
 
+  useEffect(() => {
+    const url = urlRef.current!;
+    if (!url.value) url.value = getSession().url ?? '';
+    (url.value ? passwordRef : urlRef).current!.focus();
+    // Leaving the page cancels a connection that is under way.
+    return () => run.current?.abort();
+  }, []);
+
+  function invalid(field: Field, message: string) {
+    setState({ status: 'invalid', field, message });
+    (field === 'url' ? urlRef : passwordRef).current!.focus();
+  }
+
+  async function connect(url: string, password: string) {
+    const attempt = new AbortController();
+    run.current = attempt;
+    setState({ status: 'running' });
+    let checked = false;
+    try {
+      await checkServer(url, attempt.signal);
+      checked = true;
+      // Not cancellable: the server may already have made the token, which then has to be cancelled.
+      const session = await signIn(url, password);
+      if (attempt.signal.aborted) await signOut(session).catch(reportRevokeNeeded);
+      else saveSession(session);
+    } catch (error) {
+      if (attempt.signal.aborted) return;
+      const failure = error instanceof ServerError ? error : new ServerError('failed');
+      const message = errorMessage(failure);
+      if (failure.kind === 'wrong-password') {
+        passwordRef.current!.value = '';
+        return invalid('password', message);
+      }
+      if (!checked && ADDRESS_FAULTS.has(failure.kind)) return invalid('url', message);
+      setState({ status: 'failed', message });
+    } finally {
+      run.current = null;
+    }
+  }
+
   function submit(event: FormEvent) {
     event.preventDefault();
-    const next = problemWith(urlRef.current!.value.trim(), passwordRef.current!.value);
-    setResult(next);
-    if (next.status === 'invalid') (next.field === 'url' ? urlRef : passwordRef).current!.focus();
+    // A second click or Enter must not sign in twice.
+    if (run.current) return;
+    const address = parseAddress(urlRef.current!.value);
+    if ('problem' in address) return invalid('url', address.problem);
+    const password = passwordRef.current!.value;
+    if (!password) return invalid('password', 'Enter your password.');
+    void connect(address.url, password);
   }
 
   // The inputs have no names, so a submit before the page is interactive sends nothing.
   return (
-    <form noValidate onSubmit={submit} onChange={() => setResult(IDLE)} className="flex w-full flex-col gap-4">
+    <form noValidate onSubmit={submit} onChange={() => setState(IDLE)} className="flex w-full flex-col gap-4">
+      <div role="status" className="empty:-mb-4">
+        {notice && (
+          <p className="rounded-lg border border-line bg-card px-4 py-3 text-label">
+            <Message text={NOTICES[notice]} />
+          </p>
+        )}
+      </div>
+
       <FormField id="server-url" label="Server URL" error={urlError}>
         <Input
           ref={urlRef}
           {...describe('server-url', urlError)}
+          readOnly={running}
           type="url"
-          autoFocus
           autoComplete="url"
           autoCapitalize="none"
           spellCheck={false}
@@ -80,6 +159,7 @@ export function ConnectForm() {
           <Input
             ref={passwordRef}
             {...describe('password', passwordError)}
+            readOnly={running}
             type={visible ? 'text' : 'password'}
             autoComplete="current-password"
             className={`${inputClass} pr-20`}
@@ -98,11 +178,14 @@ export function ConnectForm() {
         </div>
       </FormField>
 
+      <div role="alert" className="empty:-mb-4">
+        {state.status === 'failed' && <Problem text={state.message} />}
+      </div>
       <Button type="submit" size="lg" className="w-full">
-        Connect
+        {running ? 'Connecting…' : 'Connect'}
       </Button>
-      <p role="status" className="text-label empty:-mt-4">
-        {result.status === 'unavailable' && 'Connecting is not available yet.'}
+      <p role="status" className="sr-only">
+        {running && 'Connecting to your server.'}
       </p>
     </form>
   );
