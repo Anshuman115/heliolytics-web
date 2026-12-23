@@ -93,8 +93,8 @@ export const DIAGRAM_NODES: readonly DiagramNode[] = [
   {
     id: 'dashboard',
     title: 'Web dashboard',
-    detail: 'coming next',
-    role: 'Will read the same history in a browser. It is not part of the install yet.',
+    detail: 'browser',
+    role: 'Reads the same history in a browser, straight from your server, with a read-only sign-in.',
     glyph: { kind: 'brand' },
   },
 ];
@@ -105,7 +105,7 @@ export const DIAGRAM_EDGES: readonly DiagramEdge[] = [
   { id: 'app-tunnel', from: 'app', to: 'tunnel', label: 'HTTPS when the tunnel is used' },
   { id: 'tunnel-api', from: 'tunnel', to: 'api', label: 'HTTP origin · api:8080' },
   { id: 'api-db', from: 'api', to: 'db', label: 'parsed writes · data network' },
-  { id: 'api-dashboard', from: 'api', to: 'dashboard', label: 'reads · coming next' },
+  { id: 'api-dashboard', from: 'api', to: 'dashboard', label: 'reads · read-only sign-in' },
 ];
 
 export const DIAGRAM_LAYOUTS: { readonly wide: DiagramLayout; readonly narrow: DiagramLayout } = {

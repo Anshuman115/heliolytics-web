@@ -1,8 +1,8 @@
 # Heliolytics product website
 
-Next.js (App Router) site, statically exported. It is one workspace of this repository (see the [root README](../README.md)), with its own TypeScript, lint and test setup. It shares theme tokens, base styles, fonts, `cn` and the day dot with the dashboard through `@shared/*`.
+Next.js (App Router) site, statically exported. It is one workspace of this repository (see the [root README](../README.md)), with its own TypeScript, lint and test setup. It shares theme tokens, base styles, fonts, the logo, the dashboard cards with their charts and the demo data with the browser [dashboard](../dashboard/README.md) through `@shared/*`.
 
-The site is the homepage (hero, dashboard and phone replicas, capabilities, architecture, self-hosting summary), the self-hosting guide at `/self-hosting/`, and a 404 page. Everything is sample data: no backend, account, strap or network call.
+The site is the homepage (hero, dashboard and phone replicas, capabilities, architecture, self-hosting summary), the self-hosting guide at `/self-hosting/`, and a 404 page. The header and the guide link to the dashboard. Everything is sample data: no backend, account, strap or network call.
 
 ## Provenance
 
@@ -32,7 +32,7 @@ npm run test:e2e     # Playwright against out/ (build first)
 
 `out/` holds `index.html`, `self-hosting/index.html` and `404.html`; any static host that serves `404.html` for unknown paths works.
 
-The guide text is in `lib/guide/content.ts`. Its commands and messages come from the backend's `selfhost/` files and the app, so change it together with them.
+The guide text is in `lib/guide/content.ts`. Its commands and messages come from the backend's `selfhost/` files, the app and `dashboard/lib/server/messages.ts`, so change it together with them.
 
 The demo data anchor date is set at build time: `NEXT_PUBLIC_DEMO_ANCHOR` is today's date in IST (`YYYY-MM-DD`). Set `DEMO_ANCHOR=YYYY-MM-DD` to override it for a build.
 

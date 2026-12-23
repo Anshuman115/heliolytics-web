@@ -9,7 +9,7 @@ import { SiteLink } from '@/components/site/site-link';
 import { AnimatedBackground } from '@shared/components/motion/animated-background';
 import { Button } from '@shared/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { NAV_CTA, NAV_LINKS, ROUTES } from '@/lib/links';
+import { NAV_CTA, NAV_DASHBOARD, NAV_LINKS, ROUTES } from '@/lib/links';
 
 const linkClass = 'rounded-pill px-4 py-2 text-body whitespace-nowrap text-mut transition-colors hover:text-ink focus-visible:text-ink';
 
@@ -41,6 +41,11 @@ export function SiteNav() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Button asChild variant="outline" className="hidden md:inline-flex">
+            <SiteLink href={NAV_DASHBOARD.href} external={NAV_DASHBOARD.external}>
+              {NAV_DASHBOARD.label}
+            </SiteLink>
+          </Button>
           <Button asChild className="hidden md:inline-flex">
             <SiteLink href={NAV_CTA.href} external={NAV_CTA.external}>
               {NAV_CTA.label}
@@ -74,10 +79,15 @@ export function SiteNav() {
                   </SiteLink>
                 ))}
               </nav>
-              <div className="mt-2 border-t border-line px-4 pt-4">
+              <div className="mt-2 flex flex-col gap-2 border-t border-line px-4 pt-4">
                 <Button asChild className="w-full">
                   <SiteLink href={NAV_CTA.href} external={NAV_CTA.external} onClick={() => setOpen(false)}>
                     {NAV_CTA.label}
+                  </SiteLink>
+                </Button>
+                <Button asChild variant="outline" className="w-full">
+                  <SiteLink href={NAV_DASHBOARD.href} external={NAV_DASHBOARD.external} onClick={() => setOpen(false)}>
+                    {NAV_DASHBOARD.label}
                   </SiteLink>
                 </Button>
               </div>

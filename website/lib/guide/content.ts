@@ -1,4 +1,7 @@
-/** Self-hosting guide content. The backend's docs/features/self-hosting.md is the longer reference. */
+/**
+ * Self-hosting guide content. The backend's docs/features/self-hosting.md is the longer reference.
+ * The dashboard messages in troubleshooting are copied from dashboard/lib/server/messages.ts.
+ */
 
 import { EXTERNAL } from '../links';
 
@@ -42,20 +45,21 @@ const REACH_CHOICES: readonly TableRow[] = [
 const SERVER_COMMANDS: readonly TableRow[] = [
   { name: './heliolytics status', text: 'Shows the address, the version, the last backup, and whether the server answers.' },
   { name: './heliolytics password', text: 'Sets a new password and signs out every device.' },
-  { name: './heliolytics devices', text: 'Lists the signed-in phones.' },
-  { name: './heliolytics revoke ID', text: 'Signs one phone out, for example a lost one.' },
+  { name: './heliolytics devices', text: 'Lists the signed-in phones and browsers.' },
+  { name: './heliolytics revoke ID', text: 'Signs one phone or browser out, for example a lost phone.' },
   { name: './heliolytics backup', text: 'Saves a backup now.' },
   { name: './heliolytics stop, start', text: 'Stops or starts the server.' },
   { name: './heliolytics uninstall', text: 'Removes the server. It erases the data only when you type delete.' },
 ];
 
 export type StepBlock =
-  | { kind: 'text'; text: string }
+  | { kind: 'text'; text: string; link?: { label: string; href: string } }
   | { kind: 'list'; items: readonly string[] }
   | { kind: 'note'; text: string }
   | { kind: 'command'; command: keyof typeof COMMANDS }
   | { kind: 'table'; caption: string; head: readonly [string, string]; rows: readonly TableRow[]; mono?: boolean }
   | { kind: 'download' }
+  | { kind: 'dashboard' }
   | { kind: 'troubleshooting' };
 
 export interface GuideSection {
@@ -151,6 +155,41 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
     ],
   },
   {
+    id: 'connect-the-dashboard',
+    title: 'Connect the dashboard',
+    blocks: [
+      {
+        kind: 'text',
+        text: 'The dashboard shows the same data in a browser, on a computer or a phone. There is nothing to install.',
+      },
+      { kind: 'text', text: 'Your server must be up to date first. In the heliolytics folder, run:' },
+      { kind: 'command', command: 'update' },
+      { kind: 'dashboard' },
+      { kind: 'text', text: 'Choose Connect your server and enter:' },
+      {
+        kind: 'list',
+        items: ['Server URL: the same address as in the app.', 'Password: the same password as in the app.'],
+      },
+      {
+        kind: 'text',
+        text: 'The browser talks straight to your server. It keeps the address and a read-only sign-in, never your password or your health data.',
+      },
+      {
+        kind: 'text',
+        text: 'To sign a browser out from the server, run ./heliolytics devices and then ./heliolytics revoke ID.',
+      },
+      {
+        kind: 'note',
+        text: 'With Tailscale, the computer or phone with the browser must be in your Tailscale network too.',
+      },
+      {
+        kind: 'text',
+        text: 'If you host your own copy of the dashboard, add its address to DASHBOARD_ORIGINS on the server.',
+        link: { label: 'How to set it', href: EXTERNAL.ownDashboardDoc },
+      },
+    ],
+  },
+  {
     id: 'manage',
     title: 'Manage the server',
     blocks: [
@@ -197,7 +236,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         kind: 'list',
         items: [
           'The app is Android only.',
-          'The web dashboard is not part of the install yet.',
+          'The dashboard only reads. Changes are made in the app.',
           'Calendar days follow Indian time (IST), wherever you live.',
           'One server is for one person.',
         ],
@@ -253,6 +292,15 @@ export const TROUBLESHOOTING: readonly TroubleItem[] = [
     title: 'The app and the server do not match',
     messages: ['This server is too old for the app. Update your server.', 'This server is newer than the app. Update the app.'],
     fix: 'Run ./heliolytics update on the server, or install the latest app from this page.',
+  },
+  {
+    id: 'dashboard-connect',
+    title: 'The dashboard does not connect',
+    messages: [
+      'No server answers at this address. Check it, and that your server is running. If your browser asks for permission to reach your local network, allow it.',
+      'This server answers, but does not accept the dashboard. Update it with ./heliolytics update, or check the address.',
+    ],
+    fix: 'Run ./heliolytics update on the server, then check that the address opens from this device. If the browser asks to reach your local network, allow it.',
   },
   {
     id: 'strap-setup',
