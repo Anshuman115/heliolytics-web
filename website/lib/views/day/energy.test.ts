@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays } from '../../demo';
+import { addDays } from '@shared/lib/demo';
 import { energyView } from './energy';
 import {
   ANCHOR,
@@ -9,7 +9,7 @@ import {
   pre,
   shifted,
   STRAP_OFF_INDEX,
-} from './test-data';
+} from '@shared/lib/views/day/test-data';
 
 describe('energyView', () => {
   it('splits the recharge and the drain and reports the battery now', () => {

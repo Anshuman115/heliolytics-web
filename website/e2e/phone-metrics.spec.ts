@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { addDays } from '../lib/demo';
-import { anchorFromDate, buildDemo, DEMO_SEED } from '../lib/demo';
+import { addDays } from '@shared/lib/demo';
+import { anchorFromDate, buildDemo, DEMO_SEED } from '@shared/lib/demo';
 import {
   activeMinutesView,
   allMetricsView,
@@ -9,7 +9,6 @@ import {
   floorsView,
   habitAgeView,
   heartPointsView,
-  nightVitalsView,
   onYourFeetView,
   recoveryTimeView,
   regularityView,
@@ -17,6 +16,7 @@ import {
   vo2MaxView,
   yourNormalView,
 } from '../lib/views';
+import { nightVitalsView } from '../lib/views/day/night-vitals';
 
 // Same anchor rule as next.config.mjs, so expected values come from the dataset the build exported.
 const anchor = process.env.DEMO_ANCHOR ?? anchorFromDate(new Date());

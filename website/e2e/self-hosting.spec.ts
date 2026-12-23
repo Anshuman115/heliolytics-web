@@ -51,6 +51,14 @@ test('Download app lands on the step with the APK link', async ({ page }) => {
   await expect(page.getByRole('link', { name: /Download for Android/ })).toHaveAttribute('href', EXTERNAL.appDownload);
 });
 
+test('the dashboard step updates the server and links the dashboard', async ({ page }) => {
+  await page.goto(`${GUIDE}#connect-the-dashboard`);
+  const step = page.locator('#connect-the-dashboard');
+  await expect(step.getByText(COMMANDS.update.code, { exact: true })).toBeVisible();
+  await expect(step.getByRole('link', { name: 'Open dashboard' })).toHaveAttribute('href', EXTERNAL.dashboard);
+  await expect(step.getByRole('link', { name: 'How to set it' })).toHaveAttribute('href', EXTERNAL.ownDashboardDoc);
+});
+
 test('every command block copies its exact text', async ({ page }) => {
   await page.goto(GUIDE);
   const buttons = page.locator('[data-guide-copy]');

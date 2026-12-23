@@ -3,9 +3,9 @@
  * count is seeded from its dataset index; the same day gives the same value
  * under every anchor.
  */
-import type { DemoDataset } from '../../demo';
-import { dayAt, dayIndex, seeded, strapOff } from './helpers';
-import type { ViewResult } from '../types';
+import type { DemoDataset } from '@shared/lib/demo';
+import { dayAt, dayIndex, seeded, strapOff } from '@shared/lib/views/day/helpers';
+import type { ViewResult } from '@shared/lib/views/types';
 
 export const FLOORS_GOAL = 10;
 

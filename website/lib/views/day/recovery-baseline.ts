@@ -4,9 +4,9 @@
  * itself, with the count of nights that built it. The backend builds the same
  * window, so the card and its "N nights scored" line agree.
  */
-import type { DemoDataset } from '../../demo';
-import type { ViewResult } from '../types';
-import { dayAt, dayIndex, precedingDays } from './helpers';
+import type { DemoDataset } from '@shared/lib/demo';
+import type { ViewResult } from '@shared/lib/views/types';
+import { dayAt, dayIndex, precedingDays } from '@shared/lib/views/day/helpers';
 
 export const BASELINE_NIGHTS = 30;
 

@@ -1,5 +1,5 @@
 import { SiteLink } from '@/components/site/site-link';
-import { Button } from '@/components/ui/button';
+import { Button } from '@shared/components/ui/button';
 import { EXTERNAL } from '@/lib/links';
 
 export function AppDownload() {

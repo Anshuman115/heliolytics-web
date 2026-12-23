@@ -1,4 +1,4 @@
-import { SYNC_KINDS, type SyncEvent, type SyncPhase, type SyncState } from '../demo';
+import { SYNC_KINDS, type SyncEvent, type SyncPhase, type SyncState } from '../demo/sync';
 import { demoActions } from './store';
 
 /**

@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { anchorFromDate, buildDemo, DEMO_SEED, type DemoDay } from '../lib/demo';
-import { nightVitalsView } from '../lib/views';
+import { anchorFromDate, buildDemo, DEMO_SEED, type DemoDay } from '@shared/lib/demo';
+import { nightVitalsView } from '../lib/views/day/night-vitals';
 
 // Same anchor rule as next.config.mjs, so expected values come from the exported dataset.
 const anchor = process.env.DEMO_ANCHOR ?? anchorFromDate(new Date());
@@ -119,6 +119,8 @@ test('a strap-off day inside the range stays a gap in every series chart', async
   // The gap day is still a point the chart can name; its tooltip says there is no value.
   const surface = chart(page, 'HRV').locator('svg.recharts-surface');
   const tooltip = chart(page, 'HRV').locator('.recharts-tooltip-wrapper');
+  // A pointer left resting over the chart by the earlier clicks would move the active point.
+  await page.mouse.move(0, 0);
   await surface.focus();
   let reached = false;
   for (let press = 0; press < 31 && !reached; press += 1) {

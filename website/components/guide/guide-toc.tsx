@@ -3,7 +3,7 @@
 import { List } from 'lucide-react';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { TableOfContents, type TocItem } from '@/components/docs/toc';
-import { Button } from '@/components/ui/button';
+import { Button } from '@shared/components/ui/button';
 import {
   Sheet,
   SheetContent,

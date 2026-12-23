@@ -1,4 +1,4 @@
-import { Brand } from '@/components/brand';
+import { Brand } from '@shared/components/brand';
 import { SiteLink } from '@/components/site/site-link';
 import { FOOTER_LINKS, INDEPENDENCE_STATEMENT, ROUTES } from '@/lib/links';
 

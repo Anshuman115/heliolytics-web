@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { DemoDay } from '../../demo';
+import type { DemoDay } from '@shared/lib/demo';
 import { HEART_POINTS_AIM, heartPointsView } from './heart-points';
-import { ANCHOR, dayOf, okValue, post, pre, STRAP_OFF_INDEX } from './test-data';
+import { ANCHOR, dayOf, okValue, post, pre, STRAP_OFF_INDEX } from '@shared/lib/views/day/test-data';
 
 function pointsOf(day: DemoDay): number {
   const workouts = day.workouts.reduce(

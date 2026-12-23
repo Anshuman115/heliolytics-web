@@ -1,10 +1,10 @@
 'use client';
 
 import { createRef, useMemo, useRef, useState, type RefObject } from 'react';
-import { Brand } from '@/components/brand';
-import { useMediaQuery } from '@/components/home/hero-media';
-import { IconTile } from '@/components/icons/icon-tile';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Brand } from '@shared/components/brand';
+import { useMediaQuery } from '@shared/lib/use-prefers-reduced-motion';
+import { IconTile } from '@shared/components/icons/icon-tile';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@shared/components/ui/tooltip';
 import { useNearViewModule } from '@/lib/use-near-view';
 import {
   buildDiagram,

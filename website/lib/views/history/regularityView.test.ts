@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, buildDemo, DEMO_SEED } from '../../demo';
+import { addDays, buildDemo, DEMO_SEED } from '@shared/lib/demo';
 import {
   REGULARITY_FAIR_FLOOR,
   REGULARITY_MIN_NIGHTS,

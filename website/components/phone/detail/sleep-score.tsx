@@ -1,9 +1,10 @@
 'use client';
 
 import { Pencil, Trash2 } from 'lucide-react';
-import { dayAt, demoActions, useDemoDataset } from '@/lib/store';
+import { demoActions, useDemoDataset } from '@/lib/store';
+import { dayAt } from '@shared/lib/dashboard/days';
 import { SLEEP_NEED_MIN, sleepScoreView, type SleepFactorRating, type SleepScoreFactor } from '@/lib/views';
-import { formatDayShort, formatDurationPadded } from '@/lib/format';
+import { formatDayShort, formatDurationPadded } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
 import {
   AccentPill,
@@ -100,7 +101,7 @@ export type SleepScoreScreenProps = { day: string; onBack: (() => void) | null }
 /** Sleep score: the night's score and the two factors the app rates. */
 export function SleepScoreScreen({ day, onBack }: SleepScoreScreenProps) {
   const dataset = useDemoDataset();
-  const record = dayAt(dataset, day);
+  const record = dayAt(dataset.days, day);
   const main = record?.sleep.main ?? null;
   const view = sleepScoreView(dataset, day);
   const scored = view.status === 'ok';

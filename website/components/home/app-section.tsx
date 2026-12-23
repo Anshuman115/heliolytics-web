@@ -2,8 +2,8 @@
 
 import { Smartphone } from 'lucide-react';
 import { BlurFade } from '@/components/motion/blur-fade';
-import { IconTile } from '@/components/icons/icon-tile';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
+import { IconTile } from '@shared/components/icons/icon-tile';
+import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
 import { FeatureList } from '@/components/phone-section/feature-list';
 import { PhoneStage } from '@/components/phone-section/phone-stage';
 import { usePhoneFeatureSync } from '@/components/phone-section/use-phone-feature-sync';

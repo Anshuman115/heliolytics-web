@@ -3,7 +3,7 @@
 import React, { useEffect, useId, useRef, useState } from "react"
 import { motion, useReducedMotion } from "motion/react"
 
-import { cn } from "@/lib/utils"
+import { cn } from "@shared/lib/utils"
 
 /**
  *  DotPattern Component Props

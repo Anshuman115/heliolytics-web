@@ -2,12 +2,14 @@
 
 import { useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Dumbbell, Star } from 'lucide-react';
-import { Dot } from '@/components/dots/dot';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { activeMinutesView, asleepMinutes, STEP_GOAL, stepsView } from '@/lib/views';
-import { addDays, parseDay, type DemoDataset } from '@/lib/demo';
-import { dayAt, demoActions, useDemoDataset, useDemoState } from '@/lib/store';
-import { count, formatDayLong, formatDayRange, formatDurationPadded, weekdayLong } from '@/lib/format';
+import { Dot } from '@shared/components/dots/dot';
+import { ScrollArea } from '@shared/components/ui/scroll-area';
+import { activeMinutesView, STEP_GOAL, stepsView } from '@/lib/views';
+import { asleepMinutes } from '@shared/lib/views/day/helpers';
+import { addDays, parseDay, type DemoDataset } from '@shared/lib/demo';
+import { demoActions, useDemoDataset, useDemoState } from '@/lib/store';
+import { dayAt } from '@shared/lib/dashboard/days';
+import { count, formatDayLong, formatDayRange, formatDurationPadded, weekdayLong } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { Caption, Card, ScreenBody, ScreenHeader } from '../chrome';
 import { WeekRing } from './week-ring';
@@ -65,8 +67,8 @@ export function YourWeekScreen({ onBack }: { onBack: (() => void) | null }) {
     ? null
     : Math.round((stepsPerDay / previousSteps - 1) * 100);
 
-  const workouts = cells.reduce((sum, cell) => sum + (dayAt(dataset, cell.date)?.workouts.length ?? 0), 0);
-  const previousWorkouts = previous.reduce((sum, cell) => sum + (dayAt(dataset, cell.date)?.workouts.length ?? 0), 0);
+  const workouts = cells.reduce((sum, cell) => sum + (dayAt(dataset.days, cell.date)?.workouts.length ?? 0), 0);
+  const previousWorkouts = previous.reduce((sum, cell) => sum + (dayAt(dataset.days, cell.date)?.workouts.length ?? 0), 0);
   const workoutsDelta = previousWorkouts === 0 ? null : workouts - previousWorkouts;
 
   const activeMin = cells.reduce((sum, cell) => {
@@ -76,7 +78,7 @@ export function YourWeekScreen({ onBack }: { onBack: (() => void) | null }) {
 
   // Sleep is keyed by the morning it ended, so a day holds the night that ended on it.
   const nights = cells.flatMap((cell) => {
-    const main = dayAt(dataset, cell.date)?.sleep.main;
+    const main = dayAt(dataset.days, cell.date)?.sleep.main;
     return main ? [asleepMinutes(main)] : [];
   });
   const avgAsleep = nights.length === 0

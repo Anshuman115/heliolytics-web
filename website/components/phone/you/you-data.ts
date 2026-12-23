@@ -1,7 +1,8 @@
-import type { DemoDataset } from '@/lib/demo';
-import { rangeDays } from '@/lib/store';
-import { decimalTrimmed } from '@/lib/format';
-import { asleepMinutes, sleepScoreView, yourNormalView } from '@/lib/views';
+import type { DemoDataset } from '@shared/lib/demo';
+import { rangeDays } from '@shared/lib/dashboard/days';
+import { decimalTrimmed } from '@shared/lib/format';
+import { sleepScoreView, yourNormalView } from '@/lib/views';
+import { asleepMinutes } from '@shared/lib/views/day/helpers';
 
 /**
  * The You tab's data, read from the demo dataset and its views. The records
@@ -47,7 +48,7 @@ function symmetricBand(low: number | null, high: number | null): string {
  * the bands survive a reload before the first sync.
  */
 export function baselineNight(dataset: DemoDataset): string {
-  const window = rangeDays(dataset, dataset.anchor, RECORD_DAYS + 1);
+  const window = rangeDays(dataset.days, dataset.anchor, RECORD_DAYS + 1);
   const night = window.findLast((entry) => entry.sleep.main !== null);
   return night?.date ?? dataset.anchor;
 }
@@ -103,7 +104,7 @@ function latestMax<T>(
 
 /** The last 30 days at a glance: best sleep, peak recovery, heaviest load and totals. */
 export function youRecords(dataset: DemoDataset): YouRecords {
-  const days = rangeDays(dataset, dataset.anchor, RECORD_DAYS);
+  const days = rangeDays(dataset.days, dataset.anchor, RECORD_DAYS);
   const asleep = (day: (typeof days)[number]) =>
     day.sleep.main ? asleepMinutes(day.sleep.main) : null;
 

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { SiteLink } from '@/components/site/site-link';
-import { Button } from '@/components/ui/button';
+import { Button } from '@shared/components/ui/button';
 import { EXTERNAL, ROUTES } from '@/lib/links';
 
 const HEADLINE = 'Self-hosted health analytics for the Amazfit Helio Strap';

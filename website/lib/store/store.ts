@@ -1,18 +1,18 @@
 import { useSyncExternalStore } from 'react';
-import { addDays, initialSyncState, syncReducer, type DemoDataset, type SyncEvent, type SyncState } from '../demo';
-import { clampDay, firstDay } from './days';
+import type { NumberStyle } from '@shared/lib/dashboard/context';
+import {
+  clampDay,
+  selectDay,
+  selectRange,
+  selectTab,
+  stepWindow,
+  type DashboardRange,
+  type DashboardSelection,
+  type DashboardTab,
+} from '@shared/lib/dashboard/selection';
+import { addDays, type DemoDataset } from '@shared/lib/demo';
+import { initialSyncState, syncReducer, type SyncEvent, type SyncState } from '../demo/sync';
 import { demoAnchor, getDemo } from './demo-data';
-
-export type DashboardTab = 'overview' | 'sleep' | 'activity' | 'vitals';
-export type DashboardRange = 7 | 30;
-
-/** The dashboard replica's selection. `windowEnd` is the last day of the visible window. */
-export type DashboardSelection = {
-  tab: DashboardTab;
-  day: string;
-  range: DashboardRange;
-  windowEnd: string;
-};
 
 export type PhoneTab = 'today' | 'trends' | 'you';
 
@@ -35,8 +35,6 @@ export type PhoneNav = {
   direction: PhoneDirection;
 };
 
-export type NumberStyle = 'plain' | 'dots';
-
 export type DemoState = {
   /** Which dataset is shown follows `sync.dataset`: use `useDemoDataset`. */
   sync: SyncState;
@@ -46,9 +44,6 @@ export type DemoState = {
   /** Id of the feature description the phone and the list agree on. */
   activeFeature: string | null;
 };
-
-/** Days drawn by the 30-dot grid. */
-export const DOT_COUNT = 30;
 
 function createInitialState(): DemoState {
   const anchor = demoAnchor();
@@ -112,27 +107,20 @@ export function datasetFor(sync: SyncState): DemoDataset {
   return getDemo()[sync.dataset];
 }
 
-/** Lowest allowed window end for a range: the window must start on the first day. */
-export function minWindowEnd(dataset: DemoDataset, range: DashboardRange): string {
-  return addDays(firstDay(dataset), range - 1);
-}
-
 function currentDataset(): DemoDataset {
   return datasetFor(getState().sync);
 }
 
-function updateDashboard(change: Partial<DashboardSelection>): void {
-  const current = getState();
-  const dashboard = { ...current.dashboard, ...change };
-  const unchanged = (Object.keys(dashboard) as (keyof DashboardSelection)[]).every(
-    (key) => dashboard[key] === current.dashboard[key],
-  );
-  if (unchanged) return;
-  setState({ ...current, dashboard });
+/** The first and latest day keys of the dataset on screen. */
+function dayBounds(): [first: string, latest: string] {
+  const { days, anchor } = currentDataset();
+  return [days[0]?.date ?? anchor, anchor];
 }
 
-function dayWindowStart(windowEnd: string): string {
-  return addDays(windowEnd, -(DOT_COUNT - 1));
+function updateDashboard(dashboard: DashboardSelection): void {
+  const current = getState();
+  if (dashboard === current.dashboard) return;
+  setState({ ...current, dashboard });
 }
 
 export const demoActions = {
@@ -144,44 +132,19 @@ export const demoActions = {
   },
 
   setTab(tab: DashboardTab): void {
-    updateDashboard({ tab });
+    updateDashboard(selectTab(getState().dashboard, tab));
   },
 
-  /**
-   * Select a day. The 30-dot window follows so the selected dot stays visible:
-   * a later day pulls the window end forward, an earlier one slides it back.
-   */
   setDay(day: string): void {
-    const dataset = currentDataset();
-    const next = clampDay(day, firstDay(dataset), dataset.anchor);
-    const { windowEnd } = getState().dashboard;
-    if (next > windowEnd) return updateDashboard({ day: next, windowEnd: next });
-    if (next < dayWindowStart(windowEnd)) {
-      return updateDashboard({ day: next, windowEnd: clampDay(addDays(next, DOT_COUNT - 1), next, dataset.anchor) });
-    }
-    updateDashboard({ day: next });
+    updateDashboard(selectDay(getState().dashboard, day, ...dayBounds()));
   },
 
-  /** Change the range. The window end is kept, raised if the longer window would start before the first day. */
   setRange(range: DashboardRange): void {
-    const dataset = currentDataset();
-    const { windowEnd, day } = getState().dashboard;
-    const nextEnd = clampDay(windowEnd, minWindowEnd(dataset, range), dataset.anchor);
-    const windowStart = addDays(nextEnd, -(range - 1));
-    updateDashboard({
-      range,
-      windowEnd: nextEnd,
-      day: day >= windowStart && day <= nextEnd ? day : nextEnd,
-    });
+    updateDashboard(selectRange(getState().dashboard, range, ...dayBounds()));
   },
 
-  /** Move the window by one range length, never past the latest day or before the first. */
   stepWindow(direction: 'prev' | 'next'): void {
-    const dataset = currentDataset();
-    const { windowEnd, range } = getState().dashboard;
-    const shifted = addDays(windowEnd, direction === 'next' ? range : -range);
-    const nextEnd = clampDay(shifted, minWindowEnd(dataset, range), dataset.anchor);
-    updateDashboard({ windowEnd: nextEnd, day: nextEnd });
+    updateDashboard(stepWindow(getState().dashboard, direction, ...dayBounds()));
   },
 
   setNumberStyle(numberStyle: NumberStyle): void {
@@ -227,8 +190,7 @@ export const demoActions = {
   },
 
   setPhoneDay(day: string): void {
-    const dataset = currentDataset();
-    const next = clampDay(day, firstDay(dataset), dataset.anchor);
+    const next = clampDay(day, ...dayBounds());
     const current = getState();
     if (current.phone.day === next) return;
     setState({ ...current, phone: { ...current.phone, day: next } });
@@ -239,9 +201,8 @@ export const demoActions = {
    * reads the store, so fast clicks never land twice on the same neighbour.
    */
   stepPhoneDay(direction: -1 | 1): void {
-    const dataset = currentDataset();
     const current = getState();
-    const next = clampDay(addDays(current.phone.day, direction), firstDay(dataset), dataset.anchor);
+    const next = clampDay(addDays(current.phone.day, direction), ...dayBounds());
     if (next === current.phone.day) return;
     setState({ ...current, phone: { ...current.phone, day: next } });
   },

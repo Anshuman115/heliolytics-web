@@ -1,7 +1,7 @@
 'use client';
 
 import { BorderBeam } from '@/components/effects/border-beam';
-import { usePrefersReducedMotion } from '@/components/home/hero-media';
+import { usePrefersReducedMotion } from '@shared/lib/use-prefers-reduced-motion';
 import { useDemoState } from '@/lib/store';
 import { isSyncRunningPhase } from '@/lib/store/sync-driver';
 

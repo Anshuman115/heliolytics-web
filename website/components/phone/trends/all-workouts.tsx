@@ -2,11 +2,12 @@
 
 import { useState } from 'react';
 import { Dumbbell, Flower, Footprints, Mountain, Pencil, Plus, Route, Wind, type LucideIcon } from 'lucide-react';
-import { Dot } from '@/components/dots/dot';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { addDays, type DemoDataset } from '@/lib/demo';
-import { demoActions, rangeDays, useDemoDataset, useDemoState } from '@/lib/store';
-import { clockAt, clockTime, count, formatDayLong, formatDurationClock, minuteOf } from '@/lib/format';
+import { Dot } from '@shared/components/dots/dot';
+import { ScrollArea } from '@shared/components/ui/scroll-area';
+import { addDays, type DemoDataset } from '@shared/lib/demo';
+import { demoActions, useDemoDataset, useDemoState } from '@/lib/store';
+import { rangeDays } from '@shared/lib/dashboard/days';
+import { clockAt, clockTime, count, formatDayLong, formatDurationClock, minuteOf } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
 import { Caption, Card, InstalledNote, Pill, ScreenBody, ScreenHeader } from '../chrome';
 
@@ -54,7 +55,7 @@ const SPORT_ICON: Record<string, LucideIcon> = {
 };
 
 function rowsFor(dataset: DemoDataset, day: string, filter: Filter): WorkoutRow[] {
-  const rows = rangeDays(dataset, day, WINDOW_DAYS).flatMap((entry): WorkoutRow[] => [
+  const rows = rangeDays(dataset.days, day, WINDOW_DAYS).flatMap((entry): WorkoutRow[] => [
     ...entry.workouts.map((workout) => ({
       id: workout.id,
       title: workout.sport,

@@ -3,9 +3,9 @@
  * it and the app's big-day chip rule (above 1.5 times the average). The
  * average counts every known load in the window ending on the day.
  */
-import type { DemoDataset } from '../../demo';
-import type { ViewResult } from '../types';
-import { dayAt, dayIndex } from './helpers';
+import type { DemoDataset } from '@shared/lib/demo';
+import type { ViewResult } from '@shared/lib/views/types';
+import { dayAt, dayIndex } from '@shared/lib/views/day/helpers';
 
 const WINDOW_DAYS = 30;
 

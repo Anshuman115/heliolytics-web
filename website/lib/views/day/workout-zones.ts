@@ -5,9 +5,9 @@
  * five-minute sample covers its own five-minute interval, so the zone minutes
  * add up to the workout's length.
  */
-import type { DemoDataset } from '../../demo';
-import { minuteOf } from '../../format';
-import type { ViewResult } from '../types';
+import type { DemoDataset } from '@shared/lib/demo';
+import { minuteOf } from '@shared/lib/format';
+import type { ViewResult } from '@shared/lib/views/types';
 
 /** The app's fixed reference maximum when no personal maximum is known. */
 export const DEFAULT_MAX_HR = 190;

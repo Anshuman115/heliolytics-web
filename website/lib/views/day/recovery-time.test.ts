@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { isoAt } from '../../demo';
+import { isoAt } from '@shared/lib/demo';
 import { recoveryTimeView } from './recovery-time';
-import { ANCHOR, dayOf, okValue, post, pre, STRAP_OFF_INDEX } from './test-data';
+import { ANCHOR, dayOf, okValue, post, pre, STRAP_OFF_INDEX } from '@shared/lib/views/day/test-data';
 
 describe('recoveryTimeView', () => {
   it('sets the window from the newest workout and reports it recovered for a past day', () => {

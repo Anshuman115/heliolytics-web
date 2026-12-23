@@ -7,7 +7,7 @@ const NODE_ROLES: Record<string, RegExp> = {
   api: /sign-in of every request/i,
   db: /raw blobs/i,
   tunnel: /Optional/i,
-  dashboard: /not part of the install yet/i,
+  dashboard: /read-only sign-in/i,
 };
 
 test('draws every edge and reveals each node role on focus and hover', async ({ page }) => {
@@ -27,8 +27,8 @@ test('draws every edge and reveals each node role on focus and hover', async ({ 
     await expect(edge.locator('path').first()).toHaveAttribute('d', /^M /);
   }
 
-  await expect(page.locator('[data-node="app"] img')).toHaveAttribute('src', /symbol\.svg$/);
-  await expect(page.locator('[data-node="dashboard"] img')).toHaveAttribute('src', /symbol\.svg$/);
+  await expect(page.locator('[data-node="app"] img')).toHaveAttribute('src', /\/media\/symbol\.[^/]+\.svg$/);
+  await expect(page.locator('[data-node="dashboard"] img')).toHaveAttribute('src', /\/media\/symbol\.[^/]+\.svg$/);
 
   const openTooltip = page.locator('[data-slot="tooltip-content"]:not([data-state="closed"])');
   for (const [id, role] of Object.entries(NODE_ROLES)) {

@@ -1,5 +1,5 @@
 import type { TrendMetricId, TrendPeriodId, TrendsValue } from '@/lib/views';
-import { count, decimal } from '@/lib/format';
+import { count, decimal } from '@shared/lib/format';
 
 /** Metrics the app prints with one decimal; the rest are whole readings. */
 const DECIMALS: Partial<Record<TrendMetricId, true>> = {

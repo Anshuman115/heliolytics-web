@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Smartphone, type LucideIcon } from 'lucide-react';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { cn } from '@/lib/utils';
+import { ScrollArea } from '@shared/components/ui/scroll-area';
+import { cn } from '@shared/lib/utils';
 
 /** The one line every tier 2 screen carries: the action runs in the app, not here. */
 export const INSTALLED_NOTE = 'Actions work in the installed app.';

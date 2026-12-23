@@ -3,9 +3,9 @@
  * sample count, and skin temperature with its deviation, straight from the
  * day's fields. A night the strap did not record has no vitals at all.
  */
-import type { DemoDataset } from '../../demo';
-import type { ViewResult } from '../types';
-import { dayAt, dayIndex, restingHeartRate, strapOff } from './helpers';
+import type { DemoDataset } from '@shared/lib/demo';
+import type { ViewResult } from '@shared/lib/views/types';
+import { dayAt, dayIndex, restingHeartRate, strapOff } from '@shared/lib/views/day/helpers';
 
 export type NightVitals = {
   sleepStart: string | null;

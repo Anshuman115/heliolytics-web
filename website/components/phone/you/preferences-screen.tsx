@@ -1,5 +1,5 @@
 import { Palette, SlidersHorizontal, UserRound } from 'lucide-react';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { ToggleGroup, ToggleGroupItem } from '@shared/components/ui/toggle-group';
 import { demoActions } from '@/lib/store';
 import { ScreenBody, ScreenHeader, ScreenScroll } from '../chrome';
 import { DisabledReason, SEGMENT_ITEM, SEGMENT_TRACK } from './controls';

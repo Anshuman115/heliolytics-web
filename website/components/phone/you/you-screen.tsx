@@ -1,7 +1,7 @@
 import { BatteryMedium, Bell, Info, KeyRound, Plus, ScrollText, Settings, Stethoscope, Watch } from 'lucide-react';
 import { batteryView } from '@/lib/views';
 import { demoActions, useDemoDataset, useDemoState } from '@/lib/store';
-import { decimal, formatDayShort, formatDurationPadded } from '@/lib/format';
+import { decimal, formatDayShort, formatDurationPadded } from '@shared/lib/format';
 import { Caption, ScreenBody, ScreenHeader, ScreenScroll } from '../chrome';
 import { SettingsRow } from './settings-row';
 import { RECORD_MIN_DAYS, youBaselines, youRecords } from './you-data';

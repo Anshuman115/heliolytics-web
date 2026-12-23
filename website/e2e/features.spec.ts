@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { addDays, anchorFromDate, buildDemo, DEMO_SEED, type DemoDay } from '../lib/demo';
+import { addDays, anchorFromDate, buildDemo, DEMO_SEED, type DemoDay } from '@shared/lib/demo';
 import { yourNormalView } from '../lib/views';
 
 // Same anchor rule as next.config.mjs, so expected values come from the exported dataset.

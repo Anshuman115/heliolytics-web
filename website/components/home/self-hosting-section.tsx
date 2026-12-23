@@ -2,9 +2,9 @@ import { Server } from 'lucide-react';
 import { CommandSnippet } from '@/components/architecture/command-snippet';
 import { SELF_HOSTING_STEPS } from '@/components/architecture/commands';
 import { SelfHostingTerminal } from '@/components/architecture/self-hosting-terminal';
-import { IconTile } from '@/components/icons/icon-tile';
+import { IconTile } from '@shared/components/icons/icon-tile';
 import { SiteLink } from '@/components/site/site-link';
-import { Button } from '@/components/ui/button';
+import { Button } from '@shared/components/ui/button';
 import { ROUTES } from '@/lib/links';
 
 export function SelfHostingSection() {

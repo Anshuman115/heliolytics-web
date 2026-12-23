@@ -1,8 +1,9 @@
 'use client';
 
-import type { DemoDataset } from '@/lib/demo';
-import { decimal, signed } from '@/lib/format';
-import { nightVitalsView, yourNormalView } from '@/lib/views';
+import type { DemoDataset } from '@shared/lib/demo';
+import { decimal, signed } from '@shared/lib/format';
+import { yourNormalView } from '@/lib/views';
+import { nightVitalsView } from '@/lib/views/day/night-vitals';
 import { Caption } from '../chrome';
 
 export type BodyCardProps = {

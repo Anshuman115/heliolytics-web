@@ -1,11 +1,11 @@
 'use client';
 
 import { useRef, type PointerEvent } from 'react';
-import { ThirtyDots, type ThirtyDotsDay } from '@/components/dots/thirty-dots';
-import type { DemoDataset } from '@/lib/demo';
-import { addDays } from '@/lib/demo';
-import { dayAt } from '@/lib/store';
-import { DOT_COUNT } from '@/lib/store';
+import { ThirtyDots, type ThirtyDotsDay } from '@shared/components/dots/thirty-dots';
+import type { DemoDataset } from '@shared/lib/demo';
+import { addDays } from '@shared/lib/demo';
+import { dayAt } from '@shared/lib/dashboard/days';
+import { DOT_COUNT } from '@shared/lib/dashboard/selection';
 import { dotLabel } from '../labels';
 
 const LONG_PRESS_MS = 450;
@@ -17,7 +17,7 @@ const LONG_PRESS_MS = 450;
  */
 function kindFor(dataset: DemoDataset, date: string, displayed: boolean): ThirtyDotsDay['kind'] {
   if (displayed) return 'today';
-  return dayAt(dataset, date)?.readiness.band ?? 'empty';
+  return dayAt(dataset.days, date)?.readiness.band ?? 'empty';
 }
 
 export type TodayDotGridProps = {
@@ -54,11 +54,11 @@ export function TodayDotGrid({ dataset, day, onSelect, onLongPress }: TodayDotGr
   const days: ThirtyDotsDay[] = Array.from({ length: DOT_COUNT }, (_, offset) => {
     const date = addDays(day, offset - (DOT_COUNT - 1));
     const displayed = offset === DOT_COUNT - 1;
-    const existed = !!dayAt(dataset, date);
+    const existed = !!dayAt(dataset.days, date);
     return {
       date,
       kind: kindFor(dataset, date, displayed),
-      label: dotLabel(dayAt(dataset, date), date),
+      label: dotLabel(dayAt(dataset.days, date), date),
       selected: displayed,
       disabled: !existed,
     };

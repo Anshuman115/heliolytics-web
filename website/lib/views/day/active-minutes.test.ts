@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { DemoDay } from '../../demo';
+import type { DemoDay } from '@shared/lib/demo';
 import { ACTIVE_MINUTES_AIM, activeMinutesView } from './active-minutes';
-import { ANCHOR, dayOf, okValue, post, pre, STRAP_OFF_INDEX } from './test-data';
+import { ANCHOR, dayOf, okValue, post, pre, STRAP_OFF_INDEX } from '@shared/lib/views/day/test-data';
 
 function splitOf(day: DemoDay): { moderate: number; vigorous: number } {
   let moderate = 0;

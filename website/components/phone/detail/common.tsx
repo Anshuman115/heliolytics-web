@@ -1,10 +1,11 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { cn } from '@/lib/utils';
-import type { DemoDataset } from '@/lib/demo';
-import { dayAt, useDemoDataset } from '@/lib/store';
+import { ScrollArea } from '@shared/components/ui/scroll-area';
+import { cn } from '@shared/lib/utils';
+import type { DemoDataset } from '@shared/lib/demo';
+import { useDemoDataset } from '@/lib/store';
+import { dayAt } from '@shared/lib/dashboard/days';
 import { Caption, Card as ChromeCard, ScreenHeader, SectionHead } from '../chrome';
 import { toneForVerdict } from '../labels';
 import { PhoneNumber } from '../phone-number';
@@ -18,7 +19,7 @@ export function toneAttr(tone: 'on' | 'off'): { 'data-tone': 'on' | 'off' } {
 
 /** The day tone of a day, for a screen that sets its own. */
 export function toneOf(dataset: DemoDataset, day: string): 'on' | 'off' {
-  return toneForVerdict(dayAt(dataset, day)?.readiness.verdict ?? null);
+  return toneForVerdict(dayAt(dataset.days, day)?.readiness.verdict ?? null);
 }
 
 export type DetailFrameProps = {

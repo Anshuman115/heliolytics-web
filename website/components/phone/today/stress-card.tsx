@@ -2,8 +2,8 @@
 
 import { Activity } from 'lucide-react';
 import { stressView } from '@/lib/views';
-import { stressZone, type StressZone } from '@/lib/demo';
-import type { DemoDataset } from '@/lib/demo';
+import { stressZone, type StressZone } from '@shared/lib/demo';
+import type { DemoDataset } from '@shared/lib/demo';
 import { Caption } from '../chrome';
 
 export type StressCardProps = {

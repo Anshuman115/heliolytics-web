@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_MAX_HR, workoutZonesView, zoneOf } from './workout-zones';
-import { okValue, post } from './test-data';
+import { okValue, post } from '@shared/lib/views/day/test-data';
 
 describe('zoneOf', () => {
   it('uses the app zone starts on the default maximum', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, bandFor } from '../../demo';
+import { addDays, bandFor } from '@shared/lib/demo';
 import { SLEEP_NEED_MIN, sleepScoreView } from './sleep-score';
 import {
   ANCHOR,
@@ -10,7 +10,7 @@ import {
   shifted,
   STRAP_OFF_INDEX,
   TRUNCATED_NIGHT_INDEX,
-} from './test-data';
+} from '@shared/lib/views/day/test-data';
 
 describe('sleepScoreView', () => {
   it('rates Time asleep and Staying asleep from the night', () => {
