@@ -1,57 +1,77 @@
-# Heliolytics Web
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/images/wordmark-white.svg">
+    <img src=".github/images/wordmark-black.svg" alt="Heliolytics" width="340">
+  </picture>
+</p>
 
-The web front ends of Heliolytics. Both sites build to static files.
+<h3 align="center">The browser dashboard and website of Heliolytics</h3>
 
-| Folder | What it is |
-|---|---|
-| `website/` | Public product website, `heliolytics.anshuman115.in`. See [website/README.md](website/README.md). |
-| `dashboard/` | Browser dashboard, `dashboard-heliolytics.anshuman115.in`. Routes: `/` (first screen), `/connect/` (server form), `/dashboard/` (the owner's data), `/demo/` (sample data). See [dashboard/README.md](dashboard/README.md). |
-| `shared/` | Code both sites use: theme tokens, base styles, fonts, the logo, the dashboard cards with their charts and UI parts, the health day types the cards take, and the demo data. The demo store lives in `website/`. Imported as `@shared/*`; files in it never import from a site. |
+<p align="center">
+  <a href="https://dashboard-heliolytics.anshuman115.in/demo/"><b>Try the demo</b></a> ·
+  <a href="https://dashboard-heliolytics.anshuman115.in">Dashboard</a> ·
+  <a href="https://heliolytics.anshuman115.in">Website</a>
+</p>
 
-## Setup
+<a href="https://dashboard-heliolytics.anshuman115.in/demo/"><img src=".github/images/dashboard.webp" alt="The Heliolytics dashboard with sample data"></a>
 
-Node 24 (`.nvmrc`) and npm. One install at the root serves all three folders.
+[Heliolytics](https://github.com/Anshuman115/heliolytics) is self-hosted health analytics for the Amazfit Helio Strap. This repository holds its two sites.
 
-```bash
+## The dashboard
+
+Your recovery, sleep, workouts and vitals on a big screen, over the last 7 or 30 days.
+
+1. [Set up your server](https://heliolytics.anshuman115.in/self-hosting/) and sync the [Android app](https://github.com/Anshuman115/heliolytics-app) once.
+2. Open the [dashboard](https://dashboard-heliolytics.anshuman115.in) and choose **Connect your server**.
+3. Enter the same address and password as in the app.
+
+The page runs in your browser and talks straight to your server, so your health data never passes through this site. It can only read, and it does not keep your password. It needs server version 1.0.5 or later.
+
+## The website
+
+[heliolytics.anshuman115.in](https://heliolytics.anshuman115.in) explains the product and has the [setup guide](https://heliolytics.anshuman115.in/self-hosting/).
+
+<a href="https://heliolytics.anshuman115.in"><img src=".github/images/website.webp" alt="The Heliolytics website"></a>
+
+## Development
+
+Both sites are Next.js apps that build to static files. You need Node 24.
+
+```sh
 npm ci
+npm run dev -w dashboard   # http://localhost:3001
+npm run dev -w website     # http://localhost:3000
+npm run check              # types, lint and unit tests
+npm run build              # both sites
 ```
 
-## Run, check and build
+| Folder | Holds |
+|---|---|
+| [`dashboard/`](dashboard/README.md) | The dashboard |
+| [`website/`](website/README.md) | The website |
+| `shared/` | Theme, fonts, logo, charts, cards and demo data. It never imports from a site |
 
-All commands run at the repository root.
+Browser tests run against a build. Run `npx playwright install chromium` once, build a site, then run `npm run test:e2e -w dashboard` or `-w website`.
 
-| Task | Website | Dashboard |
-|---|---|---|
-| Dev server | `npm run dev -w website` (port 3000) | `npm run dev -w dashboard` (port 3001) |
-| Typecheck | `npm run typecheck -w website` | `npm run typecheck -w dashboard` |
-| Lint | `npm run lint -w website` | `npm run lint -w dashboard` |
-| Unit tests | `npm test -w website` | `npm test -w dashboard` |
-| Browser tests | `npm run test:e2e -w website` (port 4321) | `npm run test:e2e -w dashboard` (port 4322) |
-| Build | `npm run build -w website` | `npm run build -w dashboard` |
-| Output | `website/out/` | `dashboard/out/` |
-
-`npm run check` runs typecheck, lint and unit tests in all three folders. `npm run build` builds both sites. For `shared/` alone, use `-w shared`.
-
-Browser tests run against the build. Run `npx playwright install chromium` once, and build a site before testing it.
-
-A folder declares every package it imports. Each site compiles the shared files itself, so a site also declares what `shared/` imports. Keep one version range per package across the folders.
+Each folder declares every package it imports, including what it uses through `shared/`. Keep one version of a package across the folders.
 
 ## Deploy on Cloudflare
 
-Each site is its own Cloudflare Worker with static assets, connected to this repository under Workers Builds. A push to the production branch builds and deploys it. To deploy by hand, run the build command and then the deploy command in the site's folder.
+Each site is its own Cloudflare Worker, connected to this repository. A push to `main` builds and deploys both.
 
 | Setting | Website | Dashboard |
 |---|---|---|
-| Worker name | `heliolytics-website` | `heliolytics-dashboard` |
-| Production branch | `main` | `main` |
 | Root directory | `website` | `dashboard` |
 | Build command | `npm run build` | `npm run build` |
 | Deploy command | `npx wrangler deploy` | `npx wrangler deploy` |
-| Build watch paths | default (`*`) | default (`*`) |
-| Build variables | none | none |
 
-Cloudflare installs from inside the root directory, and npm then uses the root `package.json` and lockfile. Each folder's `.node-version` sets Node, its `wrangler.jsonc` sets the domain and `public/_headers` sets the response headers.
+There are no build variables. Keep the build watch paths at `*`, because a change in `shared/` affects both sites. The domain is in each folder's `wrangler.jsonc`. If you host your own copy of the dashboard, [tell your server its address](https://github.com/Anshuman115/heliolytics/blob/main/docs/features/self-hosting.md#your-own-dashboard).
 
-Keep the watch paths at the default: a change in `shared/` or in the root lockfile affects both sites.
+## The other repositories
 
-[Apache License 2.0](LICENSE).
+- [heliolytics](https://github.com/Anshuman115/heliolytics): the server
+- [heliolytics-app](https://github.com/Anshuman115/heliolytics-app): the Android app
+
+## License
+
+[Apache 2.0](LICENSE). Heliolytics is an independent project and is not affiliated with Amazfit or Zepp.
