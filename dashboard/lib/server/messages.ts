@@ -8,7 +8,7 @@ export const NOTICES: Record<Notice, string> = {
   ended: 'Your server ended this sign-in. It was revoked, or the password changed. Sign in again.',
   'signed-out': 'Signed out.',
   'revoke-needed':
-    'Signed out here, but your server could not be reached. To cancel this sign-in there too, run ./heliolytics devices, then ./heliolytics revoke ID.',
+    'Signed out here, but your server did not confirm it. To cancel this sign-in there too, run ./heliolytics devices, then ./heliolytics revoke ID.',
 };
 
 const MESSAGES: Record<Exclude<ServerErrorKind, 'limited'>, string> = {

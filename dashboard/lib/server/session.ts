@@ -1,5 +1,6 @@
 /** The one thing this dashboard keeps in the browser: which server, and the sign-in to it. */
 import { useSyncExternalStore } from 'react';
+import { parseUrl } from './address';
 import { STORAGE_KEY } from './entry-script';
 
 export type Session = { url: string; serverId: string; token: string };
@@ -21,7 +22,7 @@ let state: SessionState | null = null;
 function readSaved(): Saved {
   try {
     const { url, serverId, token } = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
-    if (typeof url !== 'string' || !URL.canParse(url)) return NOTHING;
+    if (typeof url !== 'string' || !parseUrl(url)) return NOTHING;
     const signedIn = typeof serverId === 'string' && typeof token === 'string';
     return { url, session: signedIn ? { url, serverId, token } : null };
   } catch {

@@ -29,7 +29,7 @@ export function OverviewPanel() {
           </Loadable>
         </div>
         <div className="flex min-w-0 flex-col gap-3">
-          <Loadable state={load.daily} className="h-36">
+          <Loadable state={combineLoad(load.daily, load.sleep)} className="h-36">
             {selected && <DailyRead day={selected} />}
           </Loadable>
           <DayPickerCard />

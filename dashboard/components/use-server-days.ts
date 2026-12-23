@@ -28,9 +28,9 @@ function ofEndpoint<T>(list: readonly T[], endpoint: number): T[] {
 
 /**
  * The year ending on `latest`. Only the blocks that the 30 days up to `windowEnd`
- * touch are asked for; the load states speak for those.
+ * touch are asked for; the load states speak for those, as they stand for the selected `day`.
  */
-export function useServerDays(anchor: string, latest: string, windowEnd: string) {
+export function useServerDays(anchor: string, latest: string, windowEnd: string, day: string) {
   const client = useQueryClient();
   const read = useRead();
   const blocks = historyBlocks(anchor, latest);
@@ -69,9 +69,17 @@ export function useServerDays(anchor: string, latest: string, windowEnd: string)
     ofEndpoint(reads, endpoint).filter((_, index) => onScreen[index]),
   ) as [Read[], Read[], Read[]];
 
+  // A newest block that ends before the selected day has not answered for it, so the cards wait for its next read.
+  const cards = (endpoint: number, shown: Read[]) => {
+    const newestRead = reads[endpoint * BLOCK_COUNT]!;
+    const answer = answers[endpoint * BLOCK_COUNT];
+    if (!answer || answer.to >= day) return loadState(shown);
+    return loadState(shown.map((read) => (read === newestRead ? { ...read, loadedAt: 0 } : read)));
+  };
+
   return {
     days,
-    load: { daily: loadState(daily), sleep: loadState(sleep), activities: loadState(activities) },
+    load: { daily: cards(0, daily), sleep: cards(1, sleep), activities: cards(2, activities) },
     reads: [...daily, ...sleep, ...activities],
   };
 }

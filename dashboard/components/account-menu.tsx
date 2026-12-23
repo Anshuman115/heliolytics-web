@@ -1,13 +1,18 @@
 import { LogOut, RefreshCw, Server } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
 import { Button } from '@shared/components/ui/button';
+import { istStamp } from '@shared/lib/dates';
+import { formatIst } from '@shared/lib/format';
 
 export function AccountMenu({
   url,
+  lastIngest,
   onRefresh,
   onSignOut,
 }: {
   url: string;
+  /** When the server last received data; the header of a narrow screen has no room for it. */
+  lastIngest: number | null;
   onRefresh: () => void;
   onSignOut: () => void;
 }) {
@@ -30,7 +35,12 @@ export function AccountMenu({
           collisionPadding={12}
           className="z-40 w-64 rounded-xl border border-line bg-card p-1 text-ink"
         >
-          <DropdownMenu.Label className="px-3 py-2 text-label wrap-anywhere text-mut">{url}</DropdownMenu.Label>
+          <DropdownMenu.Label className="px-3 py-2 text-label wrap-anywhere text-mut">
+            <span className="block">{url}</span>
+            <span className="block">
+              {lastIngest === null ? 'Last ingest unknown' : `Last ingest ${formatIst(istStamp(lastIngest))} IST`}
+            </span>
+          </DropdownMenu.Label>
           <DropdownMenu.Separator className="my-1 h-px bg-line" />
           <DropdownMenu.Item onSelect={onRefresh} className={item}>
             <RefreshCw aria-hidden className="size-4" />

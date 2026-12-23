@@ -20,7 +20,7 @@ const MESSAGES = {
   ended: 'Your server ended this sign-in. It was revoked, or the password changed. Sign in again.',
   signedOut: 'Signed out.',
   revoke:
-    'Signed out here, but your server could not be reached. To cancel this sign-in there too, run ./heliolytics devices, then ./heliolytics revoke ID.',
+    'Signed out here, but your server did not confirm it. To cancel this sign-in there too, run ./heliolytics devices, then ./heliolytics revoke ID.',
 };
 
 const urlField = (page: Page) => page.getByLabel('Server URL');
@@ -183,6 +183,12 @@ for (const { name, set, message } of [
     await submit(page);
     await expect(alert(page, message)).toBeVisible();
     await expect(connectButton(page)).toBeVisible();
+    if (message === MESSAGES.unknownVersion) await expect(urlField(page)).toHaveAccessibleDescription('');
+    else {
+      await expect(urlField(page)).toHaveAccessibleDescription(message);
+      await expect(urlField(page)).toHaveAttribute('aria-invalid', 'true');
+      await expect(urlField(page)).toBeFocused();
+    }
     await expect(urlField(page)).toHaveValue(SERVER);
     expect(server.sent(LOGIN)).toEqual([]);
     expect(server.requests.filter((request) => request.body?.includes('correct horse'))).toEqual([]);
@@ -261,6 +267,7 @@ test('a server that stops answering after the version check is reported as unrea
   await openForm(page);
   await submit(page);
   await expect(alert(page, MESSAGES.unreachable)).toBeVisible();
+  await expect(urlField(page)).toHaveAttribute('aria-invalid', 'false');
 });
 
 test('the password does not follow a redirect', async ({ page, server, expectedErrors }) => {
@@ -327,6 +334,24 @@ test('leaving during the sign-in saves nothing and signs the new token out', asy
   await expect.poll(() => server.tokens.size).toBe(0);
   expect(await stored(page)).toEqual({});
   await expect(page).toHaveURL('/');
+});
+
+test('an abandoned sign-in whose sign-out fails says how to cancel it', async ({ page, server, expectedErrors }) => {
+  expectedErrors.push(...REQUEST_ERRORS);
+  server.answer(LOGOUT, refusal(500, 'internal'));
+  const release = server.hold(LOGIN);
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Connect your server' }).click();
+  await hydrated(page);
+  await submit(page);
+  await expect.poll(() => server.sent(LOGIN).length).toBe(1);
+  await page.goBack();
+  const refused = page.waitForResponse(`${SERVER}${LOGOUT}`);
+  release();
+  await refused;
+
+  await page.getByRole('link', { name: 'Connect your server' }).click();
+  await expect(notice(page, MESSAGES.revoke)).toBeVisible();
 });
 
 test('a sign-in the server has ended returns to the form with the reason and the URL', async ({

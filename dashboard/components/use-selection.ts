@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { DashboardData } from '@shared/lib/dashboard/context';
 import {
+  keepInside,
   selectDay,
   selectRange,
   selectTab,
@@ -12,12 +13,17 @@ import {
 
 /** The dashboard's selection over the days from `first` to `latest`, and what moves it. */
 export function useSelection(start: DashboardSelection, first: string, latest: string) {
-  const [selection, setSelection] = useState(start);
-  const actions: DashboardData['actions'] = {
-    setTab: (tab) => setSelection((current) => selectTab(current, tab)),
-    setDay: (day) => setSelection((current) => selectDay(current, day, first, latest)),
-    setRange: (range) => setSelection((current) => selectRange(current, range, first, latest)),
-    stepWindow: (direction) => setSelection((current) => stepWindow(current, direction, first, latest)),
-  };
+  const [stored, setSelection] = useState(start);
+  const selection = keepInside(stored, first, latest);
+  const actions = useMemo((): DashboardData['actions'] => {
+    const move = (to: (current: DashboardSelection) => DashboardSelection) =>
+      setSelection((current) => to(keepInside(current, first, latest)));
+    return {
+      setTab: (tab) => move((current) => selectTab(current, tab)),
+      setDay: (day) => move((current) => selectDay(current, day, first, latest)),
+      setRange: (range) => move((current) => selectRange(current, range, first, latest)),
+      stepWindow: (direction) => move((current) => stepWindow(current, direction, first, latest)),
+    };
+  }, [first, latest]);
   return [selection, actions] as const;
 }

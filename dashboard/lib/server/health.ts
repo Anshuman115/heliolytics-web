@@ -186,10 +186,12 @@ export function healthDays(
 ): HealthDay[] {
   const rows = new Map(daily.flatMap((answer) => answer?.days ?? []).map((row) => [row.dayKey, row]));
   const nights = new Map(sleep.flatMap((answer) => answer?.days ?? []).map((night) => [night.dayKey, night]));
-  const sessions = Map.groupBy(
-    activities.flatMap((answer) => answer?.activities ?? []),
-    (activity) => activity.dayKey,
-  );
+  const sessions = new Map<string, ServerActivity[]>();
+  for (const activity of activities.flatMap((answer) => answer?.activities ?? [])) {
+    const ofDay = sessions.get(activity.dayKey);
+    if (ofDay) ofDay.push(activity);
+    else sessions.set(activity.dayKey, [activity]);
+  }
   return Array.from({ length: HISTORY_DAYS }, (_, index) => {
     const date = addDays(latest, index - (HISTORY_DAYS - 1));
     const day = healthDay(date, rows.get(date), nights.get(date), sessions.get(date) ?? []);
@@ -208,9 +210,10 @@ export function withSamples(
   const day = dayAt(days, date);
   if (!day || (!heartRate && !temperature)) return days;
   const night = day.sleep.main;
-  return days.with(days.indexOf(day), {
+  const sampled = {
     ...day,
     heartRate: heartRate ?? null,
     skinTemperatureSamples: temperature && night ? duringSleep(temperature, night) : null,
-  });
+  };
+  return days.map((other) => (other === day ? sampled : other));
 }

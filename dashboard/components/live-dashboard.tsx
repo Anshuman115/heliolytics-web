@@ -62,7 +62,14 @@ function ConnectedServer({ session }: { session: Session }) {
     dataThrough: data?.dataThrough ? anchorFromDate(new Date(data.dataThrough)) : null,
     streams: data ? Object.values(data.types).filter((time) => time !== null).length : null,
   };
-  const account = <AccountMenu url={session.url} onRefresh={() => void refresh()} onSignOut={() => leave(session)} />;
+  const account = (
+    <AccountMenu
+      url={session.url}
+      lastIngest={facts.lastIngest}
+      onRefresh={() => void refresh()}
+      onSignOut={() => leave(session)}
+    />
+  );
 
   if (data?.hasData) {
     const latest = latestDay(data.dataThrough);

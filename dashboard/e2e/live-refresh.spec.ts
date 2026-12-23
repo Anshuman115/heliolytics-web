@@ -307,3 +307,64 @@ test('at 375 px the banner and the menu fit', async ({ page, server, expectedErr
     expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
   }
 });
+
+test('a new day is loading or failed until the newest period is read again', async ({ page, server, expectedErrors }) => {
+  expectedErrors.push(...REQUEST_ERRORS);
+  await openLoaded(page, server);
+  const grown = '/api/sleep?from=2026-11-23&to=2026-12-23';
+  server.coverage.dataThrough = '2026-12-23T05:00:00Z';
+  server.days.push(day('2026-12-23', scored(90, 'good', 'Push', 42)));
+  server.answer(grown, refusal(500, 'internal'));
+  await refresh(page);
+  await expect(banner(page)).toContainText(PARTLY);
+  await next(page).click();
+  await tab(page, 'Sleep').click();
+  const card = region(page, 'Sleep').getByText('This part could not be loaded.').first();
+  await expect(card).toBeVisible();
+  await expect(page.getByText('No sleep recorded')).toHaveCount(0);
+
+  // A day the old answer covers is shown as before.
+  await dot(page, '22 Dec, readiness 72, good').click();
+  await expect(region(page, 'Main session')).toContainText('23:00 – 06:30');
+  await dot(page, '23 Dec, readiness 90, good').click();
+
+  server.answer(grown);
+  const before = server.requests.length;
+  await region(page, 'Sleep').getByRole('button', { name: 'Try again' }).first().click();
+  await expect(region(page, 'Night unavailable')).toBeVisible();
+  expect(since(server, before)).toEqual([grown]);
+});
+
+test('the daily read waits for the sleep it speaks of', async ({ page, server }) => {
+  const release = server.hold('/api/sleep');
+  await open(page, server);
+  await expect(region(page, 'Readiness')).toContainText('Train');
+  await expect(region(page, 'Daily read')).toHaveCount(0);
+  release();
+  await expect(region(page, 'Daily read')).toContainText('7 h 12 min asleep.');
+});
+
+test('the skin temperature card waits for the daily values it states', async ({ page, server }) => {
+  const release = server.hold(DAILY);
+  await open(page, server);
+  const answered = page.waitForResponse((response) => response.url().includes(TEMPERATURE));
+  await tab(page, 'Vitals').click();
+  await answered;
+  await expect(region(page, 'Vitals')).toContainText('No heart-rate samples');
+  await expect(region(page, 'Vitals')).not.toContainText('skin-temperature samples');
+  release();
+  await expect(region(page, 'Vitals')).toContainText('No overnight skin-temperature samples');
+});
+
+test('on a phone the account menu tells when the server last received data', async ({ page, server }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await openLoaded(page, server);
+  await page.getByRole('button', { name: /^Server / }).click();
+  await expect(page.getByRole('menu')).toContainText('Last ingest 22 Dec, 01:30 IST');
+  await page.keyboard.press('Escape');
+
+  server.coverage.lastIngestAt = null;
+  await refresh(page);
+  await page.getByRole('button', { name: /^Server / }).click();
+  await expect(page.getByRole('menu')).toContainText('Last ingest unknown');
+});

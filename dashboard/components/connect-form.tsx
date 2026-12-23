@@ -5,9 +5,9 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { Button } from '@shared/components/ui/button';
 import { Input } from '@shared/components/ui/input';
 import { parseAddress } from '@/lib/server/address';
-import { checkServer, ServerError, signIn, signOut } from '@/lib/server/api';
+import { checkServer, ServerError, signIn, signOut, type ServerErrorKind } from '@/lib/server/api';
 import { errorMessage, NOTICES } from '@/lib/server/messages';
-import { getSession, saveSession, useSession } from '@/lib/server/session';
+import { getSession, reportRevokeNeeded, saveSession, useSession } from '@/lib/server/session';
 
 type Field = 'url' | 'password';
 type State =
@@ -17,6 +17,8 @@ type State =
   | { status: 'failed'; message: string };
 
 const IDLE: State = { status: 'idle' };
+/** What the address check finds wrong with the address itself. */
+const ADDRESS_FAULTS: ReadonlySet<ServerErrorKind> = new Set(['unreachable', 'not-heliolytics', 'blocked']);
 const inputClass = 'h-12 rounded-lg border-dim bg-bg px-4 text-base md:text-base dark:bg-bg';
 
 /** Server commands in the text are set in the mono font. */
@@ -94,18 +96,24 @@ export function ConnectForm() {
     const attempt = new AbortController();
     run.current = attempt;
     setState({ status: 'running' });
+    let checked = false;
     try {
       await checkServer(url, attempt.signal);
+      checked = true;
       // Not cancellable: the server may already have made the token, which then has to be cancelled.
       const session = await signIn(url, password);
-      if (attempt.signal.aborted) await signOut(session);
+      if (attempt.signal.aborted) await signOut(session).catch(reportRevokeNeeded);
       else saveSession(session);
     } catch (error) {
       if (attempt.signal.aborted) return;
       const failure = error instanceof ServerError ? error : new ServerError('failed');
-      if (failure.kind !== 'wrong-password') return setState({ status: 'failed', message: errorMessage(failure) });
-      passwordRef.current!.value = '';
-      invalid('password', errorMessage(failure));
+      const message = errorMessage(failure);
+      if (failure.kind === 'wrong-password') {
+        passwordRef.current!.value = '';
+        return invalid('password', message);
+      }
+      if (!checked && ADDRESS_FAULTS.has(failure.kind)) return invalid('url', message);
+      setState({ status: 'failed', message });
     } finally {
       run.current = null;
     }

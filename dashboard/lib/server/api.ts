@@ -43,9 +43,14 @@ const LOGIN_ERRORS: Record<string, ServerErrorKind> = {
   server_busy: 'busy',
 };
 
+/** Aborts with `signal` or after the time limit. `AbortSignal.any` would leave out older browsers. */
 function within(signal?: AbortSignal): AbortSignal {
-  const limit = AbortSignal.timeout(TIMEOUT_MS);
-  return signal ? AbortSignal.any([signal, limit]) : limit;
+  const either = new AbortController();
+  const abort = () => either.abort();
+  AbortSignal.timeout(TIMEOUT_MS).addEventListener('abort', abort);
+  signal?.addEventListener('abort', abort, { once: true });
+  if (signal?.aborted) abort();
+  return either.signal;
 }
 
 async function send(url: string, init: RequestInit, signal?: AbortSignal): Promise<Response> {

@@ -1,6 +1,6 @@
 'use client';
 
-import type { ComponentProps, ComponentType } from 'react';
+import { memo, type ComponentProps, type ComponentType } from 'react';
 import { AnimatedBackground } from '@shared/components/motion/animated-background';
 import { TransitionPanel } from '@shared/components/motion/transition-panel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@shared/components/ui/tabs';
@@ -91,8 +91,8 @@ export function DashboardTabContent(props: Omit<ComponentProps<typeof TabsConten
   return <TabsContent value={tab} forceMount {...props} />;
 }
 
-/** The selected view, animated when the tab changes. `vitalsDayPicker` lets a day be picked on Vitals too. */
-export function DashboardPanels({ vitalsDayPicker }: { vitalsDayPicker?: boolean }) {
+/** The selected view, animated when the tab changes. `vitalsDayPicker` lets a day be picked on Vitals too. Drawn again only with the data. */
+export const DashboardPanels = memo(function DashboardPanels({ vitalsDayPicker }: { vitalsDayPicker?: boolean }) {
   const { tab } = useDashboard().selection;
   const reduced = usePrefersReducedMotion();
 
@@ -107,4 +107,4 @@ export function DashboardPanels({ vitalsDayPicker }: { vitalsDayPicker?: boolean
       ))}
     </TransitionPanel>
   );
-}
+});

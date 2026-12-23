@@ -11,6 +11,7 @@ import { FailureBanner } from './failure-banner';
 import { useSelection } from './use-selection';
 import { useServerDays } from './use-server-days';
 import { useServerVitals } from './use-server-vitals';
+import { useSteadyLoad } from './use-steady-load';
 
 const READY: LoadState = { status: 'ready' };
 
@@ -33,24 +34,28 @@ export function LiveData({
     addDays(latest, 1 - HISTORY_DAYS),
     latest,
   );
-  const { days, load, reads } = useServerDays(anchor, latest, selection.windowEnd);
+  const { days, load, reads } = useServerDays(anchor, latest, selection.windowEnd, selection.day);
   const onVitals = selection.tab === 'vitals';
   const { heartRate, temperature } = useServerVitals(selection.day, onVitals);
   const shown = useMemo(
     () => withSamples(days, selection.day, heartRate.samples, temperature.samples),
     [days, selection.day, heartRate.samples, temperature.samples],
   );
-  const groups = {
+  const groups = useSteadyLoad({
     ...load,
     heartRate: loadState([heartRate.read]),
     // Which samples belong to the night is told by the sleep group.
     skinTemperature: combineLoad(load.sleep, loadState([temperature.read])),
     sync: READY,
-  };
+  });
+  const value = useMemo(
+    () => ({ days: shown, selection, actions, numberStyle: 'plain' as const, load: groups }),
+    [shown, selection, actions, groups],
+  );
   const onScreen = [coverage, ...reads, ...(onVitals ? [heartRate.read, temperature.read] : [])];
 
   return (
-    <DashboardProvider value={{ days: shown, selection, actions, numberStyle: 'plain', load: groups }} sync={facts}>
+    <DashboardProvider value={value} sync={facts}>
       <DashboardView account={account} banner={<FailureBanner reads={onScreen} />} />
     </DashboardProvider>
   );

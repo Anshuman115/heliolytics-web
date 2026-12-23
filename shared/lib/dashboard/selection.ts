@@ -61,6 +61,14 @@ export function selectDay(
   return change(selection, { day: next });
 }
 
+/** Keeps the selection on days of the data: a full history loses its first day when a new one arrives. */
+export function keepInside(selection: DashboardSelection, first: string, latest: string): DashboardSelection {
+  return change(selection, {
+    day: clampDay(selection.day, first, latest),
+    windowEnd: clampDay(selection.windowEnd, minWindowEnd(first, latest, selection.range), latest),
+  });
+}
+
 /** Change the range. The window end is kept, raised if the longer window would start before the first day. */
 export function selectRange(
   selection: DashboardSelection,
