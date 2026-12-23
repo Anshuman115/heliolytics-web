@@ -32,9 +32,7 @@ export function OverviewPanel() {
           <Loadable state={load.daily} className="h-36">
             {selected && <DailyRead day={selected} />}
           </Loadable>
-          <Loadable state={load.daily} className="h-80">
-            <DayPickerCard />
-          </Loadable>
+          <DayPickerCard />
           <Loadable state={load.daily} className="h-72">
             {selected && (
               <StatGrid

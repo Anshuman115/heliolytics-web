@@ -5,7 +5,8 @@ import { format } from 'date-fns';
 import { MiniCalendar, MiniCalendarDay, MiniCalendarDays, MiniCalendarNavigation } from '@shared/components/charts/mini-calendar';
 import { Dot, type DotKind } from '@shared/components/dots/dot';
 import { ThirtyDots, type ThirtyDotsDay } from '@shared/components/dots/thirty-dots';
-import { useDashboard } from '@shared/lib/dashboard/context';
+import { Button } from '@shared/components/ui/button';
+import { useDashboard, type LoadState } from '@shared/lib/dashboard/context';
 import { dayAt, windowDays } from '@shared/lib/dashboard/days';
 import { DOT_COUNT, minWindowEnd } from '@shared/lib/dashboard/selection';
 import { addDays, dayToLocalDate, localDateToDay } from '@shared/lib/dates';
@@ -21,27 +22,28 @@ function dotKindFor(day: HealthDay | undefined): DotKind {
   return day.readiness.band ?? 'empty';
 }
 
-function statusLabel(day: HealthDay | undefined): string {
+function statusLabel(day: HealthDay | undefined, daily: LoadState): string {
   if (!day) return 'before the history starts';
+  if (day.unloaded) return daily.status === 'loading' ? 'loading' : 'not loaded';
   return READINESS_STATUS[day.readiness.status].spoken(day.readiness);
 }
 
 /** `14 Dec, readiness 68, good`: the dot grid's label. */
-function dayLabel(date: string, day: HealthDay | undefined): string {
-  return `${formatDayShort(date)}, ${statusLabel(day)}`;
+function dayLabel(date: string, day: HealthDay | undefined, daily: LoadState): string {
+  return `${formatDayShort(date)}, ${statusLabel(day, daily)}`;
 }
 
 /**
  * `Dec 14, readiness 68, good`: the mini calendar's button says the month and
  * day on two lines, so its accessible name starts with the same words.
  */
-function calendarLabel(date: Date, day: HealthDay | undefined): string {
-  return `${format(date, 'MMM d')}, ${statusLabel(day)}`;
+function calendarLabel(date: Date, day: HealthDay | undefined, daily: LoadState): string {
+  return `${format(date, 'MMM d')}, ${statusLabel(day, daily)}`;
 }
 
 /** The 30-dot day picker with the window stepper (previous/next by the range length, a 7-day strip). */
 export function DayPickerCard() {
-  const { days, selection, actions } = useDashboard();
+  const { days, selection, actions, load } = useDashboard();
   const { day, range, windowEnd } = selection;
   const first = days[0]?.date ?? day;
   const latest = days.at(-1)?.date ?? day;
@@ -52,7 +54,7 @@ export function DayPickerCard() {
     return {
       date,
       kind: date === day ? 'today' : dotKindFor(entry),
-      label: dayLabel(date, entry),
+      label: dayLabel(date, entry, load.daily),
       selected: date === day,
       disabled: !entry,
     };
@@ -74,6 +76,15 @@ export function DayPickerCard() {
       </div>
 
       <ThirtyDots days={dots} label="Last 30 days of readiness, pick a day" onSelect={(date) => actions.setDay(date)} />
+
+      {load.daily.status === 'failed' && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-mut">These days could not be loaded.</p>
+          <Button type="button" variant="outline" size="sm" onClick={load.daily.retry}>
+            Try again
+          </Button>
+        </div>
+      )}
 
       <div className="flex flex-col gap-2 border-t border-line pt-4">
         <div className="flex items-center justify-between gap-3">
@@ -108,7 +119,7 @@ export function DayPickerCard() {
                 <MiniCalendarDay
                   key={key}
                   date={date}
-                  aria-label={`Select ${calendarLabel(date, entry)}`}
+                  aria-label={`Select ${calendarLabel(date, entry, load.daily)}`}
                   marker={<Dot kind={selected ? 'today' : dotKindFor(entry)} size={8} className="mt-1.5" />}
                 />
               );

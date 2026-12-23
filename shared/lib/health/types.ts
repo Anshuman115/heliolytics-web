@@ -93,6 +93,8 @@ export type HealthDay = {
   date: string;
   /** The source has a record for this day. */
   recorded: boolean;
+  /** The source has not delivered this day: it is still loading, or could not be loaded. */
+  unloaded?: boolean;
   readiness: Readiness;
   steps: number | null;
   stress: number | null;

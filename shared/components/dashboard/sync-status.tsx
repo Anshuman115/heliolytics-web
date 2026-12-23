@@ -46,7 +46,7 @@ export function SyncLine({ load, syncing, lastIngest, dataThrough, streams, comp
         </p>
       ) : (
         <p className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-sm text-mut" aria-label="Sync status">
-          <span className="flex items-center gap-2 font-medium text-ink">
+          <span className={cn('flex items-center gap-2 font-medium', syncing || known ? 'text-ink' : 'text-mut')}>
             {dot}
             {syncing ? 'Syncing' : known ? 'Data available' : 'Last ingest unknown'}
           </span>

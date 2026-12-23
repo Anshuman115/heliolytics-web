@@ -29,6 +29,7 @@ const connectButton = (page: Page) => page.getByRole('button', { name: 'Connect'
 const alert = (page: Page, text: string) => page.getByRole('alert').filter({ hasText: text });
 const notice = (page: Page, text: string) => page.getByRole('status').filter({ hasText: text });
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name, exact: true });
+const dashboard = (page: Page) => page.getByRole('tablist', { name: 'Dashboard views' });
 const account = (page: Page, host = HOST) => page.getByRole('button', { name: `Server ${host}`, exact: true });
 const stored = (page: Page) => page.evaluate(() => Object.fromEntries(Object.entries(localStorage)));
 
@@ -77,15 +78,16 @@ test('a correct URL and password open the dashboard, and reopening goes straight
   await submit(page, `  ${SERVER}/some/path/  `);
   await expect(page).toHaveURL('/dashboard/');
   await expect(page).toHaveTitle('Your data · Heliolytics dashboard');
-  await expect(heading(page, `Connected to ${HOST}`)).toBeVisible();
-  await expect(page.getByText('Your data appears here in the next step.')).toBeVisible();
+  await expect(dashboard(page)).toBeVisible();
+  await expect(account(page)).toBeVisible();
   const status = page.getByRole('banner').getByLabel('Sync status');
   await expect(status).toContainText('Data available');
   await expect(status).toContainText('Last ingest 22 Dec, 01:30 IST');
   await expect(status).toContainText('Data through 22 Dec');
   await expect(status).toContainText('2 data streams');
 
-  expect(server.requests.map((request) => request.path)).toEqual(['/version', LOGIN, COVERAGE]);
+  await expect.poll(() => server.requests.length).toBe(6);
+  expect(server.requests.slice(0, 3).map((request) => request.path)).toEqual(['/version', LOGIN, COVERAGE]);
   const body = JSON.parse(server.sent(LOGIN)[0]!.body!);
   expect(body).toEqual({ password: 'correct horse', deviceName: expect.stringMatching(/^Chrome on \w+$/), client: 'dashboard' });
   expect(server.sent(COVERAGE)[0]!.headers.authorization).toBe('Bearer token-1');
@@ -102,7 +104,7 @@ test('a correct URL and password open the dashboard, and reopening goes straight
   for (const route of ['/', '/connect/']) {
     await reopened.goto(route);
     await expect(reopened).toHaveURL('/dashboard/');
-    await expect(heading(reopened, `Connected to ${HOST}`)).toBeVisible();
+    await expect(dashboard(reopened)).toBeVisible();
   }
   expect(server.sent(LOGIN)).toHaveLength(1);
 });
@@ -129,7 +131,7 @@ test('client navigation from the demo to the form lands on the dashboard when si
   await page.goto('/demo/');
   await page.getByRole('link', { name: 'Connect your server' }).click();
   await expect(page).toHaveURL('/dashboard/');
-  await expect(heading(page, `Connected to ${HOST}`)).toBeVisible();
+  await expect(dashboard(page)).toBeVisible();
 });
 
 for (const { name, typed, message } of [
@@ -359,7 +361,7 @@ test('a sign-in that ends while the dashboard is open returns to the form', asyn
 
 test('sign out cancels the token on the server and keeps only the URL', async ({ page, server }) => {
   await connect(page);
-  await expect(heading(page, `Connected to ${HOST}`)).toBeVisible();
+  await expect(dashboard(page)).toBeVisible();
   const answered = page.waitForResponse(`${SERVER}${LOGOUT}`);
   await signOut(page);
   await answered;
@@ -390,7 +392,7 @@ for (const { name, broken, message } of [
   test(`sign out still removes the sign-in here when ${name}`, async ({ page, server, expectedErrors }) => {
     expectedErrors.push(...REQUEST_ERRORS);
     await connect(page);
-    await expect(heading(page, `Connected to ${HOST}`)).toBeVisible();
+    await expect(dashboard(page)).toBeVisible();
     broken(server);
     const settled = Promise.race([
       page.waitForEvent('requestfailed', (request) => request.url().endsWith(LOGOUT)),
@@ -408,7 +410,7 @@ test('signing in and out in one tab does the same in the other', async ({ page, 
   await openForm(other);
   await connect(page);
   await expect(other).toHaveURL('/dashboard/');
-  await expect(heading(other, `Connected to ${HOST}`)).toBeVisible();
+  await expect(dashboard(other)).toBeVisible();
 
   await signOut(page);
   await expect(other).toHaveURL('/connect/');
@@ -424,7 +426,7 @@ test('a new server says to sync from the app and can be checked again', async ({
 
   server.coverage.hasData = true;
   await page.getByRole('button', { name: 'Check again' }).click();
-  await expect(heading(page, `Connected to ${HOST}`)).toBeVisible();
+  await expect(dashboard(page)).toBeVisible();
 });
 
 for (const width of [1440, 375]) {
@@ -436,7 +438,8 @@ for (const width of [1440, 375]) {
     const main = page.getByRole('main');
     const header = page.getByRole('banner');
     await expect(main.getByRole('alert')).toHaveText('Your server cannot be reached. You are still signed in.');
-    await expect(header.getByText('This part could not be loaded.').filter({ visible: true })).toBeVisible();
+    await expect(header.getByText('Last ingest unknown').filter({ visible: true })).toBeVisible();
+    await expect(header.getByRole('button', { name: 'Try again' })).toHaveCount(0);
     expect(Object.values(await stored(page))[0]).toContain('token-1');
 
     server.bringUp();
@@ -446,10 +449,10 @@ for (const width of [1440, 375]) {
 
     server.answer(COVERAGE);
     const release = server.hold(COVERAGE);
-    await header.getByRole('button', { name: 'Try again' }).click();
+    await main.getByRole('button', { name: 'Try again' }).click();
     await expect(header.locator('[aria-busy="true"]').filter({ visible: true })).toHaveCount(1);
     release();
-    await expect(heading(page, `Connected to ${HOST}`)).toBeVisible();
+    await expect(dashboard(page)).toBeVisible();
     await expect(header.getByText('Data through 22 Dec').filter({ visible: true })).toBeVisible();
   });
 }
@@ -460,7 +463,7 @@ test('at 375 px a long host name makes nothing scroll sideways', async ({ page, 
   await page.setViewportSize({ width: 375, height: 800 });
   const host = `a-home-server-with-a-really-long-name-in-the-hallway-cupboard.${HOST}`;
   await connect(page, `https://${host}`);
-  await expect(heading(page, `Connected to ${host}`)).toBeVisible();
+  await expect(dashboard(page)).toBeVisible();
   expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
 
   await account(page, host).click();
@@ -479,7 +482,7 @@ test('at 375 px a long host name makes nothing scroll sideways', async ({ page, 
 
 test('the keyboard alone opens the account menu and signs out', async ({ page }) => {
   await connect(page);
-  await expect(heading(page, `Connected to ${HOST}`)).toBeVisible();
+  await expect(dashboard(page)).toBeVisible();
   await page.keyboard.press('Tab');
   await expectVisibleFocus(account(page));
   await page.keyboard.press('Enter');
@@ -520,7 +523,7 @@ test('when the browser cannot save, the sign-in lasts until reload', async ({ pa
     };
   });
   await connect(page);
-  await expect(heading(page, `Connected to ${HOST}`)).toBeVisible();
+  await expect(dashboard(page)).toBeVisible();
   await page.reload();
   await expect(page).toHaveURL('/');
 });

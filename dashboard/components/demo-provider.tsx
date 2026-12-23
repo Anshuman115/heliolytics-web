@@ -1,15 +1,10 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { DashboardProvider, type DashboardData, type LoadState, type SyncFacts } from '@shared/lib/dashboard/context';
-import {
-  selectDay,
-  selectRange,
-  selectTab,
-  stepWindow,
-  type DashboardSelection,
-} from '@shared/lib/dashboard/selection';
+import type { DashboardSelection } from '@shared/lib/dashboard/selection';
 import { COVERAGE, DAYS, FIRST_DAY, LATEST_DAY, LATEST_SCORED_DAY } from '@/lib/demo';
+import { useSelection } from './use-selection';
 
 const READY: LoadState = { status: 'ready' };
 
@@ -34,13 +29,7 @@ const START: DashboardSelection = { tab: 'overview', day: LATEST_SCORED_DAY, ran
 
 /** Feeds the shared cards from the sample data. */
 export function DemoProvider({ children }: { children: ReactNode }) {
-  const [selection, setSelection] = useState(START);
-  const actions: DashboardData['actions'] = {
-    setTab: (tab) => setSelection((current) => selectTab(current, tab)),
-    setDay: (day) => setSelection((current) => selectDay(current, day, FIRST_DAY, LATEST_DAY)),
-    setRange: (range) => setSelection((current) => selectRange(current, range, FIRST_DAY, LATEST_DAY)),
-    stepWindow: (direction) => setSelection((current) => stepWindow(current, direction, FIRST_DAY, LATEST_DAY)),
-  };
+  const [selection, actions] = useSelection(START, FIRST_DAY, LATEST_DAY);
 
   return (
     <DashboardProvider value={{ days: DAYS, selection, actions, numberStyle: 'plain', load: LOAD }} sync={SYNC}>

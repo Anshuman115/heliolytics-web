@@ -5,12 +5,14 @@ import type { ReactNode } from 'react';
 import { Loadable } from '@shared/components/dashboard/loadable';
 import { SyncLine } from '@shared/components/dashboard/sync-status';
 import { Button } from '@shared/components/ui/button';
-import type { LoadState } from '@shared/lib/dashboard/context';
+import type { LoadState, SyncFacts } from '@shared/lib/dashboard/context';
 import { anchorFromDate } from '@shared/lib/dates';
 import { readServer, ServerError, signOut, type Coverage } from '@/lib/server/api';
+import { latestDay } from '@/lib/server/health';
 import { forgetSession, reportRevokeNeeded, type Session } from '@/lib/server/session';
 import { AccountMenu } from './account-menu';
 import { DashboardHeader } from './dashboard-header';
+import { LiveData } from './live-data';
 import { LiveProvider } from './live-provider';
 import { useRequiredSession } from './session-guard';
 
@@ -36,25 +38,25 @@ function ConnectedServer({ session }: { session: Session }) {
     queryKey: ['coverage'],
     queryFn: ({ signal }) => readServer<Coverage>(session, '/api/metrics/coverage', signal),
   });
-  const load: LoadState = error
-    ? { status: 'failed', retry: () => void refetch() }
-    : { status: data ? 'ready' : 'loading' };
-  const facts = {
+  // A failure is explained by the page, and older facts stay; the header never repeats it.
+  const load: LoadState = { status: data || error ? 'ready' : 'loading' };
+  const facts: SyncFacts = {
     syncing: false,
     lastIngest: data?.lastIngestAt ? Date.parse(data.lastIngestAt) : null,
     dataThrough: data?.dataThrough ? anchorFromDate(new Date(data.dataThrough)) : null,
     streams: data ? Object.values(data.types).filter((time) => time !== null).length : null,
   };
-  const { host } = new URL(session.url);
+  const account = <AccountMenu url={session.url} onSignOut={() => leave(session)} />;
+
+  if (data?.hasData) {
+    return <LiveData session={session} latest={latestDay(data.dataThrough)} facts={facts} account={account} />;
+  }
 
   return (
     <div className="min-h-svh text-ink">
-      <DashboardHeader
-        status={(compact) => <SyncLine load={load} {...facts} compact={compact} />}
-        account={<AccountMenu url={session.url} onSignOut={() => leave(session)} />}
-      />
+      <DashboardHeader status={(compact) => <SyncLine load={load} {...facts} compact={compact} />} account={account} />
       <main className="mx-auto flex w-full max-w-content flex-col items-center gap-4 px-3 py-16 text-center md:px-5">
-        {error ? (
+        {error && !data ? (
           <>
             <h1 className="sr-only">Heliolytics dashboard</h1>
             <p role="alert" className="text-body-lg">
@@ -73,8 +75,6 @@ function ConnectedServer({ session }: { session: Session }) {
               {null}
             </Loadable>
           </>
-        ) : data.hasData ? (
-          <Notice title={`Connected to ${host}`}>Your data appears here in the next step.</Notice>
         ) : (
           <>
             <Notice title="No data yet">Open the Heliolytics app and sync your strap. Your data then appears here.</Notice>

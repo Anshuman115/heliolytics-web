@@ -1,6 +1,6 @@
 'use client';
 
-import { useDashboard } from '@shared/lib/dashboard/context';
+import { combineLoad, useDashboard } from '@shared/lib/dashboard/context';
 import { dayAt, rangeDays } from '@shared/lib/dashboard/days';
 import { formatDayShort } from '@shared/lib/format';
 import type { SleepSession } from '@shared/lib/health/types';
@@ -54,7 +54,8 @@ export function SleepPanel() {
     <section aria-label="Sleep" className="flex flex-col gap-3">
       <div className="grid gap-3 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="flex min-w-0 flex-col gap-3">
-          <Loadable state={load.sleep} className="h-96">
+          {/* Time in bed and efficiency come with the daily group. */}
+          <Loadable state={combineLoad(load.daily, load.sleep)} className="h-96">
             {selected &&
               (main ? (
                 <SleepNight session={main} date={selected.date} />
@@ -74,9 +75,7 @@ export function SleepPanel() {
           </Loadable>
         </div>
         <div className="flex min-w-0 flex-col gap-3">
-          <Loadable state={load.daily} className="h-80">
-            <DayPickerCard />
-          </Loadable>
+          <DayPickerCard />
           {selected && (main || selected.sleep.naps.length > 0) && (
             <Loadable state={load.sleep}>
               <SleepNaps naps={selected.sleep.naps} />

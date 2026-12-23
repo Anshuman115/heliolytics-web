@@ -1,11 +1,12 @@
 /** An owner's server, faked at the network: the rules of the real one, with switches for its failures. */
 import type { Route } from '@playwright/test';
+import type { ActivityJson, DayJson, NightJson } from './fake-data';
 import { FAKE_HOST, test as base } from './fixtures';
 
 export const SERVER = `https://${FAKE_HOST}`;
 const URLS = new RegExp(`^https://([a-z0-9-]+\\.)*${FAKE_HOST.replaceAll('.', '\\.')}/`);
 
-export type Recorded = { method: string; path: string; headers: Record<string, string>; body: string | null };
+export type Recorded = { method: string; path: string; query: string; headers: Record<string, string>; body: string | null };
 export type Answer = { status?: number; json?: unknown; body?: string; contentType?: string; headers?: Record<string, string> };
 
 /** An error response as the server writes it. */
@@ -27,13 +28,19 @@ export class FakeServer {
     types: { '0x01': '2026-12-21T19:00:00Z', '0x02': '2026-12-20T19:00:00Z', '0x03': null } as Record<string, string | null>,
     cursors: {},
   };
+  days: DayJson[] = [];
+  nights: NightJson[] = [];
+  activities: ActivityJson[] = [];
 
   private issued = 0;
   private readonly answers = new Map<string, Answer>();
   private readonly gates = new Map<string, Promise<void>>();
   private readonly dead = new Set<string>();
 
-  /** Answers a path with something else than the real rules; without `answer`, the rules again. */
+  /**
+   * Answers a path with something else than the real rules; without `answer`, the rules again.
+   * Here and in `hold`, a path with its query means that one read only.
+   */
   answer(path: string, answer?: Answer) {
     if (answer) this.answers.set(path, answer);
     else this.answers.delete(path);
@@ -70,13 +77,16 @@ export class FakeServer {
 
   async handle(route: Route) {
     const request = route.request();
-    const { pathname } = new URL(request.url());
+    const { pathname, search, searchParams } = new URL(request.url());
     const headers = await request.allHeaders();
     const body = request.postData();
-    this.requests.push({ method: request.method(), path: pathname, headers, body });
-    await this.gates.get(pathname);
+    this.requests.push({ method: request.method(), path: pathname, query: search, headers, body });
+    await (this.gates.get(pathname + search) ?? this.gates.get(pathname));
     if (this.dead.has('*') || this.dead.has(pathname)) return route.abort();
-    const answer = this.answers.get(pathname) ?? this.rules(pathname, headers.authorization, body);
+    const answer =
+      this.answers.get(pathname + search) ??
+      this.answers.get(pathname) ??
+      this.rules(pathname, searchParams, headers.authorization, body);
     // Playwright answers preflights itself, and adds an allow-origin header when a response has none.
     await route.fulfill({
       ...answer,
@@ -84,7 +94,7 @@ export class FakeServer {
     });
   }
 
-  private rules(path: string, authorization: string | undefined, body: string | null): Answer {
+  private rules(path: string, query: URLSearchParams, authorization: string | undefined, body: string | null): Answer {
     if (path === '/version') {
       return { json: { product: 'heliolytics', version: '1.1.0', apiVersion: 1, commit: null, builtAt: null } };
     }
@@ -95,7 +105,22 @@ export class FakeServer {
       this.tokens.delete(token);
       return { status: 204 };
     }
-    return path === '/api/metrics/coverage' ? { json: this.coverage } : refusal(404, 'not_found');
+    if (path === '/api/metrics/coverage') return { json: this.coverage };
+
+    const from = query.get('from') ?? '';
+    const to = query.get('to') ?? '';
+    const within = <T extends { dayKey: string }>(rows: T[]) =>
+      rows.filter((row) => row.dayKey >= from && row.dayKey <= to).sort((a, b) => a.dayKey.localeCompare(b.dayKey));
+    const lists: Record<string, () => unknown> = {
+      '/api/daily-metrics': () => ({ days: within(this.days) }),
+      '/api/sleep': () => ({ days: within(this.nights) }),
+      '/api/activities': () => ({ activities: within(this.activities) }),
+    };
+    if (!lists[path]) return refusal(404, 'not_found');
+    if (!from || !to) return refusal(400, 'invalid_date');
+    if (from > to) return refusal(400, 'invalid_range');
+    if ((Date.parse(to) - Date.parse(from)) / 86_400_000 >= 366) return refusal(400, 'range_too_large');
+    return { json: lists[path]() };
   }
 
   private login(body: Record<string, string>): Answer {
