@@ -40,7 +40,7 @@ A folder declares every package it imports. Each site compiles the shared files 
 
 Each site is its own Cloudflare Worker with static assets, connected to this repository under Workers Builds. A push to the production branch builds and deploys it. To deploy by hand, run the build command and then the deploy command in the site's folder.
 
-| Setting | Website (exists) | Dashboard (to create) |
+| Setting | Website | Dashboard |
 |---|---|---|
 | Worker name | `heliolytics-website` | `heliolytics-dashboard` |
 | Production branch | `main` | `main` |
@@ -50,7 +50,7 @@ Each site is its own Cloudflare Worker with static assets, connected to this rep
 | Build watch paths | default (`*`) | default (`*`) |
 | Build variables | none | none |
 
-The website settings do not change. Cloudflare installs from inside the root directory, and npm then uses the root `package.json` and lockfile. Each folder's `.node-version` sets Node, its `wrangler.jsonc` sets the domain and `public/_headers` sets the response headers.
+Cloudflare installs from inside the root directory, and npm then uses the root `package.json` and lockfile. Each folder's `.node-version` sets Node, its `wrangler.jsonc` sets the domain and `public/_headers` sets the response headers.
 
 Keep the watch paths at the default: a change in `shared/` or in the root lockfile affects both sites.
 
