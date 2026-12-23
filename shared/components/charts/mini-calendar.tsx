@@ -221,7 +221,7 @@ export const MiniCalendarDay = ({
     >
       <span className="font-medium text-[10px] text-muted-foreground">
         {month}
-      </span>
+      </span>{" "}
       <span className="font-semibold text-sm">{day}</span>
       {marker}
     </Button>

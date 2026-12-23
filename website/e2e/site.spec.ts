@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { EXTERNAL, FOOTER_LINKS, GUIDE_STEPS, HOME_SECTIONS, NAV_CTA, NAV_LINKS } from '../lib/links';
+import { EXTERNAL, FOOTER_LINKS, GUIDE_STEPS, HOME_SECTIONS, NAV_CTA, NAV_DASHBOARD, NAV_LINKS } from '../lib/links';
 
 // next/link adds the trailing slash that `trailingSlash: true` exports.
 const internal = (href: string) => href.replace(/^(\/[^/#]+)(#|$)/, '$1/$2');
 
-const externalUrls = new Set<string>(Object.values(EXTERNAL));
+// `HTMLAnchorElement.href` adds the slash to a bare origin.
+const externalUrls = new Set(Object.values(EXTERNAL).map((url) => new URL(url).href));
 
 test('external hrefs equal the verified link table and open safely', async ({ page }) => {
   await page.goto('/');
@@ -121,6 +122,36 @@ test('mobile menu opens in a sheet', async ({ page }) => {
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('link', { name: 'Self-hosting' })).toHaveAttribute('href', internal('/self-hosting'));
   await expect(dialog.getByRole('link', { name: NAV_CTA.label })).toHaveAttribute('href', internal(NAV_CTA.href));
+});
+
+for (const width of [375, 768, 1024, 1440]) {
+  test(`header offers the dashboard without wrapping at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const header = page.getByRole('banner');
+    const dashboard = header.getByRole('link', { name: NAV_DASHBOARD.label });
+    const download = header.getByRole('link', { name: NAV_CTA.label });
+    if (width < 768) {
+      await expect(dashboard).toBeHidden();
+      return;
+    }
+    await expect(dashboard).toHaveAttribute('href', NAV_DASHBOARD.href);
+    const [left, right] = [(await dashboard.boundingBox())!, (await download.boundingBox())!];
+    expect(left.y).toBe(right.y);
+    expect(left.x + left.width).toBeLessThanOrEqual(right.x);
+    expect(await header.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  });
+}
+
+test('the phone menu offers the dashboard under the download button', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  const dialog = page.getByRole('dialog');
+  const dashboard = dialog.getByRole('link', { name: NAV_DASHBOARD.label });
+  await expect(dashboard).toHaveAttribute('href', NAV_DASHBOARD.href);
+  const download = (await dialog.getByRole('link', { name: NAV_CTA.label }).boundingBox())!;
+  expect((await dashboard.boundingBox())!.y).toBeGreaterThanOrEqual(download.y + download.height);
 });
 
 test('guide has every step anchor', async ({ page }) => {

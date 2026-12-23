@@ -26,8 +26,8 @@ export const OWNERSHIP_BENEFITS: readonly OwnershipBenefit[] = [
   },
   {
     id: 'dashboard',
-    title: 'A web dashboard, coming next',
-    body: 'The dashboard on this page reads the same history in a browser. It joins the install in a later version.',
+    title: 'A web dashboard',
+    body: 'Connect your server in any browser and read the same history on a larger screen.',
     icon: LayoutDashboard,
   },
   {

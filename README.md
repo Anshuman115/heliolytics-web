@@ -5,7 +5,7 @@ The web front ends of Heliolytics. Both sites build to static files.
 | Folder | What it is |
 |---|---|
 | `website/` | Public product website, `heliolytics.anshuman115.in`. See [website/README.md](website/README.md). |
-| `dashboard/` | Browser dashboard, `dashboard-heliolytics.anshuman115.in`. Routes: `/` (first screen), `/connect/` (server form; connecting is not available yet), `/demo/` (sample data). |
+| `dashboard/` | Browser dashboard, `dashboard-heliolytics.anshuman115.in`. Routes: `/` (first screen), `/connect/` (server form), `/dashboard/` (the owner's data), `/demo/` (sample data). See [dashboard/README.md](dashboard/README.md). |
 | `shared/` | Code both sites use: theme tokens, base styles, fonts, the logo, the dashboard cards with their charts and UI parts, the health day types the cards take, and the demo data. The demo store lives in `website/`. Imported as `@shared/*`; files in it never import from a site. |
 
 ## Setup
@@ -38,9 +38,9 @@ A folder declares every package it imports. Each site compiles the shared files 
 
 ## Deploy on Cloudflare
 
-Each site is its own Cloudflare Worker with static assets, connected to this repository under Workers Builds.
+Each site is its own Cloudflare Worker with static assets, connected to this repository under Workers Builds. A push to the production branch builds and deploys it. To deploy by hand, run the build command and then the deploy command in the site's folder.
 
-| Setting | Website (exists) | Dashboard (to create) |
+| Setting | Website | Dashboard |
 |---|---|---|
 | Worker name | `heliolytics-website` | `heliolytics-dashboard` |
 | Production branch | `main` | `main` |
@@ -50,7 +50,7 @@ Each site is its own Cloudflare Worker with static assets, connected to this rep
 | Build watch paths | default (`*`) | default (`*`) |
 | Build variables | none | none |
 
-The website settings do not change. Cloudflare installs from inside the root directory, and npm then uses the root `package.json` and lockfile. Each folder's `.node-version` sets Node, its `wrangler.jsonc` sets the domain and `public/_headers` sets the response headers.
+Cloudflare installs from inside the root directory, and npm then uses the root `package.json` and lockfile. Each folder's `.node-version` sets Node, its `wrangler.jsonc` sets the domain and `public/_headers` sets the response headers.
 
 Keep the watch paths at the default: a change in `shared/` or in the root lockfile affects both sites.
 

@@ -77,6 +77,12 @@ export function latestDay(dataThrough: string | null, now = new Date()): string 
   return through < today ? through : today;
 }
 
+/** To one decimal, as the day's own HRV and resting heart rate come, so that both round to the same whole number. */
+function contributorValue({ name, value }: Contributor): number | null {
+  const measured = name === 'hrv' || name === 'sleeping_hr';
+  return measured && value !== null ? Math.round(value * 10) / 10 : value;
+}
+
 function readinessOf(row: DailyRow | undefined): Readiness {
   const scoring = row?.readinessComponents;
   const known = scoring?.components.filter((component) => CONTRIBUTOR_NAMES.includes(component.name)) ?? [];
@@ -86,14 +92,10 @@ function readinessOf(row: DailyRow | undefined): Readiness {
     band: row?.readinessBand ?? null,
     verdict: row?.verdict ?? null,
     baselineNights: scoring?.baselineNights ?? null,
-    contributors: known.map(({ name, value, delta, weight, points, effect }) => ({
-      name,
-      value,
-      delta,
-      weight,
-      points,
-      effect,
-    })),
+    contributors: known.map((component) => {
+      const { name, delta, weight, points, effect } = component;
+      return { name, value: contributorValue(component), delta, weight, points, effect };
+    }),
   };
 }
 

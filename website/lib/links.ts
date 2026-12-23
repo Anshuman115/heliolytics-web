@@ -6,6 +6,8 @@ export const EXTERNAL = {
   appDownload: 'https://github.com/Anshuman115/heliolytics-app/releases/latest/download/heliolytics.apk',
   appReleases: 'https://github.com/Anshuman115/heliolytics-app/releases',
   siteOrigin: 'https://heliolytics.anshuman115.in',
+  dashboard: 'https://dashboard-heliolytics.anshuman115.in',
+  ownDashboardDoc: 'https://github.com/Anshuman115/heliolytics/blob/main/docs/features/self-hosting.md#your-own-dashboard',
 } as const;
 
 /** Homepage section ids, in page order. */
@@ -20,6 +22,7 @@ export const GUIDE_STEPS = [
   { id: 'android-app', title: 'Install the app' },
   { id: 'connect-the-app', title: 'Connect the app' },
   { id: 'first-sync', title: 'First sync' },
+  { id: 'connect-the-dashboard', title: 'Connect the dashboard' },
 ] as const;
 export type GuideStepId = (typeof GUIDE_STEPS)[number]['id'];
 
@@ -45,6 +48,8 @@ export const NAV_LINKS: readonly NavLink[] = [
 ];
 
 export const NAV_CTA: NavLink = { label: 'Download app', href: ROUTES.androidStep, external: false };
+
+export const NAV_DASHBOARD: NavLink = { label: 'Open dashboard', href: EXTERNAL.dashboard, external: true };
 
 export const FOOTER_LINKS: readonly NavLink[] = [
   { label: 'Dashboard and website source', href: EXTERNAL.webSource, external: true },

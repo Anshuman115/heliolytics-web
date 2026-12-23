@@ -1,5 +1,8 @@
 import { Info } from 'lucide-react';
+import { SiteLink } from '@/components/site/site-link';
+import { Button } from '@shared/components/ui/button';
 import { COMMANDS, type StepBlock } from '@/lib/guide/content';
+import { NAV_DASHBOARD } from '@/lib/links';
 import { AppDownload } from './app-download';
 import { GuideCommand } from './guide-command';
 import { GuideTable } from './guide-table';
@@ -20,6 +23,18 @@ export function SectionBlocks({
             return (
               <p key={index} className="text-body-lg leading-relaxed text-mut">
                 {block.text}
+                {block.link && (
+                  <>
+                    {' '}
+                    <SiteLink
+                      href={block.link.href}
+                      external
+                      className="inline-flex items-center gap-1 text-ink underline underline-offset-4"
+                    >
+                      {block.link.label}
+                    </SiteLink>
+                  </>
+                )}
               </p>
             );
           case 'list':
@@ -55,6 +70,14 @@ export function SectionBlocks({
             return <GuideTable key={index} {...block} />;
           case 'download':
             return <AppDownload key={index} />;
+          case 'dashboard':
+            return (
+              <Button key={index} asChild size="lg" className="self-start">
+                <SiteLink href={NAV_DASHBOARD.href} external={NAV_DASHBOARD.external}>
+                  {NAV_DASHBOARD.label}
+                </SiteLink>
+              </Button>
+            );
           case 'troubleshooting':
             return <Troubleshooting key={index} />;
         }

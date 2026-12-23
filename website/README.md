@@ -1,17 +1,16 @@
 # Heliolytics product website
 
-Next.js (App Router) site, statically exported. It is one workspace of this repository (see the [root README](../README.md)), with its own TypeScript, lint and test setup. It shares theme tokens, base styles, fonts, `cn` and the day dot with the dashboard through `@shared/*`.
+Next.js (App Router) site, statically exported. It is one workspace of this repository (see the [root README](../README.md)), with its own TypeScript, lint and test setup. It shares theme tokens, base styles, fonts, the logo, the dashboard cards with their charts and the demo data with the browser [dashboard](../dashboard/README.md) through `@shared/*`.
 
-The site is the homepage (hero, dashboard and phone replicas, capabilities, architecture, self-hosting summary), the self-hosting guide at `/self-hosting/`, and a 404 page. Everything is sample data: no backend, account, strap or network call.
+The site is the homepage (hero, dashboard and phone replicas, capabilities, architecture, self-hosting summary), the self-hosting guide at `/self-hosting/`, and a 404 page. The header and the guide link to the dashboard. Everything is sample data: no backend, account, strap or network call.
 
 ## Provenance
 
-The replicas were built from these commits:
+The replicas follow this commit:
 
 | Source | Branch | Commit | What reads it |
 |---|---|---|---|
 | App (`heliolytics-app`) | `upgrades-v4` | `22c1bd19` | Dashboard and phone replicas: screens, rows, copy and health rules |
-| Old root dashboard (this repository, since removed) | `new-website` | `39461f2` | Dashboard replica layout and chart treatments |
 
 Re-check the app commit before a release: the phone replica follows the app's visible copy, and a renamed row or entry makes the replica stale.
 
@@ -32,7 +31,7 @@ npm run test:e2e     # Playwright against out/ (build first)
 
 `out/` holds `index.html`, `self-hosting/index.html` and `404.html`; any static host that serves `404.html` for unknown paths works.
 
-The guide text is in `lib/guide/content.ts`. Its commands and messages come from the backend's `selfhost/` files and the app, so change it together with them.
+The guide text is in `lib/guide/content.ts`. Its commands and messages come from the backend's `selfhost/` files, the app and `dashboard/lib/server/messages.ts`, so change it together with them.
 
 The demo data anchor date is set at build time: `NEXT_PUBLIC_DEMO_ANCHOR` is today's date in IST (`YYYY-MM-DD`). Set `DEMO_ANCHOR=YYYY-MM-DD` to override it for a build.
 
@@ -79,7 +78,7 @@ Browser assets use Next's file conventions: `app/favicon.ico`, `app/icon.svg`, `
 
 ## Components
 
-Installed once with the shadcn CLI (registries in `components.json`), restyled to the tokens, and placed in `components/`, or in `shared/components/` when the dashboard uses them too (button, chart, input, progress, scroll area, tabs, toggle group, tooltip, mini calendar, animated background, transition panel). Vendored files keep to the upstream code so they can be diffed against it. Files marked "Commons Clause" may be used as part of this website only; do not sell or redistribute them on their own.
+Installed once with the shadcn CLI (registries in `components.json`), restyled to the tokens, and placed in `components/`, or in `shared/components/` when the dashboard uses them too (button, chart, input, progress, scroll area, tabs, toggle group, tooltip, mini calendar, animated background, sliding number, transition panel). Vendored files keep to the upstream code so they can be diffed against it. Files marked "Commons Clause" may be used as part of this website only; do not sell or redistribute them on their own.
 
 | Name | Folder | Source | Registry id | License |
 |---|---|---|---|---|

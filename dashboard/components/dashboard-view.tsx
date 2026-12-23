@@ -30,6 +30,7 @@ export function DashboardView({
       <main>
         <DashboardTabContent className="mx-auto w-full max-w-content px-3 pt-3 pb-16 md:px-5 md:pt-5">
           <h1 className="sr-only">Heliolytics dashboard</h1>
+          <h2 className="sr-only">Health data</h2>
           <DashboardPanels vitalsDayPicker />
         </DashboardTabContent>
       </main>

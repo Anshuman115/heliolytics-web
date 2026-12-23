@@ -11,7 +11,7 @@ import { GUIDE_STEPS } from '@/lib/links';
 export const metadata: Metadata = {
   title: 'Self-hosting',
   description:
-    'Run your own Heliolytics server with one command, then connect the Android app to it.',
+    'Run your own Heliolytics server with one command, then connect the Android app and the web dashboard.',
 };
 
 const TOC_ITEMS: TocItem[] = GUIDE_SECTIONS.map((section) => ({
@@ -32,7 +32,7 @@ export default function SelfHostingPage() {
           </div>
           <p className="max-w-2xl text-m-lead text-mut">
             One command starts your server. Then install the app, type your address and password, and
-            sync the strap.
+            sync the strap. The web dashboard shows the same data in a browser.
           </p>
         </header>
 

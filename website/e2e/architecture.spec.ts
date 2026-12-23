@@ -7,7 +7,7 @@ const NODE_ROLES: Record<string, RegExp> = {
   api: /sign-in of every request/i,
   db: /raw blobs/i,
   tunnel: /Optional/i,
-  dashboard: /not part of the install yet/i,
+  dashboard: /read-only sign-in/i,
 };
 
 test('draws every edge and reveals each node role on focus and hover', async ({ page }) => {

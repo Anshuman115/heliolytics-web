@@ -56,6 +56,13 @@ describe('healthDay', () => {
     ]);
   });
 
+  it('shows a measured contributor as the same whole number as the day', () => {
+    const parts = [component('hrv', { value: 39.48 }), component('hrv_balance', { value: 3.8024 })];
+    const sent = row('2026-12-22', { hrvRmssd: 39.5, readinessComponents: scoring('scored', 41, parts) });
+    const { hrv, readiness } = healthDay('2026-12-22', sent, undefined, []);
+    expect(readiness.contributors.map(({ value }) => value)).toEqual([hrv, 3.8024]);
+  });
+
   it('takes time in bed and efficiency from the row for the night, and counts a nap itself', () => {
     const sent = row('2026-12-22', { timeInBedMins: 455, sleepEfficiencyPct: 95 });
     const { sleep } = healthDay('2026-12-22', sent, slept('2026-12-22', main, [nap]), []);
