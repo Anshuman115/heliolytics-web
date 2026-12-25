@@ -105,6 +105,9 @@ describe('allMetricsView', () => {
   });
 
   it('uses the app band thresholds', () => {
+    expect(allMetricBandFor('recovery', 75)).toBe('good');
+    expect(allMetricBandFor('recovery', 74)).toBe('fair');
+    expect(allMetricBandFor('recovery', 59)).toBe('low');
     expect(allMetricBandFor('steps', 8000)).toBe('good');
     expect(allMetricBandFor('steps', 4000)).toBe('fair');
     expect(allMetricBandFor('steps', 3999)).toBe('low');

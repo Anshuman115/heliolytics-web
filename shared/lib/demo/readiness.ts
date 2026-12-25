@@ -84,7 +84,7 @@ export function strapReadOf(vitals: Vitals, usual: Usual): ScoredNight {
   const part = (value: number) => clamp(Math.round(value), 1, 100);
   const parts: Record<StrapPart, number> = {
     hrv: part(80 + 20 * against.hrv),
-    skinTemp: part(100 + 30 * against.skinTemp),
+    skinTemp: part(100 - (30 * Math.max(0, vitals.deviation)) / SPREAD.skin_temp),
     restingHr: part(80 + 20 * against.restingHr),
     breathing: part(80 + 20 * against.breathing),
   };

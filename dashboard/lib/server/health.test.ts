@@ -75,10 +75,10 @@ describe('healthDay', () => {
     const older = strapRead({ hrv: 80, skinTemp: 80, restingHr: 80, breathing: 80 });
     delete older.holdingBack;
     expect(healthDay('2026-12-22', row('2026-12-22', { strapReadiness: older }), undefined, []).readiness.strap?.holdingBack).toEqual([]);
-    for (const readinessStatus of ['calibrating', 'no_baseline', null]) {
-      const sent = row('2026-12-22', { readinessStatus });
+    for (const readinessStatus of ['scored', 'calibrating', 'no_baseline', null]) {
+      const sent = row('2026-12-22', { readinessStatus, readiness: 70 });
       delete (sent as Partial<DailyRow>).strapReadiness;
-      expect(healthDay('2026-12-22', sent, undefined, []).readiness).toMatchObject({ status: 'no_data', strap: null });
+      expect(healthDay('2026-12-22', sent, undefined, []).readiness).toMatchObject({ status: 'no_data', score: null, band: null, verdict: null, strap: null });
     }
   });
 
