@@ -93,7 +93,7 @@ export function RecoveryHero({ dataset, day, isLatest, onOpenRecovery, onSelectD
             {readiness.verdict}
           </span>
         ) : (
-          <Pill>{readiness?.status === 'calibrating' ? 'Calibrating' : readiness?.status === 'pending' ? 'Scoring soon' : 'No score'}</Pill>
+          <Pill>{readiness?.status === 'pending' ? 'Scoring soon' : 'No score'}</Pill>
         )}
       </button>
 

@@ -17,11 +17,5 @@ export function dotLabel(day: DemoDay | undefined, date: string): string {
   if (readiness.status === 'scored' && readiness.band) {
     return `${when}, readiness ${readiness.score}, ${BAND_WORD[readiness.band]}`;
   }
-  const words: Record<string, string> = {
-    calibrating: 'readiness calibrating',
-    no_baseline: 'no baseline',
-    no_data: 'no data',
-    pending: 'readiness scoring soon',
-  };
-  return `${when}, ${words[readiness.status] ?? 'no data'}`;
+  return `${when}, ${readiness.status === 'pending' ? 'readiness scoring soon' : 'no data'}`;
 }

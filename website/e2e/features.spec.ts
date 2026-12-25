@@ -16,9 +16,7 @@ const long = (date: string) =>
 const BAND_WORD = { good: 'Good', fair: 'Fair', low: 'Low' } as const;
 const STATUS_WORD = {
   scored: '',
-  calibrating: 'readiness calibrating',
-  no_baseline: 'no baseline',
-  no_data: 'no data',
+  no_data: 'no score',
   pending: 'readiness scoring soon',
 } as const;
 
@@ -85,7 +83,7 @@ test('the 30-dot scrub shows the dataset score and verdict for the picked day', 
     section.getByRole('group', { name: `Readiness score: ${middle.readiness.score} of 100, ${BAND_WORD[middle.readiness.band!]}` }),
   ).toBeVisible();
   await expect(section.getByText(middle.readiness.verdict!, { exact: true })).toBeVisible();
-  await expect(section.getByText(`${middle.readiness.baselineNights} baseline nights`)).toBeVisible();
+  await expect(section.getByText(`${middle.readiness.nightsScored} nights scored`)).toBeVisible();
 
   // Keyboard: arrow moves focus, Enter selects the same way a click does.
   const selected = section.getByRole('button', { name: dotName(first), exact: true });

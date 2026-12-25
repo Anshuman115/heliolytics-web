@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   addDays,
   anchorFromDate,
-  bandFor,
   buildDemo,
   DEMO_SEED,
+  readinessBandFor,
   verdictFor,
 } from './index';
 import type { DemoDataset, ReadinessBand, ReadinessVerdict } from './index';
-import { CONTRIBUTOR_NAMES, type ContributorName } from '../health/types';
+import { CONTRIBUTOR_NAMES, STRAP_PARTS, type ContributorName } from '../health/types';
 
 const ANCHOR = '2026-12-20';
 const { pre, post } = buildDemo({ seed: DEMO_SEED, anchor: ANCHOR });
@@ -87,15 +87,11 @@ describe('dataset shape', () => {
     }
   });
 
-  it('starts with 14 calibrating nights and no score', () => {
+  it('scores the first night, and counts the scored ones of the 30 days before', () => {
     for (const dataset of [pre, post]) {
-      for (let index = 0; index < 14; index += 1) {
-        const readiness = dataset.days[index]?.readiness;
-        expect(readiness?.status).toBe('calibrating');
-        expect(readiness?.score).toBeNull();
-      }
-      expect(dataset.days[14]?.readiness.baselineNights).toBe(14);
-      expect(dataset.days[14]?.readiness.status).toBe('scored');
+      expect(dataset.days[0]?.readiness).toMatchObject({ status: 'scored', nightsScored: 0 });
+      expect(dataset.days[14]?.readiness.nightsScored).toBe(14);
+      expect(Math.max(...dataset.days.map((day) => day.readiness.nightsScored))).toBe(30);
     }
   });
 
@@ -143,44 +139,30 @@ describe('per-day invariants', () => {
       for (const day of dataset.days) {
         const readiness = day.readiness;
         expect(readiness.dailyRead.length).toBeGreaterThan(0);
-        expect(readiness.baselineNights).toBeGreaterThanOrEqual(0);
-
         if (readiness.status === 'scored') {
           const score = readiness.score;
           expect(score).not.toBeNull();
           if (score === null) continue;
           expect(score).toBeGreaterThanOrEqual(0);
           expect(score).toBeLessThanOrEqual(100);
-          expect(readiness.band).toBe(bandFor(score));
+          expect(readiness.band).toBe(readinessBandFor(score));
           expect(readiness.verdict).toBe(verdictFor(score));
-          expect(readiness.baselineNights).toBeGreaterThanOrEqual(14);
           expect(readiness.contributors.map((entry) => entry.name)).toEqual(CONTRIBUTOR_NAMES);
+          for (const contributor of readiness.contributors) expect(contributor.value).not.toBeNaN();
 
-          let points = 0;
-          let weight = 0;
-          for (const contributor of readiness.contributors) {
-            if (contributor.value === null) {
-              expect(contributor.points).toBeNull();
-              continue;
-            }
-            expect(contributor.value).not.toBeNaN();
-            expect(Number.isInteger(contributor.points)).toBe(true);
-            expect(contributor.points).toBeGreaterThanOrEqual(0);
-            expect(contributor.points!).toBeLessThanOrEqual(Math.ceil(100 * contributor.weight!));
-            points += contributor.points!;
-            weight += contributor.weight!;
-          }
-          expect(points).toBe(score);
-          expect(weight).toBeCloseTo(1);
+          const strap = readiness.strap!;
+          const parts = STRAP_PARTS.map((part) => strap.parts[part]!);
+          for (const part of parts) expect(Number.isInteger(part) && part >= 1 && part <= 100).toBe(true);
+          expect(score).toBeGreaterThanOrEqual(Math.min(...parts));
+          expect(score).toBeLessThanOrEqual(Math.max(...parts));
+          expect(strap.holdingBack).toEqual(STRAP_PARTS.filter((part) => strap.parts[part]! < 60));
+          expect(strap.sleepHrv).toBe(day.hrv);
         } else {
+          expect(readiness.strap).toBeNull();
           expect(readiness.score).toBeNull();
           expect(readiness.band).toBeNull();
           expect(readiness.verdict).toBeNull();
           expect(readiness.contributors).toEqual([]);
-        }
-
-        if (readiness.score !== null) {
-          expect(readiness.baselineNights).toBeGreaterThanOrEqual(14);
         }
 
         for (const session of [day.sleep.main, ...day.sleep.naps]) {
@@ -319,7 +301,7 @@ describe('contributors', () => {
   });
 
   it('show the same numbers as the rest of the day', () => {
-    for (const day of scored) {
+    for (const day of scored.slice(1)) {
       expect(of(day, 'hrv').value).toBe(day.hrv);
       expect(of(day, 'resp_rate').value).toBe(day.respiration);
       expect(of(day, 'skin_temp').value).toBe(day.skinTemperature.value);

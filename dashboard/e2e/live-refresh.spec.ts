@@ -58,7 +58,7 @@ async function openLoaded(page: Page, server: FakeServer) {
 test('Refresh reads everything on screen once and keeps day, tab and range', async ({ page, server }) => {
   await openLoaded(page, server);
   await tab(page, 'Vitals').click();
-  await dot(page, '19 Dec, readiness calibrating').click();
+  await dot(page, '19 Dec, no score').click();
   await page.getByRole('radio', { name: 'Last 7 days' }).click();
   await expect(page.getByText('No heart-rate samples on Sat 19 Dec.')).toBeVisible();
   await expect(page.getByText('No overnight skin-temperature samples on Sat 19 Dec.')).toBeVisible();
@@ -77,7 +77,7 @@ test('Refresh reads everything on screen once and keeps day, tab and range', asy
   );
   await expect(tab(page, 'Vitals')).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('radio', { name: 'Last 7 days' })).toBeChecked();
-  await expect(dot(page, '19 Dec, readiness calibrating')).toHaveAttribute('aria-current', 'date');
+  await expect(dot(page, '19 Dec, no score')).toHaveAttribute('aria-current', 'date');
 });
 
 test('a return reads again only after five minutes', async ({ page, server }) => {
@@ -102,12 +102,12 @@ test('the newest period and the Vitals samples are read again when shown after f
   await expect.poll(() => server.sent(HR).length).toBe(1);
   await tab(page, 'Overview').click();
   await previous(page).click();
-  await expect(dot(page, '10 Nov, readiness 40, fair')).toBeVisible();
+  await expect(dot(page, '10 Nov, readiness 40, low')).toBeVisible();
 
   const before = server.requests.length;
   await later(page, 10 * 60);
   await next(page).click();
-  await dot(page, '22 Dec, readiness 72, good').click();
+  await dot(page, '22 Dec, readiness 78, good').click();
   await tab(page, 'Vitals').click();
   await expect
     .poll(() => since(server, before))
@@ -117,17 +117,17 @@ test('the newest period and the Vitals samples are read again when shown after f
 test('a loaded older period is read again only after Refresh', async ({ page, server }) => {
   await openLoaded(page, server);
   await previous(page).click();
-  await expect(dot(page, '10 Nov, readiness 40, fair')).toBeVisible();
+  await expect(dot(page, '10 Nov, readiness 40, low')).toBeVisible();
 
   const before = server.requests.length;
   await later(page, 4 * 60);
   await next(page).click();
   await later(page, 10 * 60);
   await previous(page).click();
-  await expect(dot(page, '10 Nov, readiness 40, fair')).toBeVisible();
+  await expect(dot(page, '10 Nov, readiness 40, low')).toBeVisible();
   await later(page, 4 * 60);
   await next(page).click();
-  await expect(dot(page, '22 Dec, readiness 72, good')).toBeVisible();
+  await expect(dot(page, '22 Dec, readiness 78, good')).toBeVisible();
   expect(since(server, before)).toEqual([]);
 
   await refresh(page);
@@ -139,13 +139,13 @@ test('a loaded older period is read again only after Refresh', async ({ page, se
 
 test('a day that arrives on Refresh appears, and the selected day stays', async ({ page, server }) => {
   await openLoaded(page, server);
-  await dot(page, '19 Dec, readiness calibrating').click();
+  await dot(page, '19 Dec, no score').click();
   server.coverage.dataThrough = '2026-12-23T05:00:00Z';
   server.days.push(day('2026-12-23', scored(90, 'good', 'Push', 42)));
   await refresh(page);
   await expect(status(page)).toContainText('Data through 23 Dec');
 
-  await expect(dot(page, '19 Dec, readiness calibrating')).toHaveAttribute('aria-current', 'date');
+  await expect(dot(page, '19 Dec, no score')).toHaveAttribute('aria-current', 'date');
   await next(page).click();
   await expect(dot(page, '23 Dec, readiness 90, good')).toHaveAttribute('aria-current', 'date');
 });
@@ -268,7 +268,7 @@ test('a limited server gets no request until its wait is over', async ({ page, s
   await later(page, 46);
   await banner(page).getByRole('button', { name: 'Try again' }).click();
   await expect(banner(page)).toHaveCount(0);
-  await expect(dot(page, '10 Nov, readiness 40, fair')).toBeVisible();
+  await expect(dot(page, '10 Nov, readiness 40, low')).toBeVisible();
 });
 
 test('a limit without a wait holds for 30 seconds and never holds back signing out', async ({
@@ -324,7 +324,7 @@ test('a new day is loading or failed until the newest period is read again', asy
   await expect(page.getByText('No sleep recorded')).toHaveCount(0);
 
   // A day the old answer covers is shown as before.
-  await dot(page, '22 Dec, readiness 72, good').click();
+  await dot(page, '22 Dec, readiness 78, good').click();
   await expect(region(page, 'Main session')).toContainText('23:00 – 06:30');
   await dot(page, '23 Dec, readiness 90, good').click();
 

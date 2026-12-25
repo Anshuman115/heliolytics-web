@@ -5,7 +5,7 @@
  * the awake minutes after sleep started. A trimmed night is left unscored,
  * as the app shows it.
  */
-import { bandFor } from '@shared/lib/demo';
+import { sleepBandFor } from '@shared/lib/demo';
 import type { DemoDataset, ReadinessBand } from '@shared/lib/demo';
 import type { ViewResult } from '@shared/lib/views/types';
 import { asleepMinutes, dayAt, dayIndex, strapOff } from '@shared/lib/views/day/helpers';
@@ -74,7 +74,7 @@ export function sleepScoreView(dataset: DemoDataset, day: string): ViewResult<Sl
     status: 'ok',
     value: {
       score,
-      band: bandFor(score),
+      band: sleepBandFor(score),
       factors: [
         {
           key: 'asleep',

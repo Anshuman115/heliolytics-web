@@ -6,8 +6,6 @@
 
 export type ReadinessStatus =
   | 'scored'
-  | 'calibrating'
-  | 'no_baseline'
   | 'no_data'
   /**
    * Website demo only. The anchor day is the demo morning: its readiness has
@@ -19,7 +17,21 @@ export type ReadinessBand = 'good' | 'fair' | 'low';
 
 export type ReadinessVerdict = 'Push' | 'Train' | 'Easy' | 'Rest';
 
-/** Every readiness contributor, in the order the cards list them. */
+/** The four parts of the strap's score, in the order the cards list them. */
+export const STRAP_PARTS = ['hrv', 'skinTemp', 'restingHr', 'breathing'] as const;
+
+export type StrapPart = (typeof STRAP_PARTS)[number];
+
+export type StrapRead = {
+  /** Each out of 100. */
+  parts: Record<StrapPart, number | null>;
+  /** The parts that hold the day back. */
+  holdingBack: readonly StrapPart[];
+  sleepHrv: number | null;
+  sleepRhr: number | null;
+};
+
+/** Every reading compared with the owner's normal, in the order the cards list them. */
 export const CONTRIBUTOR_NAMES = [
   'hrv',
   'hrv_balance',
@@ -40,19 +52,18 @@ export type Contributor = {
   value: number | null;
   /** Value less the usual value, in the same units as `value`. */
   delta: number | null;
-  /** Share of the score, 0 to 1. */
-  weight: number | null;
-  points: number | null;
   effect: ContributorEffect | null;
 };
 
+/** The strap's own score of the night. */
 export type Readiness = {
   status: ReadinessStatus;
   score: number | null;
   band: ReadinessBand | null;
   verdict: ReadinessVerdict | null;
-  /** Nights recorded before this day. */
-  baselineNights: number | null;
+  /** Nights with a score in the 30 days before this one. */
+  nightsScored: number | null;
+  strap: StrapRead | null;
   contributors: readonly Contributor[];
 };
 

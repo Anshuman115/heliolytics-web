@@ -2,9 +2,8 @@
 
 import { useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, Gauge } from 'lucide-react';
-import { BAND_LABEL } from '@shared/components/dashboard/readiness-status';
 import { formatDayLong, formatDayShort } from '@shared/lib/format';
-import { READINESS_STATUS } from '@shared/components/dashboard/readiness-status';
+import { BAND_LABEL, READINESS_STATUS } from '@shared/components/dashboard/readiness-status';
 import { Value } from '@shared/components/dashboard/value';
 import { Dot, type DotKind } from '@shared/components/dots/dot';
 import { ThirtyDots, type ThirtyDotsDay } from '@shared/components/dots/thirty-dots';
@@ -70,7 +69,7 @@ export function ReadinessSection() {
     <FeatureReveal>
       <section aria-labelledby="capability-readiness-title">
         <CapabilityHeading id="capability-readiness-title" icon={Gauge} title="Recovery and readiness">
-          A daily score from nightly HRV, resting heart rate and sleep, measured against your own baseline.
+          Your strap&apos;s own daily score, with the HRV, skin temperature, resting heart rate and breathing behind it.
         </CapabilityHeading>
 
         <MagicCard className="mt-6 rounded-card bg-card p-5 [--background:var(--card)] md:p-6">
@@ -100,11 +99,7 @@ export function ReadinessSection() {
                     readiness && (
                       <span className="inline-flex items-center gap-2 rounded-pill bg-well py-1.5 pr-3 pl-2 text-sm font-bold text-ink">
                         <Dot
-                          kind={
-                            readiness.status === 'pending' || readiness.status === 'calibrating'
-                              ? 'pending'
-                              : 'empty'
-                          }
+                          kind={readiness.status === 'pending' ? 'pending' : 'empty'}
                           size={12}
                         />
                         {READINESS_STATUS[readiness.status].word}
@@ -128,7 +123,7 @@ export function ReadinessSection() {
               </div>
 
               <p className="max-w-prose text-sm text-mut">
-                A research-informed product score, not a medical measure or a vendor equivalent.
+                The score is the strap&apos;s own reading, not a medical measure.
               </p>
             </div>
 

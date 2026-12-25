@@ -1,35 +1,15 @@
 'use client';
 
-import {
-  Activity,
-  ArrowDownRight,
-  ArrowUpRight,
-  Gauge,
-  HeartPulse,
-  Info,
-  Moon,
-  Scale,
-  Thermometer,
-  TrendingUp,
-  Wind,
-} from 'lucide-react';
-import type {
-  ContributorEffect,
-  ContributorName,
-  DemoDataset,
-  Readiness,
-  ReadinessContributor,
-  ReadinessVerdict,
-} from '@shared/lib/demo';
-import { demoActions, minutesAsleep, useDemoDataset } from '@/lib/store';
+import { Activity, ArrowDownRight, ArrowUpRight, HeartPulse, Info, Moon, Thermometer, Wind } from 'lucide-react';
+import { LOW_PART_LABEL } from '@shared/components/dashboard/readiness-status';
+import type { ReadinessVerdict } from '@shared/lib/demo';
+import { STRAP_PARTS, type StrapPart } from '@shared/lib/health/types';
+import { demoActions, useDemoDataset } from '@/lib/store';
 import { dayAt } from '@shared/lib/dashboard/days';
 import { recoveryBaselineView } from '@/lib/views';
-import { nightVitalsView } from '@/lib/views/day/night-vitals';
-import { decimal, formatDayShort, formatDurationPadded } from '@shared/lib/format';
+import { formatDayShort } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
-import { Caption, Card, DashRow, DetailFrame, EmptyBox, HandNote, SectionHead, WellPill } from './common';
-
-const CALIBRATION_NIGHTS = 14;
+import { Caption, Card, DashRow, DetailFrame, HandNote, SectionHead } from './common';
 
 const VERDICT_ICON: Record<ReadinessVerdict, typeof ArrowUpRight> = {
   Push: ArrowUpRight,
@@ -38,59 +18,30 @@ const VERDICT_ICON: Record<ReadinessVerdict, typeof ArrowUpRight> = {
   Rest: Moon,
 };
 
-const CONTRIBUTOR: Record<
-  ContributorName,
-  { label: string; unit?: string; icon: typeof Activity; format: (value: number) => string }
-> = {
-  hrv: { label: 'HRV', unit: 'ms', icon: Activity, format: (value) => String(Math.round(value)) },
-  // The value is a mean of ln(ms).
-  hrv_balance: { label: 'HRV balance', unit: 'ms', icon: Scale, format: (value) => String(Math.round(Math.exp(value))) },
-  sleeping_hr: { label: 'Resting HR', unit: 'bpm', icon: HeartPulse, format: (value) => String(Math.round(value)) },
-  sleep: { label: 'Sleep', icon: Moon, format: (value) => String(Math.round(value)) },
-  skin_temp: { label: 'Skin temp', unit: '°C', icon: Thermometer, format: (value) => value.toFixed(1) },
-  resp_rate: { label: 'Breathing', unit: 'br/min', icon: Wind, format: (value) => value.toFixed(1) },
-  load: { label: 'Load', icon: TrendingUp, format: (value) => String(Math.round(value)) },
+const PART: Record<StrapPart, { label: string; icon: typeof Activity }> = {
+  hrv: { label: 'HRV', icon: Activity },
+  skinTemp: { label: 'Skin temp', icon: Thermometer },
+  restingHr: { label: 'Resting HR', icon: HeartPulse },
+  breathing: { label: 'Breathing', icon: Wind },
 };
 
-const HELD_BACK = { word: 'Holding back', icon: ArrowDownRight };
-const EFFECT: Record<ContributorEffect, { word: string; icon: typeof Activity | null }> = {
-  helping: { word: 'Helping', icon: ArrowUpRight },
-  normal: { word: 'Even', icon: null },
-  holdingBackALittle: HELD_BACK,
-  holdingBack: HELD_BACK,
-};
-
-/** One contributor row: its icon, label, value and the direction it moved the score. */
-function ContributorRow({ row, last }: { row: ReadinessContributor; last: boolean }) {
-  const { label, unit, icon: Icon, format } = CONTRIBUTOR[row.name];
-  const effect = row.effect && EFFECT[row.effect];
-  const text = row.value === null ? null : format(row.value);
+/** One part of the strap's score, out of 100, over its bar. */
+function PartRow({ part, value }: { part: StrapPart; value: number | null }) {
+  const { label, icon: Icon } = PART[part];
   return (
-    <div className={`flex min-h-11 items-center gap-2 py-2 ${last ? '' : 'border-b border-line'}`}>
-      <Icon aria-hidden className="size-4 shrink-0 text-mut" />
-      <span className="min-w-0 flex-1 truncate text-body text-mut">{label}</span>
-      <span className="flex items-baseline gap-1 text-title font-bold text-ink">
-        {text === null ? (
-          'n/a'
+    <div className="flex flex-col gap-1.5 py-2">
+      <div className="flex items-center gap-2">
+        <Icon aria-hidden className="size-4 shrink-0 text-mut" />
+        <span className="min-w-0 flex-1 truncate text-body text-mut">{label}</span>
+        {value === null ? (
+          <span className="text-title font-bold text-ink">—</span>
         ) : (
-          <>
-            <PhoneNumber value={text} fontSize={17} label={`${label} ${text}${unit ?? ''}`} className="text-title font-bold" />
-            {unit ? <span className="text-caption font-medium text-mut">{unit}</span> : null}
-          </>
+          <PhoneNumber value={String(value)} fontSize={17} label={`${label} ${value} of 100`} className="text-title font-bold text-ink" />
         )}
+      </div>
+      <span aria-hidden className="h-1.5 w-full overflow-hidden rounded-pill bg-well">
+        <span className="block h-full rounded-pill bg-ac" style={{ width: `${value ?? 0}%` }} />
       </span>
-      {effect ? (
-        <span
-          className={`inline-flex min-w-[42px] items-center justify-center gap-0.5 rounded-pill bg-well px-2 py-0.5 text-caption font-bold ${
-            row.effect === 'helping' ? 'text-acx' : 'text-mut'
-          }`}
-        >
-          {effect.icon ? <effect.icon aria-hidden className="size-3" /> : null}
-          {effect.word}
-        </span>
-      ) : (
-        <span aria-hidden className="min-w-[42px]" />
-      )}
     </div>
   );
 }
@@ -143,96 +94,6 @@ function BaselineCard({ average, score, head }: { average: number | null; score:
   );
 }
 
-/** The raw overnight signals, for the states where no score can be built yet. */
-function RawSignals({ dataset, day }: { dataset: DemoDataset; day: string }) {
-  const record = dayAt(dataset.days, day);
-  const vitals = nightVitalsView(dataset, day);
-  const value = vitals.status === 'ok' ? vitals.value : null;
-  const asleep = record ? minutesAsleep(record) : null;
-  const rows = [
-    {
-      label: 'HRV',
-      value: value?.hrv === null || value?.hrv === undefined ? '—' : String(Math.round(value.hrv)),
-      unit: 'ms',
-    },
-    {
-      label: 'Resting HR',
-      value: value?.restingHr === null || value?.restingHr === undefined ? '—' : String(Math.round(value.restingHr)),
-      unit: 'bpm',
-    },
-    { label: 'Breath', value: decimal(record?.respiration ?? null, 1), unit: 'rpm' },
-    { label: 'Sleep', value: asleep === null ? '—' : formatDurationPadded(asleep), unit: '' },
-  ];
-  return (
-    <Card className="gap-1 px-4 py-4">
-      <Caption>Raw signals</Caption>
-      {rows.map((row) => (
-        <div key={row.label} className="flex items-center justify-between py-1.5">
-          <span className="text-body text-mut">{row.label}</span>
-          <span className="flex items-baseline gap-1 text-title font-bold text-ink">
-            {row.label === 'Sleep' || row.value === '—' ? (
-              row.value
-            ) : (
-              <PhoneNumber value={row.value} fontSize={17} label={`${row.label} ${row.value}`} className="text-title font-bold" />
-            )}
-            {row.unit ? <span className="text-caption font-medium text-mut">{row.unit}</span> : null}
-          </span>
-        </div>
-      ))}
-    </Card>
-  );
-}
-
-/** The 14-dot baseline count during calibration. */
-function CalibrationCard({ nights }: { nights: number }) {
-  return (
-    <Card data-region="baseline" className="gap-2 px-4 py-4">
-      <SectionHead right={<span className="text-caption text-mut">{CALIBRATION_NIGHTS} nights</span>}>
-        <Caption>Baseline</Caption>
-      </SectionHead>
-      <div className="flex items-baseline justify-between">
-        <span className="flex items-baseline gap-1 text-h3 font-bold tracking-num text-ink">
-          <PhoneNumber value={String(nights)} fontSize={22} label={`Night ${nights}`} className="text-h3 font-bold" />
-          of {CALIBRATION_NIGHTS}
-        </span>
-      </div>
-      <div className="flex gap-1.5" aria-hidden>
-        {Array.from({ length: CALIBRATION_NIGHTS }, (_, index) => (
-          <span
-            key={index}
-            className={`size-2.5 rounded-pill ${index < nights ? 'bg-ac' : 'border border-df'}`}
-          />
-        ))}
-      </div>
-    </Card>
-  );
-}
-
-function EmptyBaseline({ hint }: { hint: string }) {
-  return (
-    <Card data-region="baseline" className="gap-2 px-4 py-4">
-      <Caption>30-day baseline</Caption>
-      <EmptyBox className="min-h-[52px]">
-        <p className="text-caption text-dim">{hint}</p>
-      </EmptyBox>
-    </Card>
-  );
-}
-
-/** The flags a scored night held the score back on: its negative contributors. */
-function heldBackFlags(readiness: Readiness): string[] {
-  const words: Partial<Record<ContributorName, string>> = {
-    hrv: 'HRV low',
-    hrv_balance: 'HRV balance low',
-    sleeping_hr: 'RHR high',
-    skin_temp: 'Temp off',
-    resp_rate: 'Breathing high',
-  };
-  return readiness.contributors.flatMap((row) =>
-    (row.effect === 'holdingBack' || row.effect === 'holdingBackALittle') && words[row.name] ? [words[row.name]!] : [],
-  );
-}
-
 function StatusCard({ text, flags }: { text: string; flags?: readonly string[] }) {
   return (
     <Card className="gap-2 px-4 py-3">
@@ -253,55 +114,19 @@ function StatusCard({ text, flags }: { text: string; flags?: readonly string[] }
   );
 }
 
-function StrapRead() {
-  return (
-    <Card className="gap-2 px-4 py-3">
-      <Caption>Strap&apos;s read</Caption>
-      <div className="flex items-center gap-2 py-1">
-        <Gauge aria-hidden className="size-4 text-mut" />
-        <span className="flex-1 text-body text-mut">Strap&apos;s read</span>
-        <WellPill>Not yet</WellPill>
-      </div>
-    </Card>
-  );
-}
-
-/** The hero for a state without a score: the state's word and its pill. */
-function WordHero({ day, word, note, chip }: { day: string; word: string; note?: string; chip?: string }) {
-  return (
-    <Card data-region="score" className="gap-2 px-5 py-4">
-      <SectionHead right={<span className="text-caption text-mut">{formatDayShort(day)}</span>}>
-        <Caption>Recovery</Caption>
-      </SectionHead>
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-h1 leading-none font-bold tracking-num text-ink">{word}</span>
-        {chip ? (
-          <span className="inline-flex items-center gap-1.5 rounded-pill bg-well px-3 py-2 text-body font-bold text-ink">
-            <span aria-hidden className="size-2 rounded-pill border-2 border-acx" />
-            {chip}
-          </span>
-        ) : null}
-      </div>
-      {note ? <HandNote className="self-end">{note}</HandNote> : null}
-    </Card>
-  );
-}
-
 export type RecoveryScreenProps = { day: string; onBack: (() => void) | null };
 
-/** Recovery: the score and verdict, contributors, baseline and the held-back flags. */
+/** Recovery: the strap's score and verdict, its four parts, the baseline and what holds the day back. */
 export function RecoveryScreen({ day, onBack }: RecoveryScreenProps) {
   const dataset = useDemoDataset();
   const record = dayAt(dataset.days, day);
-  const readiness: Readiness | undefined = record?.readiness;
-  const status = readiness?.status;
-  const scored = status === 'scored' && readiness?.score !== null;
+  const readiness = record?.readiness;
   const baselineResult = recoveryBaselineView(dataset, day);
   const baseline = baselineResult.status === 'ok' ? baselineResult.value : null;
   const average = baseline?.average ?? null;
   const push = (id: string) => demoActions.phonePush({ id, params: { day } });
 
-  if (scored && readiness && readiness.score !== null) {
+  if (readiness?.status === 'scored' && readiness.score !== null) {
     const verdict = readiness.verdict;
     const VerdictIcon = verdict ? VERDICT_ICON[verdict] : null;
     return (
@@ -347,46 +172,20 @@ export function RecoveryScreen({ day, onBack }: RecoveryScreenProps) {
           <div className="py-2">
             <Caption>Contributors</Caption>
           </div>
-          {readiness.contributors.map((row, index) => (
-            <ContributorRow
-              key={`${row.name}-${index}`}
-              row={row}
-              last={index === readiness.contributors.length - 1}
-            />
+          {STRAP_PARTS.map((part) => (
+            <PartRow key={part} part={part} value={readiness.strap?.parts[part] ?? null} />
           ))}
+          <p className="py-2 text-caption text-mut">
+            Sleep HRV {readiness.strap?.sleepHrv ?? '—'} ms · RHR {readiness.strap?.sleepRhr ?? '—'}
+          </p>
         </Card>
 
         <BaselineCard average={average} score={readiness.score} head={average === null ? undefined : `${average} avg`} />
 
-        <StatusCard text={`${baseline?.nightsScored ?? 0} nights scored.`} flags={heldBackFlags(readiness)} />
-
-        <StrapRead />
-      </DetailFrame>
-    );
-  }
-
-  if (status === 'calibrating') {
-    const nights = readiness?.baselineNights ?? 0;
-    return (
-      <DetailFrame day={day} title="Recovery" onBack={onBack}>
-        <WordHero day={day} word="Learning" chip="learning you" />
-        <CalibrationCard nights={nights} />
-        <RawSignals dataset={dataset} day={day} />
-        <EmptyBaseline hint="Not enough nights yet." />
-        <StatusCard text={`Calibrating · ${nights} of ${CALIBRATION_NIGHTS} nights.`} />
-        <StrapRead />
-      </DetailFrame>
-    );
-  }
-
-  if (status === 'no_baseline') {
-    return (
-      <DetailFrame day={day} title="Recovery" onBack={onBack}>
-        <WordHero day={day} word="No baseline" note="no baseline to compare" />
-        <RawSignals dataset={dataset} day={day} />
-        <EmptyBaseline hint="No HRV nights yet." />
-        <StatusCard text="No usable HRV baseline yet." />
-        <StrapRead />
+        <StatusCard
+          text={`${baseline?.nightsScored ?? 0} nights scored.`}
+          flags={readiness.strap?.holdingBack.map((part) => LOW_PART_LABEL[part])}
+        />
       </DetailFrame>
     );
   }

@@ -59,21 +59,11 @@ export function asleepMinutes(session: SleepSession): number {
 }
 
 /**
- * The night's resting heart rate. The day carries it as the readiness
- * contributor `sleeping_hr`; before the first baseline the contributor list is
- * empty, so the lowest recorded heart rate stands in. The app itself shows the
- * served resting HR.
+ * The night's resting heart rate, which the day carries as the reading
+ * `sleeping_hr`. The app itself shows the served resting HR.
  */
 export function restingHeartRate(day: DemoDay): number | null {
-  const contributor = day.readiness.contributors.find((entry) => entry.name === 'sleeping_hr');
-  if (contributor && contributor.value !== null) return Math.round(contributor.value);
-  const values = day.heartRate?.values;
-  if (!values || values.length === 0) return null;
-  let lowest = values[0] ?? 0;
-  for (const value of values) {
-    if (value < lowest) lowest = value;
-  }
-  return lowest;
+  return day.readiness.contributors.find((entry) => entry.name === 'sleeping_hr')?.value ?? null;
 }
 
 /** Wall-clock minutes of an IST ISO timestamp, `HH:MM` read as minutes. */

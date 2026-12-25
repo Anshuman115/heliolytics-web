@@ -60,9 +60,9 @@ async function openVitals(page: Page, server: FakeServer) {
 
 test('samples are asked for only on the Vitals tab, for the selected day', async ({ page, server }) => {
   await open(page, server);
-  await dot(page, '19 Dec, readiness calibrating').click();
+  await dot(page, '19 Dec, no score').click();
   await tab(page, 'Sleep').click();
-  await dot(page, '22 Dec, readiness 72, good').click();
+  await dot(page, '22 Dec, readiness 78, good').click();
   expect(sent(server)).toEqual([]);
 
   await tab(page, 'Vitals').click();
@@ -90,7 +90,7 @@ test('skin temperature counts only the samples of the main sleep', async ({ page
     page.getByText('Skin temperature on Tue 22 Dec: 3 overnight samples from 33.5 to 34.1 °C, +0.3 °C from normal.'),
   ).toBeAttached();
 
-  await dot(page, '17 Dec, readiness 50, fair').click();
+  await dot(page, '17 Dec, readiness 62, fair').click();
   await expect(page.getByText('No overnight skin-temperature samples on Thu 17 Dec.')).toBeVisible();
   await noBrokenValues(page);
 });
@@ -118,22 +118,22 @@ test('a day left before it loads is cancelled and never shows under another date
   await expect(heartRange(page, 'Tue 22 Dec', '50 to 64')).toBeAttached();
 
   const release = server.hold(HR + OF_19);
-  await dot(page, '19 Dec, readiness calibrating').click();
+  await dot(page, '19 Dec, no score').click();
   await expect(region(page, 'Vitals')).toContainText('Sat 19 Dec');
   await expect(chart(page, 'Heart rate')).toHaveCount(0);
 
-  await dot(page, '18 Dec, no baseline').click();
+  await dot(page, '18 Dec, no score').click();
   await expect.poll(() => cancelled).toContain(OF_19);
   release();
   await expect(page.getByText('No heart-rate samples on Fri 18 Dec.')).toBeVisible();
   await expect(chart(page, 'Heart rate')).toHaveCount(0);
 
-  await dot(page, '19 Dec, readiness calibrating').click();
+  await dot(page, '19 Dec, no score').click();
   await expect(heartRange(page, 'Sat 19 Dec', '70 to 75')).toBeAttached();
 
   // A loaded day shows at once, without being asked for again.
   const before = server.requests.length;
-  await dot(page, '22 Dec, readiness 72, good').click();
+  await dot(page, '22 Dec, readiness 78, good').click();
   await expect(heartRange(page, 'Tue 22 Dec', '50 to 64')).toBeAttached();
   expect(server.requests).toHaveLength(before);
 });
