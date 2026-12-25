@@ -1,9 +1,7 @@
 'use client';
 
 import {
-  Archive,
   Check,
-  Database,
   Download,
   Info,
   KeyRound,
@@ -15,81 +13,18 @@ import {
 import {
   Card,
   Caption,
-  Dots,
   Field,
   Hero,
   LayoutScreen,
   Meter,
-  Pill,
   Row,
   ScreenButton,
-  SectionHead,
   Segments,
   SwitchRow,
   type LayoutScreenDef,
 } from './parts';
 
 type Props = { onBack: (() => void) | null };
-
-function Backup({ onBack }: Props) {
-  return (
-    <LayoutScreen
-      title="Backup"
-      onBack={onBack}
-      footer={
-        <div className="flex flex-col gap-2">
-          <ScreenButton label="Back up now" icon={Download} />
-          <ScreenButton label="Restore" icon={RefreshCw} kind="secondary" />
-        </div>
-      }
-    >
-      <Hero word="On" chip="ready to save" sub="Saved to Documents/Heliolytics" fontSize={96} />
-
-      <Card>
-        <SwitchRow icon={Archive} label="Daily backup" sub="While charging" checked />
-        <Row label="Folder" value="Documents/Heliolytics" divider trailing={<Pill>Change</Pill>} />
-      </Card>
-
-      <SectionHead>Last 30 days</SectionHead>
-      <div className="px-1">
-        <Dots filled={26} total={30} />
-      </div>
-      <div className="flex justify-between px-1">
-        <span className="text-caption text-mut">Saved 26</span>
-        <span className="text-caption text-mut">Missed 4</span>
-      </div>
-    </LayoutScreen>
-  );
-}
-
-function DataExport({ onBack }: Props) {
-  return (
-    <LayoutScreen
-      title="Data export"
-      onBack={onBack}
-      footer={<ScreenButton label="Export" icon={Download} />}
-    >
-      <Hero word="30" chip="days" sub="1 Nov – 30 Nov" numeric fontSize={96} />
-
-      <Card>
-        <Caption>Range</Caption>
-        <Segments
-          items={['7 d', '14 d', '30 d', '90 d', '1 y', 'All']}
-          value="30 d"
-          label="Range"
-        />
-      </Card>
-
-      <Card>
-        <Caption>Included</Caption>
-        <Row icon={Database} label="CSV · zip" sub="Sleep, heart, stress, activity" />
-        <p className="text-sm text-mut">5 tables · 6.2 MB</p>
-      </Card>
-
-      <p className="px-1 text-sm text-mut">Export needs the cloud.</p>
-    </LayoutScreen>
-  );
-}
 
 function DataDump({ onBack }: Props) {
   return (
@@ -251,8 +186,6 @@ function ProfileExtras({ onBack }: Props) {
 }
 
 export const dataScreens: LayoutScreenDef[] = [
-  { id: 'backup', component: Backup },
-  { id: 'data-export', component: DataExport },
   { id: 'data-dump', component: DataDump },
   { id: 'auth-key', component: AuthKey },
   { id: 'updates', component: Updates },

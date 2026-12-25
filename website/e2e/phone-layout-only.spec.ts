@@ -118,11 +118,11 @@ test.describe('phone layout-only screens', () => {
     await phone(page).getByRole('button', { name: 'Back', exact: true }).last().click();
     await phone(page).getByRole('button', { name: 'Back', exact: true }).last().click();
 
-    // You → Settings → Data → Backup.
+    // You → Settings → Data dump.
     await nav.getByRole('button', { name: 'You' }).click();
     await current().getByRole('button', { name: 'Settings' }).click();
-    await current().getByRole('button', { name: /^Data Backup/ }).click();
-    await title('Backup');
+    await current().getByRole('button', { name: /^Data dump/ }).click();
+    await title('Data dump');
   });
 
   for (let index = 0; index < LAYOUT_ONLY.length; index += CHUNK) {

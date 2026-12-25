@@ -31,7 +31,6 @@ const BESTS = [
   ['Fastest 1 km', '4:58', '12 Nov'],
   ['Fastest 5 km', '24:18', '08 Nov'],
   ['Longest run', '12.4 km', '02 Nov'],
-  ['Heaviest lift', '80 kg', '28 Oct'],
   ['Most steps', '18,420', '21 Oct'],
 ] as const;
 

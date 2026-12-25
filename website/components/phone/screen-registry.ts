@@ -99,8 +99,6 @@ export const SCREENS: readonly PhoneScreenDef[] = [
   { id: 'goals-bests', title: 'Goals and bests', tier: 2, group: 'layout-only', feature: L, regions: ['bests'] },
   { id: 'goals-badges', title: 'Badges', tier: 2, group: 'layout-only', feature: L, regions: ['badges'] },
 
-  { id: 'backup', title: 'Backup', tier: 2, group: 'layout-only', feature: YOU, regions: ['backup'] },
-  { id: 'data-export', title: 'Data export', tier: 2, group: 'layout-only', feature: YOU, regions: ['export'] },
   { id: 'data-dump', title: 'Data dump', tier: 2, group: 'layout-only', feature: YOU, regions: ['dump'] },
   { id: 'auth-key', title: 'Auth key', tier: 2, group: 'layout-only', feature: YOU, regions: ['key'] },
   { id: 'updates', title: 'Updates', tier: 2, group: 'layout-only', feature: YOU, regions: ['version'] },

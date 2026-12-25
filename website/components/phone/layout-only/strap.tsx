@@ -268,7 +268,6 @@ const LOG_ROWS = [
   ['12:04', 'Sync finished · 16 kinds'],
   ['11:58', 'Strap linked · ..A3F2'],
   ['09:31', 'Upload queued · 3 nights'],
-  ['08:02', 'Backup saved · 14.2 MB'],
   ['07:15', 'Night scored · 82'],
 ] as const;
 
