@@ -36,12 +36,12 @@ export const CONTRIBUTORS = [
   component('something_new', { value: 1, effect: 'helping' }),
 ];
 
-/** 22 Dec is full, 21 is nearly empty, 20 has no row, 19 has readings and no score, 18 is an older server's state, 17 has only a nap. */
+/** 22 Dec is full, 21 is nearly empty, 20 has no row, 19 has readings and no score, 18 has no score, 17 has only a nap. */
 export function seed(server: FakeServer) {
   server.days = [
     day('2026-11-10', { steps: 4321, ...scored(40, 'low', 'Rest', 20) }),
     day('2026-12-17', { steps: 1000, stressAvg: 41, ...scored(62, 'fair', 'Easy', 36) }),
-    day('2026-12-18', { ...unscored('calibrating', 9) }),
+    day('2026-12-18', { ...unscored('no_data', 9) }),
     day('2026-12-19', {
       steps: 3001,
       readinessStatus: 'no_data',

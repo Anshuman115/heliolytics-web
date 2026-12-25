@@ -16,12 +16,12 @@ import {
 } from '@shared/lib/health/types';
 import { HISTORY_DAYS, type Block } from './blocks';
 
-/** The strap's own record of a night; servers before 1.0.7 send none, or no `holdingBack`. */
+/** The strap's own record of a night. */
 type ServerStrapRead = {
   sleepHrvMs: number | null;
   sleepRhrBpm: number | null;
   components: Record<StrapPart, number | null>;
-  holdingBack?: string[];
+  holdingBack: string[];
 };
 
 export type DailyRow = {
@@ -39,12 +39,12 @@ export type DailyRow = {
   trainingLoad: number | null;
   paiScore: number | null;
   readiness: number | null;
-  readinessStatus: string | null;
+  readinessStatus: Readiness['status'] | null;
   readinessBand: Readiness['band'];
   verdict: Readiness['verdict'];
   readinessComponents: { components: Contributor[] } | null;
   recoveryBaseline: { nightsScored: number } | null;
-  strapReadiness?: ServerStrapRead | null;
+  strapReadiness: ServerStrapRead | null;
   timeInBedMins: number | null;
   sleepEfficiencyPct: number | null;
 };
@@ -99,7 +99,7 @@ function contributorValue({ name, value }: Contributor): number | null {
 function strapReadOf(read: ServerStrapRead): StrapRead {
   return {
     parts: read.components,
-    holdingBack: STRAP_PARTS.filter((part) => read.holdingBack?.includes(part)),
+    holdingBack: STRAP_PARTS.filter((part) => read.holdingBack.includes(part)),
     sleepHrv: read.sleepHrvMs,
     sleepRhr: read.sleepRhrBpm,
   };
@@ -107,13 +107,11 @@ function strapReadOf(read: ServerStrapRead): StrapRead {
 
 function readinessOf(row: DailyRow | undefined): Readiness {
   const known = row?.readinessComponents?.components.filter(({ name }) => CONTRIBUTOR_NAMES.includes(name)) ?? [];
-  // Servers up to 1.0.6 send a score they calculated, without strapReadiness.
-  const scored = row?.readinessStatus === 'scored' && row.strapReadiness ? row : null;
   return {
-    status: scored ? 'scored' : 'no_data',
-    score: scored?.readiness ?? null,
-    band: scored?.readinessBand ?? null,
-    verdict: scored?.verdict ?? null,
+    status: row?.readinessStatus ?? 'no_data',
+    score: row?.readiness ?? null,
+    band: row?.readinessBand ?? null,
+    verdict: row?.verdict ?? null,
     nightsScored: row?.recoveryBaseline?.nightsScored ?? null,
     strap: row?.strapReadiness ? strapReadOf(row.strapReadiness) : null,
     contributors: known.map((component) => {

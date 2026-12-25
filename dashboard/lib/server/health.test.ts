@@ -71,17 +71,6 @@ describe('healthDay', () => {
     });
   });
 
-  it('works with an older server: no strap parts, and its other states are no score', () => {
-    const older = strapRead({ hrv: 80, skinTemp: 80, restingHr: 80, breathing: 80 });
-    delete older.holdingBack;
-    expect(healthDay('2026-12-22', row('2026-12-22', { strapReadiness: older }), undefined, []).readiness.strap?.holdingBack).toEqual([]);
-    for (const readinessStatus of ['scored', 'calibrating', 'no_baseline', null]) {
-      const sent = row('2026-12-22', { readinessStatus, readiness: 70 });
-      delete (sent as Partial<DailyRow>).strapReadiness;
-      expect(healthDay('2026-12-22', sent, undefined, []).readiness).toMatchObject({ status: 'no_data', score: null, band: null, verdict: null, strap: null });
-    }
-  });
-
   it('shows a measured contributor as the same whole number as the day', () => {
     const parts = [component('hrv', { value: 39.48 }), component('hrv_balance', { value: 3.8024 })];
     const sent = row('2026-12-22', { hrvRmssd: 39.5, readinessComponents: scoring('scored', 41, parts) });

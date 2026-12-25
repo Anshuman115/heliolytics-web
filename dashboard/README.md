@@ -53,9 +53,7 @@ Deploying is in the [root README](../README.md#deploy-on-cloudflare).
 
 `scripts/add-csp.mjs` runs after `next build` and writes a policy into every page in `out/`. It allows the dashboard's own files, that page's inline scripts by hash, inline styles, data images and https connections. It is a meta tag and not a header because Cloudflare limits a header line to 2,000 characters and the script hashes differ per page. `public/_headers` adds the headers that do not differ, including the framing ban. The dev server has no policy.
 
-## Server versions
-
-The server must give browsers permission to read its answers. Releases up to v1.0.4 do not have it; update such a server with `./heliolytics update`.
+## Server address
 
 The server accepts `https://dashboard-heliolytics.anshuman115.in`. A copy of the dashboard at another address must be listed in `DASHBOARD_ORIGINS` on the server: see [Your own dashboard](https://github.com/Anshuman115/heliolytics/blob/main/docs/features/self-hosting.md#your-own-dashboard).
 
