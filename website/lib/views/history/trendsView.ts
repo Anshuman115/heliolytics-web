@@ -154,13 +154,12 @@ export function trendBandFor(metric: TrendMetricId, value: number): MetricBand |
 function metricValue(dataset: DemoDataset, index: number, metric: TrendMetricId): number | null {
   const day = dataset.days[index];
   if (!day || isStrapOff(day)) return null;
-  return dayValue(dataset, day, index, metric);
+  return dayValue(dataset, day, metric);
 }
 
 function dayValue(
   dataset: DemoDataset,
   day: DemoDay,
-  index: number,
   metric: TrendMetricId,
 ): number | null {
   switch (metric) {
@@ -213,7 +212,7 @@ function dayPoints(dataset: DemoDataset, index: number, metric: TrendMetricId): 
       value,
     }));
   }
-  const value = dayValue(dataset, day, index, metric);
+  const value = dayValue(dataset, day, metric);
   return value === null ? null : [{ date: day.date, value }];
 }
 
@@ -245,7 +244,7 @@ function bandCountsFor(
   for (let index = start; index <= end; index += 1) {
     const day = dataset.days[index];
     if (!day || isStrapOff(day)) continue;
-    let value = dayValue(dataset, day, index, metric);
+    let value = dayValue(dataset, day, metric);
     if (value === null) {
       if (metric === 'load' || metric === 'calories') value = 0;
       else continue;

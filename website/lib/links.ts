@@ -12,7 +12,6 @@ export const EXTERNAL = {
 
 /** Homepage section ids, in page order. */
 export const HOME_SECTIONS = ['top', 'product', 'app', 'features', 'architecture', 'self-hosting'] as const;
-export type HomeSectionId = (typeof HOME_SECTIONS)[number];
 
 /** Self-hosting guide step anchors, in guide order. */
 export const GUIDE_STEPS = [

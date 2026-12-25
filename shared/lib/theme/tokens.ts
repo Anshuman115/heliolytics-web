@@ -196,7 +196,6 @@ export const tokens = {
   },
 } as const;
 
-export type ColorToken = keyof typeof tokens.colors.on;
 export type ToneName = keyof typeof tokens.colors;
 
 const px = (n: number) => `${n}px`;

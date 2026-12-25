@@ -207,8 +207,3 @@ export const demoActions = {
     setState({ ...current, phone: { ...current.phone, day: next } });
   },
 };
-
-/** Back to the page-load state: Overview, latest day, 30 days, pre-sync, plain numerals. */
-export function resetDemoStore(): void {
-  setState(getInitialState());
-}

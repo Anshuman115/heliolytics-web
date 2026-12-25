@@ -14,7 +14,7 @@ import type {
   StrapRead,
 } from '../health/types';
 
-export type { ContributorEffect, ContributorName, ReadinessBand, ReadinessStatus, ReadinessVerdict } from '../health/types';
+export type { ContributorName, ReadinessBand, ReadinessStatus, ReadinessVerdict } from '../health/types';
 
 export type ReadinessContributor = Contributor;
 
