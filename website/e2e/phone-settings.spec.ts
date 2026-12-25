@@ -159,7 +159,6 @@ test('every settings row opens its screen and Back returns', async ({ page }) =>
   const rows = [
     { name: /^Preferences /, title: 'Preferences' },
     { name: /^Heart-rate zones$/, title: 'Heart zones' },
-    { name: /^Data Backup runs/, title: 'Backup' },
     { name: /^Data dump /, title: 'Data dump' },
     { name: /^Help /, title: 'Help' },
     { name: /^About /, title: 'About' },

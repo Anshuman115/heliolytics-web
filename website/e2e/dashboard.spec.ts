@@ -15,7 +15,7 @@ const BAND_WORD = { good: 'Good', fair: 'Fair', low: 'Low' } as const;
 function dotLabel(day: DemoDay): string {
   const { readiness } = day;
   if (readiness.status === 'scored' && readiness.band) return `${short(day.date)}, readiness ${readiness.score}, ${BAND[readiness.band]}`;
-  const words = { calibrating: 'readiness calibrating', no_baseline: 'no baseline', no_data: 'no data', pending: 'readiness scoring soon', scored: '' };
+  const words = { no_data: 'no score', pending: 'readiness scoring soon', scored: '' };
   return `${short(day.date)}, ${words[readiness.status]}`;
 }
 
@@ -77,15 +77,17 @@ test('picking a dot shows the dataset values for that day, with no network reque
     const view = dash(page);
     await expect(view.getByRole('group', { name: `Readiness score: ${readiness.score} of 100, ${BAND_WORD[readiness.band!]}` })).toBeVisible();
     await expect(view.getByRole('region', { name: 'Readiness' })).toContainText(readiness.verdict!);
-    await expect(view.getByRole('region', { name: 'Readiness' })).toContainText(`${readiness.baselineNights} baseline nights`);
+    await expect(view.getByRole('region', { name: 'Readiness' })).toContainText(`${readiness.nightsScored} nights scored`);
     const read = view.getByRole('region', { name: 'Daily read' });
     await expect(read).toContainText(`Readiness ${readiness.score} of 100`);
     await expect(read).toContainText(`HRV ${day.hrv} ms, `);
     await expect(read).toContainText('min asleep.');
     const contributors = view.getByRole('region', { name: 'Contributors' });
-    await expect(contributors.getByRole('listitem')).toHaveCount(7);
-    const hrv = readiness.contributors.find((entry) => entry.name === 'hrv')!;
-    await expect(contributors.getByRole('listitem').filter({ has: page.getByText('HRV', { exact: true }) })).toContainText(`${hrv.value} ms`);
+    await expect(contributors.getByRole('listitem')).toHaveCount(4);
+    await expect(contributors.getByRole('progressbar', { name: `HRV: ${readiness.strap!.parts.hrv} of 100` })).toBeVisible();
+    const readings = view.getByRole('region', { name: 'Against your normal' });
+    await expect(readings.getByRole('listitem')).toHaveCount(7);
+    await expect(readings.getByRole('listitem').filter({ has: page.getByText('HRV', { exact: true }) })).toContainText(`${day.hrv} ms`);
     await expect(stat(page, `PAI: ${day.pai} pts`)).toBeVisible();
     await expect(stat(page, `Training load: ${day.trimp} TRIMP`)).toBeVisible();
     await expect(stat(page, `Workout calories: ${day.workoutCalories} kcal`)).toBeVisible();
@@ -137,18 +139,11 @@ test('the window stepper moves by the range, stays in the year and disables at b
   await expect(view.getByText(`Average over 30 days to ${short(anchor)}`)).toBeVisible();
 });
 
-test('calibrating, no-baseline and no-data days show their own states and no score; zero stays 0 and null reads n/a', async ({ page }) => {
+test('a day without a score says so; zero stays 0 and null reads n/a', async ({ page }) => {
   await open(page);
   const view = dash(page);
   await stepBack(page, 12);
   await expect(view.getByText('Start of history')).toBeVisible();
-
-  const calibrating = pre.days.find((day) => day.readiness.status === 'calibrating' && day.pai !== null)!;
-  await dot(page, calibrating).click();
-  await expect(view.getByRole('group', { name: 'Readiness score: not available, learning' })).toBeVisible();
-  await expect(view.getByRole('region', { name: 'Daily read' })).toContainText('Readiness is calibrating');
-  await expect(view.getByRole('region', { name: 'Contributors' })).toContainText('No score for this day');
-  await expect(view.getByRole('region', { name: 'Readiness' })).not.toContainText('of 100');
 
   const zeroPai = pre.days.slice(0, 30).find((day) => day.pai === 0)!;
   await dot(page, zeroPai).click();
@@ -157,16 +152,13 @@ test('calibrating, no-baseline and no-data days show their own states and no sco
   await view.getByRole('button', { name: 'Next 30 days' }).click();
   const noData = pre.days.slice(30, 60).find((day) => day.readiness.status === 'no_data')!;
   await dot(page, noData).click();
-  await expect(view.getByRole('group', { name: 'Readiness score: not available, no data' })).toBeVisible();
-  await expect(view.getByRole('region', { name: 'Daily read' })).toContainText('Insufficient nightly HRV');
+  await expect(view.getByRole('group', { name: 'Readiness score: not available, no score' })).toBeVisible();
+  await expect(view.getByRole('region', { name: 'Daily read' })).toContainText('Your strap has no score for this night.');
+  await expect(view.getByRole('region', { name: 'Contributors' })).toContainText('No score for this day');
+  await expect(view.getByRole('region', { name: 'Against your normal' })).toHaveCount(0);
+  await expect(view.getByRole('region', { name: 'Readiness' })).not.toContainText('of 100');
   await expect(stat(page, 'PAI: n/a')).toBeVisible();
   await expect(stat(page, 'Training load: n/a')).toBeVisible();
-
-  await view.getByRole('button', { name: 'Next 30 days' }).click();
-  const noBaseline = pre.days.slice(60, 90).find((day) => day.readiness.status === 'no_baseline')!;
-  await dot(page, noBaseline).click();
-  await expect(view.getByRole('group', { name: 'Readiness score: not available, no baseline' })).toBeVisible();
-  await expect(view.getByRole('region', { name: 'Daily read' })).toContainText('Not enough recent baseline nights');
 });
 
 test('tabs switch views and Sleep, Activity and Vitals open as framed views', async ({ page }) => {

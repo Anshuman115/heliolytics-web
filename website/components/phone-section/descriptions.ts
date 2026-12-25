@@ -25,7 +25,7 @@ export const FEATURE_DESCRIPTIONS: readonly FeatureDescription[] = [
   {
     id: 'recovery',
     title: 'Readiness',
-    copy: 'A daily score built from HRV, resting heart rate, sleep and load.',
+    copy: "Your strap's daily score, with the HRV, skin temperature, resting heart rate and breathing behind it.",
     screen: 'recovery',
     regions: ['score', 'contributors', 'baseline'],
     icon: Gauge,

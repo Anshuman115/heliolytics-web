@@ -1,10 +1,18 @@
 import { addDays, isoAt } from '../dates';
-import { BALANCE_DAYS, scoredNight, usualFor, vitalsFor, type History, type Noise } from './readiness';
+import {
+  BALANCE_DAYS,
+  contributorsOf,
+  strapReadOf,
+  usualFor,
+  vitalsFor,
+  type History,
+  type Noise,
+  type ScoredNight,
+} from './readiness';
 import { hashSeed, mulberry32 } from './rng';
 import {
-  bandFor,
-  MIN_BASELINE_NIGHTS,
   MIN_SPO2_SAMPLES,
+  readinessBandFor,
   sleepEfficiency,
   verdictFor,
 } from '../health/rules';
@@ -32,9 +40,6 @@ export const DEMO_SEED = 20_261_220;
 /** The dataset spans one year, ending on the anchor day. */
 export const DEMO_DAYS = 365;
 
-/** The first nights only build a baseline; readiness stays unscored. */
-export const CALIBRATION_NIGHTS = MIN_BASELINE_NIGHTS;
-
 const ANCHOR_INDEX = DEMO_DAYS - 1;
 
 type Gap = readonly [start: number, end: number];
@@ -52,9 +57,9 @@ const TRUNCATED_NIGHT_INDEX = 188;
 const SPORTS = ['Run', 'Ride', 'Swim', 'Strength', 'Hike', 'Yoga'] as const;
 const STEP_SPORTS: Record<string, true> = { Run: true, Hike: true };
 
-/** Slow and weekly waves so the year reads like real recovery, not a repeating pattern. */
-function scoreCenter(index: number): number {
-  return 58 + 16 * Math.sin(index / 9) + 18 * Math.sin(index / 2.2 + 1);
+/** How good a night is, 0 being usual: slow and weekly waves so the year reads like real recovery. */
+function nightStrength(index: number): number {
+  return 0.6 * Math.sin(index / 9) + 0.7 * Math.sin(index / 2.2 + 1);
 }
 
 type UnscoredStatus = Exclude<ReadinessStatus, 'scored'>;
@@ -224,8 +229,8 @@ function buildStress(rng: () => number): Stress {
 }
 
 function buildScoredReadiness(
-  score: number,
-  baselineNights: number,
+  { score, strap }: ScoredNight,
+  nightsScored: number,
   hrv: number,
   sleepMins: number,
   contributors: Readiness['contributors'],
@@ -240,33 +245,24 @@ function buildScoredReadiness(
   return {
     status: 'scored',
     score,
-    band: bandFor(score),
+    band: readinessBandFor(score),
     verdict,
-    baselineNights,
+    nightsScored,
+    strap,
     contributors,
     dailyRead: reads[verdict],
   };
 }
 
-function buildUnscoredReadiness(
-  status: UnscoredStatus,
-  index: number,
-  baselineNights: number,
-): Readiness {
-  const dailyRead =
-    status === 'calibrating'
-      ? `Night ${index + 1} of ${CALIBRATION_NIGHTS}. Still learning your baseline.`
-      : status === 'no_data'
-        ? 'No strap data for this day.'
-        : status === 'no_baseline'
-          ? 'Back after a gap. Rebuilding your baseline.'
-          : 'Your night is still syncing.';
+function buildUnscoredReadiness(status: UnscoredStatus, nightsScored: number): Readiness {
+  const dailyRead = status === 'no_data' ? 'No strap data for this day.' : 'Your night is still syncing.';
   return {
     status,
     score: null,
     band: null,
     verdict: null,
-    baselineNights,
+    nightsScored,
+    strap: null,
     contributors: [],
     dailyRead,
   };
@@ -275,7 +271,7 @@ function buildUnscoredReadiness(
 function historyOf(earlier: readonly DemoDay[]): History {
   return {
     hrv: earlier.slice(-BALANCE_DAYS).flatMap((day) => day.hrv ?? []),
-    trimp: earlier.slice(-28).map((day) => day.trimp),
+    trimp: earlier.at(-1)?.trimp ?? null,
   };
 }
 
@@ -283,13 +279,13 @@ function buildDay(
   date: string,
   index: number,
   seed: number,
-  baselineNights: number,
   earlier: readonly DemoDay[],
 ): DemoDay {
+  const nightsScored = earlier.slice(-30).filter((day) => day.readiness.status === 'scored').length;
   if (STRAP_OFF.some(([start, end]) => index >= start && index <= end)) {
     return {
       date,
-      readiness: buildUnscoredReadiness('no_data', index, baselineNights),
+      readiness: buildUnscoredReadiness('no_data', nightsScored),
       steps: null,
       stress: null,
       pai: null,
@@ -345,24 +341,15 @@ function buildDay(
   };
   const sdnn = 22 + Math.round(overnightRng() * 58);
 
-  const status: ReadinessStatus =
-    index < CALIBRATION_NIGHTS
-      ? 'calibrating'
-      : STRAP_OFF.some(([, end]) => index === end + 1)
-        ? 'no_baseline'
-        : 'scored';
-
   const usual = usualFor(index);
-  let readiness: Readiness;
-  let vitals = vitalsFor(usual, noise, 0);
-  if (status === 'scored') {
-    const score = clamp(Math.round(scoreCenter(index) + (readinessRng() - 0.5) * 24), 3, 98);
-    const night = scoredNight(score, usual, noise, demoSleepScore(sleep.main), historyOf(earlier));
-    vitals = night.vitals;
-    readiness = buildScoredReadiness(score, baselineNights, vitals.hrv, sleep.main.timeInBed, night.contributors);
-  } else {
-    readiness = buildUnscoredReadiness(status, index, baselineNights);
-  }
+  const vitals = vitalsFor(usual, noise, nightStrength(index) + (readinessRng() - 0.5) * 0.9);
+  const readiness = buildScoredReadiness(
+    strapReadOf(vitals, usual),
+    nightsScored,
+    vitals.hrv,
+    sleep.main.timeInBed,
+    contributorsOf(vitals, usual, demoSleepScore(sleep.main), historyOf(earlier)),
+  );
   const { hrv, respiration } = vitals;
   const skinTemperature: SkinTemperature = { value: vitals.skinTemperature, deviation: vitals.deviation };
 
@@ -398,13 +385,10 @@ export function buildDemo(opts: {
 }): { pre: DemoDataset; post: DemoDataset } {
   const { seed, anchor } = opts;
   const days: DemoDay[] = [];
-  let recordedNights = 0;
 
   for (let index = 0; index < DEMO_DAYS; index += 1) {
     const date = addDays(anchor, index - ANCHOR_INDEX);
-    const day = buildDay(date, index, seed, recordedNights, days);
-    days.push(day);
-    if (day.sleep.main) recordedNights += 1;
+    days.push(buildDay(date, index, seed, days));
   }
 
   const postAnchor = days[ANCHOR_INDEX];
@@ -412,11 +396,7 @@ export function buildDemo(opts: {
 
   const preAnchor: DemoDay = {
     ...postAnchor,
-    readiness: buildUnscoredReadiness(
-      'pending',
-      ANCHOR_INDEX,
-      postAnchor.readiness.baselineNights,
-    ),
+    readiness: buildUnscoredReadiness('pending', postAnchor.readiness.nightsScored),
     sleep: { ...postAnchor.sleep, main: null },
     heartRate: null,
     hrv: null,

@@ -28,7 +28,7 @@ function endClock(start: string, minutes: number): string {
 function dotLabel(day: DemoDay): string {
   const { readiness } = day;
   if (readiness.status === 'scored' && readiness.band) return `${short(day.date)}, readiness ${readiness.score}, ${BAND[readiness.band]}`;
-  const words = { calibrating: 'readiness calibrating', no_baseline: 'no baseline', no_data: 'no data', pending: 'readiness scoring soon', scored: '' };
+  const words = { no_data: 'no score', pending: 'readiness scoring soon', scored: '' };
   return `${short(day.date)}, ${words[readiness.status]}`;
 }
 

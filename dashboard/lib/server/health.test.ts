@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activity, component, day, night, scoring, session } from '@/e2e/fake-data';
+import { activity, component, day, night, scoring, session, strapRead } from '@/e2e/fake-data';
 import { historyBlocks } from './blocks';
 import { duringSleep, healthDay, healthDays, latestDay, samplesOf, type DailyRow, type Night, type ServerActivity } from './health';
 
@@ -26,7 +26,7 @@ describe('healthDay', () => {
       stress: null,
       pai: null,
       spo2: { value: null, samples: 0 },
-      readiness: { status: 'no_data', score: null, baselineNights: null, contributors: [] },
+      readiness: { status: 'no_data', score: null, nightsScored: 0, strap: null, contributors: [] },
     });
   });
 
@@ -43,17 +43,32 @@ describe('healthDay', () => {
 
   it('passes effects on and drops a component the cards do not know', () => {
     const components = [
-      component('hrv', { value: 52, delta: -3, weight: 0.3, points: 0, effect: 'holdingBack' }),
+      component('hrv', { value: 52, delta: -3, effect: 'holdingBack' }),
       component('something_new', { value: 1 }),
       component('load'),
     ];
     const sent = row('2026-12-22', { readinessStatus: 'scored', readinessComponents: scoring('scored', 41, components) });
     const { readiness } = healthDay('2026-12-22', sent, undefined, []);
-    expect(readiness.baselineNights).toBe(41);
     expect(readiness.contributors).toEqual([
-      { name: 'hrv', value: 52, delta: -3, weight: 0.3, points: 0, effect: 'holdingBack' },
-      { name: 'load', value: null, delta: null, weight: null, points: null, effect: null },
+      { name: 'hrv', value: 52, delta: -3, effect: 'holdingBack' },
+      { name: 'load', value: null, delta: null, effect: null },
     ]);
+  });
+
+  it("reads the strap's own parts and what holds the day back", () => {
+    const strapReadiness = strapRead({ hrv: 62, skinTemp: 9, restingHr: 44, breathing: null }, ['skinTemp', 'restingHr', 'something_new']);
+    const sent = row('2026-12-08', { readinessStatus: 'scored', readiness: 31, strapReadiness, recoveryBaseline: { average: 78, nightsScored: 28 } });
+    expect(healthDay('2026-12-08', sent, undefined, []).readiness).toMatchObject({
+      status: 'scored',
+      score: 31,
+      nightsScored: 28,
+      strap: {
+        parts: { hrv: 62, skinTemp: 9, restingHr: 44, breathing: null },
+        holdingBack: ['skinTemp', 'restingHr'],
+        sleepHrv: 54,
+        sleepRhr: 65,
+      },
+    });
   });
 
   it('shows a measured contributor as the same whole number as the day', () => {

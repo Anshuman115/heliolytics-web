@@ -31,34 +31,41 @@ test.beforeEach(({ server }) => seed(server));
 test('the latest day shows what the server sent, and averages skip missing values', async ({ page, server }) => {
   await open(page, server);
   await expect(page.getByRole('radio', { name: 'Last 30 days' })).toBeChecked();
-  await expect(dot(page, '22 Dec, readiness 72, good')).toHaveAttribute('aria-current', 'date');
+  await expect(dot(page, '22 Dec, readiness 78, good')).toHaveAttribute('aria-current', 'date');
 
   const hero = region(page, 'Readiness');
-  await expect(hero.getByRole('group', { name: 'Readiness score: 72 of 100, Good' })).toBeVisible();
+  await expect(hero.getByRole('group', { name: 'Readiness score: 78 of 100, Good' })).toBeVisible();
   await expect(hero).toContainText('Train');
-  await expect(hero).toContainText('41 baseline nights');
+  await expect(hero).toContainText('28 nights scored');
+  await expect(hero).toContainText('RHR high');
+  await expect(hero).not.toContainText('HRV low');
 
-  const rows = region(page, 'Contributors').getByRole('listitem');
+  const contributors = region(page, 'Contributors');
+  await expect(contributors.getByRole('listitem')).toHaveText([/^HRV\s*84$/, /^Skin temperature\s*99$/, /^Resting HR\s*52$/, /^Breathing\s*100$/]);
+  await expect(contributors.getByRole('progressbar', { name: 'Resting HR: 52 of 100' })).toBeVisible();
+  await expect(contributors).toContainText('Sleep HRV 54 ms · RHR 65');
+
+  const rows = region(page, 'Against your normal').getByRole('listitem');
   await expect(rows).toHaveCount(7);
   for (const [index, parts] of [
-    ['HRV', '52 ms', 'Helping', '24 / 30 pts'],
-    ['HRV balance', '50 ms', 'Your normal', '9 / 15 pts'],
-    ['Resting HR', '54 bpm', 'Holding back', '9 / 20 pts'],
-    ["Last night's sleep", '80 of 100', '12 / 15 pts'],
-    ['Skin temperature', '34.2 °C', 'Holding back', '2 / 10 pts'],
-    ['Breathing rate', '14.6 br/min', 'Your normal', '3 / 5 pts'],
-    ["Yesterday's training load", '61 TRIMP', '2 / 5 pts'],
+    ['HRV', '52 ms', 'Better than usual'],
+    ['HRV balance', '50 ms', 'Your normal'],
+    ['Resting HR', '54 bpm', 'A little off'],
+    ["Last night's sleep", '80 of 100'],
+    ['Skin temperature', '34.2 °C', 'Off your normal'],
+    ['Breathing rate', '14.6 br/min', 'Your normal'],
+    ["Yesterday's training load", '61 TRIMP'],
   ].entries()) {
     for (const part of parts) await expect(rows.nth(index)).toContainText(part);
   }
-  for (const index of [3, 6]) await expect(rows.nth(index)).not.toContainText(/Helping|Your normal|Holding back/);
+  for (const index of [3, 6]) await expect(rows.nth(index)).not.toContainText(/usual|normal|off/i);
 
   await expect(region(page, 'Daily read')).toContainText(
     'HRV 52 ms, 4 above your usual. Resting heart rate 54 bpm, 2 above your usual. 7 h 12 min asleep.',
   );
   for (const name of [
     'Avg steps: 3000 / day',
-    'Avg readiness: 61 of 100',
+    'Avg readiness: 70 of 100',
     'Avg sleep: 6 h 36 min',
     'Avg stress: 36 of 100',
     'PAI: 55 pts',
@@ -67,7 +74,7 @@ test('the latest day shows what the server sent, and averages skip missing value
   ]) {
     await expect(group(page, name)).toBeVisible();
   }
-  await expect(page.getByText('from 50 to 72 points, 28 days without a value')).toBeAttached();
+  await expect(page.getByText('from 62 to 78 points, 28 days without a value')).toBeAttached();
   await expect(page.getByText('from 0 to 8000 steps, 26 days without a value')).toBeAttached();
   await expect(page.getByRole('banner').getByLabel('Sync status')).toContainText('Data through 22 Dec');
   await noBrokenValues(page);
@@ -84,7 +91,7 @@ test('sleep keeps the night and the naps apart', async ({ page, server }) => {
   await expect(region(page, 'Naps')).toContainText('13:00 – 13:40');
   await expect(region(page, 'Day total')).toContainText('7h 47m');
 
-  await dot(page, '17 Dec, readiness 50, fair').click();
+  await dot(page, '17 Dec, readiness 62, fair').click();
   await expect(region(page, 'Night unavailable')).toContainText('No sleep recorded for this night.');
   await expect(region(page, 'Naps')).toContainText('1 nap · 30m asleep');
   await expect(region(page, 'Day total')).toHaveCount(0);
@@ -133,26 +140,26 @@ test('a zero is zero, a null is missing, a day without a row is a gap, and unsco
   await open(page, server);
   const hero = region(page, 'Readiness');
 
-  await dot(page, '21 Dec, no data').click();
-  await expect(hero).toContainText('No data');
+  await dot(page, '21 Dec, no score').click();
+  await expect(hero).toContainText('No score');
   await expect(group(page, 'Training load: 0 TRIMP')).toBeVisible();
   await expect(group(page, 'PAI: n/a')).toBeVisible();
   await expect(group(page, 'Workout calories: n/a')).toBeVisible();
   await expect(region(page, 'Contributors')).toContainText('No score for this day');
 
-  await dot(page, '20 Dec, no data').click();
+  await dot(page, '20 Dec, no score').click();
   await expect(group(page, 'Training load: n/a')).toBeVisible();
   await tab(page, 'Vitals').click();
   await expect(group(page, 'SpO2: n/a')).toBeVisible();
   await tab(page, 'Overview').click();
 
-  await dot(page, '19 Dec, readiness calibrating').click();
-  await expect(hero).toContainText('Learning');
-  await expect(hero).toContainText('Calibrating · 9 of 14 nights.');
+  await dot(page, '19 Dec, no score').click();
+  await expect(hero).toContainText('Your strap has no score for this night.');
+  await expect(region(page, 'Against your normal')).toContainText('47 ms');
 
-  await dot(page, '18 Dec, no baseline').click();
-  await expect(hero).toContainText('No baseline');
-  await expect(region(page, 'Daily read')).toContainText('17 baseline nights');
+  await dot(page, '18 Dec, no score').click();
+  await expect(hero).toContainText('No score');
+  await expect(region(page, 'Against your normal')).toHaveCount(0);
   await noBrokenValues(page);
 });
 
@@ -161,8 +168,8 @@ test.describe('in another time zone', () => {
 
   test('days and times stay IST', async ({ page, server }) => {
     await open(page, server);
-    await expect(dot(page, '22 Dec, readiness 72, good')).toHaveAttribute('aria-current', 'date');
-    await expect(page.getByRole('button', { name: 'Select Dec 22, readiness 72, good' })).toBeVisible();
+    await expect(dot(page, '22 Dec, readiness 78, good')).toHaveAttribute('aria-current', 'date');
+    await expect(page.getByRole('button', { name: 'Select Dec 22, readiness 78, good' })).toBeVisible();
     await expect(region(page, 'Readiness')).toContainText('Tue 22 Dec');
     await expect(page.getByRole('banner').getByLabel('Sync status')).toContainText('Last ingest 22 Dec, 01:30 IST');
     await tab(page, 'Sleep').click();
@@ -177,11 +184,11 @@ test('each period is read once, when it is first shown', async ({ page, server }
   for (const path of ENDPOINTS) expect(reads(server, path)).toEqual([NEWEST]);
 
   await previous(page).click();
-  await expect(dot(page, '10 Nov, readiness 40, fair')).toBeVisible();
+  await expect(dot(page, '10 Nov, readiness 40, low')).toBeVisible();
   for (const path of ENDPOINTS) expect(reads(server, path)).toEqual([NEWEST, SECOND]);
 
   await next(page).click();
-  await expect(dot(page, '22 Dec, readiness 72, good')).toBeVisible();
+  await expect(dot(page, '22 Dec, readiness 78, good')).toBeVisible();
   for (const path of ENDPOINTS) expect(reads(server, path)).toEqual([NEWEST, SECOND]);
 });
 
@@ -198,7 +205,7 @@ test('the picker stays usable while a period is slow', async ({ page, server }) 
   await expect(region(page, 'Readiness')).toContainText('Train');
   await previous(page).click();
   release();
-  await expect(dot(page, '10 Nov, readiness 40, fair')).toBeVisible();
+  await expect(dot(page, '10 Nov, readiness 40, low')).toBeVisible();
 });
 
 test('after a failed period the picker stays usable, and retry repeats only that read', async ({
@@ -220,7 +227,7 @@ test('after a failed period the picker stays usable, and retry repeats only that
   server.answer(DAILY + SECOND);
   const before = server.requests.length;
   await picker(page).getByRole('button', { name: 'Try again' }).click();
-  await expect(dot(page, '10 Nov, readiness 40, fair')).toBeVisible();
+  await expect(dot(page, '10 Nov, readiness 40, low')).toBeVisible();
   expect(server.requests.slice(before).map((request) => request.path + request.query)).toEqual([DAILY + SECOND]);
 });
 
@@ -230,7 +237,7 @@ test('stepping back stops at one year', async ({ page, server }) => {
   await expect(previous(page)).toBeDisabled();
   await expect(picker(page)).toContainText('Start of history');
   await expect(picker(page)).toContainText('23 Dec to 21 Jan');
-  await expect(dot(page, '23 Dec, no data')).toBeVisible();
+  await expect(dot(page, '23 Dec, no score')).toBeVisible();
   for (const path of ENDPOINTS) {
     const from = reads(server, path).map((query) => new URLSearchParams(query).get('from')!);
     expect(from.sort()[0]).toBe('2025-12-23');
@@ -240,13 +247,13 @@ test('stepping back stops at one year', async ({ page, server }) => {
 
 test('newer data on return joins the newest period and leaves the selection', async ({ page, server }) => {
   await open(page, server);
-  await dot(page, '19 Dec, readiness calibrating').click();
+  await dot(page, '19 Dec, no score').click();
   server.coverage.dataThrough = '2026-12-23T05:00:00Z';
   server.days.push(day('2026-12-23', scored(90, 'good', 'Push', 42)));
   await comeBack(page);
 
   await expect(dot(page, '23 Dec, readiness 90, good')).toBeHidden();
-  await expect(dot(page, '19 Dec, readiness calibrating')).toHaveAttribute('aria-current', 'date');
+  await expect(dot(page, '19 Dec, no score')).toHaveAttribute('aria-current', 'date');
   await expect.poll(() => reads(server, DAILY).at(-1)).toBe('?from=2026-11-23&to=2026-12-23');
   await next(page).click();
   await expect(dot(page, '23 Dec, readiness 90, good')).toHaveAttribute('aria-current', 'date');

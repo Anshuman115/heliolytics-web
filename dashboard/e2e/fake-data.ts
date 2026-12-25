@@ -42,6 +42,7 @@ export function day(dayKey: string, fields: Fields = {}) {
     readinessComponents: null,
     verdict: null,
     recoveryBaseline: { average: null, nightsScored: 0 },
+    strapReadiness: null,
     sleepDebtMin: null,
     hrvSdnn: null,
     updatedAt: `${dayKey}T12:00:00Z`,
@@ -49,7 +50,12 @@ export function day(dayKey: string, fields: Fields = {}) {
   };
 }
 
-/** One entry of the stored readiness result, as the server enriches it. */
+/** The strap's own record of a night. */
+export function strapRead(components: Fields, holdingBack: string[] = []): Fields {
+  return { sleepHrvMs: 54, sleepRhrBpm: 65, components, holdingBack };
+}
+
+/** One reading against its normal. */
 export function component(name: string, fields: Fields = {}): Fields {
   return {
     name,
@@ -57,16 +63,9 @@ export function component(name: string, fields: Fields = {}): Fields {
     x: null,
     center: null,
     sd: null,
-    sdPersonal: null,
     n: null,
-    z: null,
-    sub: null,
-    weight: null,
-    points: null,
     nights: null,
-    chronic: null,
-    ratio: null,
-    dev: null,
+    z: null,
     delta: null,
     effect: null,
     series7: [null, null, null, null, null, null, null],
@@ -75,7 +74,7 @@ export function component(name: string, fields: Fields = {}): Fields {
 }
 
 export function scoring(status: string, baselineNights: number, components: Fields[] = []) {
-  return { status, score: null, raw: null, baselineNights, components, flags: [] };
+  return { status, baselineNights, components, flags: [] };
 }
 
 type Span = [start: string, end: string, type: number];

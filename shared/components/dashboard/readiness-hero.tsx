@@ -6,7 +6,7 @@ import { Dot, type DotKind } from '@shared/components/dots/dot';
 import type { NumberStyle } from '@shared/lib/dashboard/context';
 import type { HealthDay, ReadinessVerdict } from '@shared/lib/health/types';
 import { formatDayLong } from '@shared/lib/format';
-import { BAND_LABEL, READINESS_STATUS } from './readiness-status';
+import { BAND_LABEL, LOW_PART_LABEL, READINESS_STATUS } from './readiness-status';
 import { Value } from './value';
 
 const HERO_FONT_PX = 96;
@@ -26,12 +26,12 @@ function accessibleScore(day: HealthDay): string {
   return `Readiness score: not available, ${READINESS_STATUS[readiness.status].word.toLowerCase()}`;
 }
 
-/** The recovery hero: score, band, verdict and baseline nights, or a labelled state with no score. */
+/** The recovery hero: score, band, verdict and what holds the day back, or a labelled state with no score. */
 export function ReadinessHero({ day, numberStyle }: { day: HealthDay; numberStyle: NumberStyle }) {
   const { readiness } = day;
   const scored = readiness.status === 'scored' && readiness.score !== null;
   const VerdictArrow = readiness.verdict ? VERDICT_ARROW[readiness.verdict] : null;
-  const pendingKind: DotKind = readiness.status === 'pending' || readiness.status === 'calibrating' ? 'pending' : 'empty';
+  const pendingKind: DotKind = readiness.status === 'pending' ? 'pending' : 'empty';
 
   return (
     <section aria-label="Readiness" className="flex flex-col gap-4 rounded-card bg-card p-5 md:p-6">
@@ -82,6 +82,11 @@ export function ReadinessHero({ day, numberStyle }: { day: HealthDay; numberStyl
             {BAND_LABEL[readiness.band]}
           </span>
         )}
+        {readiness.strap?.holdingBack.map((part) => (
+          <span key={part} className="rounded-pill bg-well px-3 py-1 font-medium text-ink">
+            {LOW_PART_LABEL[part]}
+          </span>
+        ))}
         <span>{READINESS_STATUS[readiness.status].note(readiness)}</span>
       </div>
     </section>

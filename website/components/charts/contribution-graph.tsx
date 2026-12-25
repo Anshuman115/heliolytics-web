@@ -7,7 +7,6 @@ import {
   formatISO,
   getDay,
   getMonth,
-  getYear,
   nextDay,
   parseISO,
   subWeeks,
@@ -34,11 +33,6 @@ type Week = Array<Activity | undefined>;
 export type Labels = {
   months?: string[];
   weekdays?: string[];
-  totalCount?: string;
-  legend?: {
-    less?: string;
-    more?: string;
-  };
 };
 
 type MonthLabel = {
@@ -64,11 +58,6 @@ const DEFAULT_MONTH_LABELS = [
 const DEFAULT_LABELS: Labels = {
   months: DEFAULT_MONTH_LABELS,
   weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-  totalCount: "{{count}} activities in {{year}}",
-  legend: {
-    less: "Less",
-    more: "More",
-  },
 };
 
 type ContributionGraphContextType = {
@@ -81,9 +70,7 @@ type ContributionGraphContextType = {
   labels: Labels;
   labelHeight: number;
   maxLevel: number;
-  totalCount: number;
   weekStart: WeekDay;
-  year: number;
   width: number;
   height: number;
 };
@@ -231,7 +218,6 @@ export type ContributionGraphProps = HTMLAttributes<HTMLDivElement> & {
   labels?: Labels;
   maxLevel?: number;
   style?: CSSProperties;
-  totalCount?: number;
   weekStart?: WeekDay;
   children: ReactNode;
   className?: string;
@@ -246,7 +232,6 @@ export const ContributionGraph = ({
   labels: labelsProp = undefined,
   maxLevel: maxLevelProp = 4,
   style = {},
-  totalCount: totalCountProp = undefined,
   weekStart = 0,
   className,
   ...props
@@ -257,16 +242,6 @@ export const ContributionGraph = ({
 
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
   const labelHeight = fontSize + LABEL_MARGIN;
-
-  const year =
-    data.length > 0
-      ? getYear(parseISO(data[0].date))
-      : new Date().getFullYear();
-
-  const totalCount =
-    typeof totalCountProp === "number"
-      ? totalCountProp
-      : data.reduce((sum, activity) => sum + activity.count, 0);
 
   const width = weeks.length * (blockSize + blockMargin) - blockMargin;
   const height = labelHeight + (blockSize + blockMargin) * 7 - blockMargin;
@@ -287,9 +262,7 @@ export const ContributionGraph = ({
         labels,
         labelHeight,
         maxLevel,
-        totalCount,
         weekStart,
-        year,
         width,
         height,
       }}
@@ -419,99 +392,3 @@ export const ContributionGraphCalendar = ({
   );
 };
 
-export type ContributionGraphFooterProps = HTMLAttributes<HTMLDivElement>;
-
-export const ContributionGraphFooter = ({
-  className,
-  ...props
-}: ContributionGraphFooterProps) => (
-  <div
-    className={cn(
-      "flex flex-wrap gap-1 whitespace-nowrap sm:gap-x-4",
-      className
-    )}
-    {...props}
-  />
-);
-
-export type ContributionGraphTotalCountProps = Omit<
-  HTMLAttributes<HTMLDivElement>,
-  "children"
-> & {
-  children?: (props: { totalCount: number; year: number }) => ReactNode;
-};
-
-export const ContributionGraphTotalCount = ({
-  className,
-  children,
-  ...props
-}: ContributionGraphTotalCountProps) => {
-  const { totalCount, year, labels } = useContributionGraph();
-
-  if (children) {
-    return <>{children({ totalCount, year })}</>;
-  }
-
-  return (
-    <div className={cn("text-muted-foreground", className)} {...props}>
-      {labels.totalCount
-        ? labels.totalCount
-            .replace("{{count}}", String(totalCount))
-            .replace("{{year}}", String(year))
-        : `${totalCount} activities in ${year}`}
-    </div>
-  );
-};
-
-export type ContributionGraphLegendProps = Omit<
-  HTMLAttributes<HTMLDivElement>,
-  "children"
-> & {
-  children?: (props: { level: number }) => ReactNode;
-};
-
-export const ContributionGraphLegend = ({
-  className,
-  children,
-  ...props
-}: ContributionGraphLegendProps) => {
-  const { labels, maxLevel, blockSize, blockRadius } = useContributionGraph();
-
-  return (
-    <div
-      className={cn("ml-auto flex items-center gap-[3px]", className)}
-      {...props}
-    >
-      <span className="mr-1 text-muted-foreground">
-        {labels.legend?.less || "Less"}
-      </span>
-      {new Array(maxLevel + 1).fill(undefined).map((_, level) =>
-        children ? (
-          <Fragment key={level}>{children({ level })}</Fragment>
-        ) : (
-          <svg height={blockSize} key={level} width={blockSize}>
-            <title>{`${level} contributions`}</title>
-            <rect
-              className={cn(
-                "stroke-[1px] stroke-border",
-                'data-[level="0"]:fill-muted',
-                'data-[level="1"]:fill-muted-foreground/20',
-                'data-[level="2"]:fill-muted-foreground/40',
-                'data-[level="3"]:fill-muted-foreground/60',
-                'data-[level="4"]:fill-muted-foreground/80'
-              )}
-              data-level={level}
-              height={blockSize}
-              rx={blockRadius}
-              ry={blockRadius}
-              width={blockSize}
-            />
-          </svg>
-        )
-      )}
-      <span className="ml-1 text-muted-foreground">
-        {labels.legend?.more || "More"}
-      </span>
-    </div>
-  );
-};

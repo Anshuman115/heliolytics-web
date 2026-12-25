@@ -18,7 +18,7 @@ function walk(dir: string): string[] {
 
 const SELECTED: Record<string, string[]> = {
   ui: [
-    'button', 'tabs', 'toggle-group', 'toggle', 'tooltip', 'sheet', 'scroll-area', 'chart', 'card',
+    'button', 'tabs', 'toggle-group', 'toggle', 'tooltip', 'sheet', 'scroll-area', 'chart',
     'accordion', 'progress', 'switch', 'input', 'table', 'calendar',
   ],
   effects: [

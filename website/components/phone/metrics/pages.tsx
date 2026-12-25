@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import type { ContributorEffect, ContributorName, DemoDataset } from '@shared/lib/demo';
+import { EFFECT_WORD } from '@shared/components/dashboard/night-readings-card';
+import type { ContributorName, DemoDataset } from '@shared/lib/demo';
 import { dayAt } from '@shared/lib/dashboard/days';
 import {
   ACTIVE_MINUTES_AIM,
@@ -817,13 +818,6 @@ const CONTRIBUTOR: Record<ContributorName, { label: string; format: (value: numb
   load: { label: "Yesterday's Load", format: (value) => String(Math.round(value)) },
 };
 
-const EFFECT_WORD: Record<ContributorEffect, string> = {
-  helping: 'Helping',
-  normal: 'Your normal',
-  holdingBackALittle: 'Holding back',
-  holdingBack: 'Holding back',
-};
-
 export function RecoveryContributorsPage({ screen, onBack, dataset, day }: MetricPageProps) {
   const readiness = dayAt(dataset.days, day)?.readiness;
   const points = metricPoints(dataset, day, 'recovery');
@@ -867,7 +861,7 @@ export function RecoveryContributorsPage({ screen, onBack, dataset, day }: Metri
       chart={chart}
       dots={dots}
     >
-      <DetailCard title="CONTRIBUTORS">
+      <DetailCard title="AGAINST YOUR NORMAL">
         {readiness.contributors.map((contributor, index) => (
           <div
             key={contributor.name}
