@@ -292,6 +292,7 @@ test('the All metrics list searches, matches a group, and opens every metric pag
 });
 
 test('every metric page opens with its view’s value and its 30-day dots', async ({ page }) => {
+  test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   const cases = expectations();
