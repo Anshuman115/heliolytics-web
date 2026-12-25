@@ -11,9 +11,10 @@ import type {
   ReadinessBand,
   ReadinessStatus,
   ReadinessVerdict,
+  StrapRead,
 } from '../health/types';
 
-export type { ContributorEffect, ContributorName, ReadinessBand, ReadinessStatus, ReadinessVerdict } from '../health/types';
+export type { ContributorName, ReadinessBand, ReadinessStatus, ReadinessVerdict } from '../health/types';
 
 export type ReadinessContributor = Contributor;
 
@@ -22,8 +23,9 @@ export type Readiness = {
   score: number | null;
   band: ReadinessBand | null;
   verdict: ReadinessVerdict | null;
-  /** Nights recorded before this day; a score needs at least 14. */
-  baselineNights: number;
+  /** Nights with a score in the 30 days before this one. */
+  nightsScored: number;
+  strap: StrapRead | null;
   contributors: ReadinessContributor[];
   dailyRead: string;
 };

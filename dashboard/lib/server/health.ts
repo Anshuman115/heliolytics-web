@@ -3,6 +3,7 @@ import { addDays, anchorFromDate } from '@shared/lib/dates';
 import { dayAt } from '@shared/lib/dashboard/days';
 import {
   CONTRIBUTOR_NAMES,
+  STRAP_PARTS,
   type ActivitySession,
   type Contributor,
   type HealthDay,
@@ -10,8 +11,18 @@ import {
   type Sample,
   type SleepSession,
   type SleepStage,
+  type StrapPart,
+  type StrapRead,
 } from '@shared/lib/health/types';
 import { HISTORY_DAYS, type Block } from './blocks';
+
+/** The strap's own record of a night; servers before 1.0.7 send none, or no `holdingBack`. */
+type ServerStrapRead = {
+  sleepHrvMs: number | null;
+  sleepRhrBpm: number | null;
+  components: Record<StrapPart, number | null>;
+  holdingBack?: string[];
+};
 
 export type DailyRow = {
   dayKey: string;
@@ -28,10 +39,12 @@ export type DailyRow = {
   trainingLoad: number | null;
   paiScore: number | null;
   readiness: number | null;
-  readinessStatus: Readiness['status'] | null;
+  readinessStatus: string | null;
   readinessBand: Readiness['band'];
   verdict: Readiness['verdict'];
-  readinessComponents: { baselineNights: number; components: Contributor[] } | null;
+  readinessComponents: { components: Contributor[] } | null;
+  recoveryBaseline: { nightsScored: number } | null;
+  strapReadiness?: ServerStrapRead | null;
   timeInBedMins: number | null;
   sleepEfficiencyPct: number | null;
 };
@@ -83,18 +96,29 @@ function contributorValue({ name, value }: Contributor): number | null {
   return measured && value !== null ? Math.round(value * 10) / 10 : value;
 }
 
-function readinessOf(row: DailyRow | undefined): Readiness {
-  const scoring = row?.readinessComponents;
-  const known = scoring?.components.filter((component) => CONTRIBUTOR_NAMES.includes(component.name)) ?? [];
+function strapReadOf(read: ServerStrapRead): StrapRead {
   return {
-    status: row?.readinessStatus ?? 'no_data',
-    score: row?.readiness ?? null,
-    band: row?.readinessBand ?? null,
-    verdict: row?.verdict ?? null,
-    baselineNights: scoring?.baselineNights ?? null,
+    parts: read.components,
+    holdingBack: STRAP_PARTS.filter((part) => read.holdingBack?.includes(part)),
+    sleepHrv: read.sleepHrvMs,
+    sleepRhr: read.sleepRhrBpm,
+  };
+}
+
+function readinessOf(row: DailyRow | undefined): Readiness {
+  const known = row?.readinessComponents?.components.filter(({ name }) => CONTRIBUTOR_NAMES.includes(name)) ?? [];
+  // Servers up to 1.0.6 send a score they calculated, without strapReadiness.
+  const scored = row?.readinessStatus === 'scored' && row.strapReadiness ? row : null;
+  return {
+    status: scored ? 'scored' : 'no_data',
+    score: scored?.readiness ?? null,
+    band: scored?.readinessBand ?? null,
+    verdict: scored?.verdict ?? null,
+    nightsScored: row?.recoveryBaseline?.nightsScored ?? null,
+    strap: row?.strapReadiness ? strapReadOf(row.strapReadiness) : null,
     contributors: known.map((component) => {
-      const { name, delta, weight, points, effect } = component;
-      return { name, value: contributorValue(component), delta, weight, points, effect };
+      const { name, delta, effect } = component;
+      return { name, value: contributorValue(component), delta, effect };
     }),
   };
 }

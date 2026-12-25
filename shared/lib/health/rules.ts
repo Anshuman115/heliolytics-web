@@ -1,24 +1,28 @@
 import type { SleepStages } from '../demo/types';
 import type { ReadinessBand, ReadinessVerdict } from './types';
 
-/** A score needs at least this many prior nights with data. */
-export const MIN_BASELINE_NIGHTS = 14;
-
 /** SpO2 reports a daily value only from this many samples upward. */
 export const MIN_SPO2_SAMPLES = 3;
 
-/** Good >= 67, fair 34-66, low <= 33. */
-export function bandFor(score: number): ReadinessBand {
+/** Readiness: good >= 75, fair 60-74, low < 60. */
+export function readinessBandFor(score: number): ReadinessBand {
+  if (score >= 75) return 'good';
+  if (score >= 60) return 'fair';
+  return 'low';
+}
+
+/** Sleep score: good >= 67, fair 34-66, low <= 33. */
+export function sleepBandFor(score: number): ReadinessBand {
   if (score >= 67) return 'good';
   if (score >= 34) return 'fair';
   return 'low';
 }
 
-/** Push >= 80, Train 67-79, Easy 34-66, Rest < 34. */
+/** Push >= 88, Train 75-87, Easy 60-74, Rest < 60. */
 export function verdictFor(score: number): ReadinessVerdict {
-  if (score >= 80) return 'Push';
-  if (score >= 67) return 'Train';
-  if (score >= 34) return 'Easy';
+  if (score >= 88) return 'Push';
+  if (score >= 75) return 'Train';
+  if (score >= 60) return 'Easy';
   return 'Rest';
 }
 

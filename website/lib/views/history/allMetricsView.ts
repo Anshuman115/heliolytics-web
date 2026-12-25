@@ -21,6 +21,7 @@ import {
 } from '../day';
 import { nightVitalsView } from '@/lib/views/day/night-vitals';
 import type { DemoDataset, DemoDay } from '@shared/lib/demo/types';
+import { readinessBandFor } from '@shared/lib/health/rules';
 import type { ViewResult } from '@shared/lib/views/types';
 import type { MetricBand } from './types';
 import {
@@ -167,7 +168,7 @@ const UNITS: Record<AllMetricId, string> = {
 export function allMetricBandFor(id: AllMetricId, value: number): MetricBand {
   switch (id) {
     case 'recovery':
-      return higherIsBetter(value, 70, 40);
+      return readinessBandFor(value);
     case 'energy':
       return higherIsBetter(value, 80, 40);
     case 'recoveryTime':

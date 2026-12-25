@@ -58,61 +58,6 @@ type TerminalTypingMotionComponent = ComponentType<
   Omit<HTMLMotionProps<"span">, "ref"> & RefAttributes<HTMLElement>
 >
 
-interface AnimatedSpanProps extends MotionProps {
-  children: React.ReactNode
-  delay?: number
-  className?: string
-  startOnView?: boolean
-}
-
-export const AnimatedSpan = ({
-  children,
-  delay = 0,
-  className,
-  startOnView = false,
-  onAnimationComplete,
-  ...props
-}: AnimatedSpanProps) => {
-  const elementRef = useRef<HTMLDivElement | null>(null)
-  const isInView = useInView(elementRef as React.RefObject<Element>, {
-    amount: 0.3,
-    once: true,
-  })
-
-  const sequence = useSequence()
-  const itemIndex = useItemIndex()
-  const [hasStarted, setHasStarted] = useState(false)
-  useEffect(() => {
-    if (!sequence || itemIndex === null) return
-    if (!sequence.sequenceStarted) return
-    if (hasStarted) return
-    if (sequence.activeIndex === itemIndex) {
-      setHasStarted(true)
-    }
-  }, [sequence, hasStarted, itemIndex])
-
-  const shouldAnimate = sequence ? hasStarted : startOnView ? isInView : true
-
-  return (
-    <motion.div
-      ref={elementRef}
-      initial={{ opacity: 0, y: -5 }}
-      animate={shouldAnimate ? { opacity: 1, y: 0 } : { opacity: 0, y: -5 }}
-      transition={{ duration: 0.3, delay: sequence ? 0 : delay / 1000 }}
-      className={cn("grid text-sm font-normal tracking-tight", className)}
-      onAnimationComplete={(definition) => {
-        onAnimationComplete?.(definition)
-        if (!sequence) return
-        if (itemIndex === null) return
-        sequence.completeItem(itemIndex)
-      }}
-      {...props}
-    >
-      {children}
-    </motion.div>
-  )
-}
-
 interface TypingAnimationProps extends Omit<MotionProps, "children"> {
   children: string
   className?: string

@@ -142,7 +142,6 @@ export function HistorySection() {
                   blockRadius={BLOCK / 2}
                   fontSize={11}
                   maxLevel={MAX_LEVEL}
-                  totalCount={counts.good + counts.fair + counts.low}
                   aria-hidden
                 >
                   <ContributionGraphCalendar>

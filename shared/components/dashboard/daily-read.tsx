@@ -31,7 +31,7 @@ function facts(day: HealthDay): string {
 /** The daily read card: a scored day's measurements, otherwise why there is no score. */
 export function DailyRead({ day }: { day: HealthDay }) {
   const text = READINESS_STATUS[day.readiness.status];
-  const copy = day.readiness.status === 'scored' ? facts(day) : text.copy(day.readiness);
+  const copy = day.readiness.status === 'scored' ? facts(day) : text.copy;
   return (
     <section aria-label="Daily read" className="flex items-start gap-4 rounded-card bg-card p-5 md:p-6">
       <IconTile icon={Sparkles} />

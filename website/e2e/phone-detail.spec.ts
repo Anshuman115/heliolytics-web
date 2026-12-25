@@ -133,7 +133,7 @@ test('the Recovery card opens Recovery for the shown day, with its score, contri
   await expect(panel.getByText(String(day.readiness.score), { exact: true }).first()).toBeVisible();
   await expect(panel.getByText(day.readiness.verdict!, { exact: true })).toBeVisible();
   await expect(panel.getByText(day.readiness.dailyRead, { exact: false })).toBeVisible();
-  for (const label of ['Contributors', 'HRV', 'HRV balance', 'Resting HR', 'Sleep', 'Skin temp', 'Breathing', 'Load', '30-day baseline', 'Strap']) {
+  for (const label of ['Contributors', 'HRV', 'Skin temp', 'Resting HR', 'Breathing', 'Sleep HRV', '30-day baseline']) {
     await expect(panel.getByText(label, { exact: false }).first()).toBeVisible();
   }
 
@@ -236,26 +236,6 @@ test('a no-data day shows each detail screen’s empty state', async ({ page }) 
   await recovery.getByRole('button', { name: 'Back' }).click();
   await expect(view(page)).toHaveCount(0);
   await expect(phone(page).getByRole('button', { name: /^Open Recovery for/ })).toBeVisible();
-});
-
-test('a calibrating day shows Recovery learning its baseline, without a score', async ({ page }) => {
-  await open(page);
-  const day = pre.days[3]!;
-  expect(day.readiness.status).toBe('calibrating');
-  await pickDate(page, day.date);
-  await phone(page).getByRole('button', { name: `Open Recovery for ${formatDayShort(day.date)}` }).click();
-
-  const panel = view(page);
-  await expect(panel.getByRole('heading', { name: 'Recovery' })).toBeVisible();
-  await expect(panel.getByText('Learning', { exact: true })).toBeVisible();
-  await expect(panel.getByText('learning you', { exact: false })).toBeVisible();
-  await expect(panel.getByText('Baseline', { exact: false }).first()).toBeVisible();
-  await expect(panel.getByText(`${day.readiness.baselineNights} of 14`, { exact: false })).toBeVisible();
-  await expect(
-    panel.getByText(`Calibrating · ${day.readiness.baselineNights} of 14 nights.`, { exact: false }),
-  ).toBeVisible();
-  await expect(panel.getByText('Raw signals', { exact: false })).toBeVisible();
-  await panel.getByRole('button', { name: 'Back' }).click();
 });
 
 test('a dot opens Day for its own day, with the dataset values and the strain sheet', async ({ page }) => {

@@ -318,5 +318,3 @@ export {
   TableOfContentsLink,
 };
 
-export default TableOfContents;
-

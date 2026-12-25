@@ -1,31 +1,32 @@
 import { describe, expect, it } from 'vitest';
 import {
-  bandFor,
   MIN_SPO2_SAMPLES,
+  readinessBandFor,
+  sleepBandFor,
   sleepEfficiency,
   stressZone,
   verdictFor,
 } from './rules';
 
 describe('readiness rules', () => {
-  it('maps scores to bands at the spec thresholds', () => {
-    expect(bandFor(100)).toBe('good');
-    expect(bandFor(67)).toBe('good');
-    expect(bandFor(66)).toBe('fair');
-    expect(bandFor(34)).toBe('fair');
-    expect(bandFor(33)).toBe('low');
-    expect(bandFor(0)).toBe('low');
+  it.each([
+    [100, 'good', 'Push'],
+    [88, 'good', 'Push'],
+    [87, 'good', 'Train'],
+    [75, 'good', 'Train'],
+    [74, 'fair', 'Easy'],
+    [60, 'fair', 'Easy'],
+    [59, 'low', 'Rest'],
+    [0, 'low', 'Rest'],
+  ] as const)('reads %i as %s and %s', (score, band, verdict) => {
+    expect(readinessBandFor(score)).toBe(band);
+    expect(verdictFor(score)).toBe(verdict);
   });
+});
 
-  it('maps scores to verdicts at the spec thresholds', () => {
-    expect(verdictFor(100)).toBe('Push');
-    expect(verdictFor(80)).toBe('Push');
-    expect(verdictFor(79)).toBe('Train');
-    expect(verdictFor(67)).toBe('Train');
-    expect(verdictFor(66)).toBe('Easy');
-    expect(verdictFor(34)).toBe('Easy');
-    expect(verdictFor(33)).toBe('Rest');
-    expect(verdictFor(0)).toBe('Rest');
+describe('sleep score bands', () => {
+  it('keeps its own thresholds', () => {
+    expect([67, 66, 34, 33].map(sleepBandFor)).toEqual(['good', 'fair', 'fair', 'low']);
   });
 });
 

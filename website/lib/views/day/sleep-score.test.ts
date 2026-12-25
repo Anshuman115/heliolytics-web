@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, bandFor } from '@shared/lib/demo';
+import { addDays, sleepBandFor } from '@shared/lib/demo';
 import { SLEEP_NEED_MIN, sleepScoreView } from './sleep-score';
 import {
   ANCHOR,
@@ -40,7 +40,7 @@ describe('sleepScoreView', () => {
       value: awake,
       rating: expectedAwake,
     });
-    expect(value.band).toBe(bandFor(value.score));
+    expect(value.band).toBe(sleepBandFor(value.score));
     expect(value.score).toBeGreaterThanOrEqual(1);
     expect(value.score).toBeLessThanOrEqual(100);
   });

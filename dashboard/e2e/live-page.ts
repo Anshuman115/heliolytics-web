@@ -1,6 +1,6 @@
 /** The signed-in dashboard over a seeded fake server, and the parts of it the tests look at. */
 import type { Page } from '@playwright/test';
-import { activity, component, day, night, scoring, session, type Fields } from './fake-data';
+import { activity, component, day, night, scoring, session, strapRead, type Fields } from './fake-data';
 import { SERVER, type FakeServer } from './fake-server';
 import { expect } from './fixtures';
 
@@ -19,28 +19,34 @@ export const scored = (score: number, band: string, verdict: string, nights: num
   readinessBand: band,
   verdict,
   readinessComponents: scoring('scored', nights, components),
+  recoveryBaseline: { average: 76, nightsScored: 28 },
+  strapReadiness: strapRead({ hrv: 84, skinTemp: 99, restingHr: 52, breathing: 100 }, ['restingHr']),
 });
 
 export const unscored = (status: string, nights: number) => ({ readinessStatus: status, readinessComponents: scoring(status, nights) });
 
 export const CONTRIBUTORS = [
-  component('hrv', { value: 52, delta: 4, weight: 0.3, points: 24, effect: 'helping' }),
-  component('hrv_balance', { value: Math.log(50), weight: 0.15, points: 9, effect: 'normal' }),
-  component('sleeping_hr', { value: 54, delta: 2, weight: 0.2, points: 9, effect: 'holdingBackALittle' }),
-  component('sleep', { value: 80, weight: 0.15, points: 12 }),
-  component('skin_temp', { value: 34.2, weight: 0.1, points: 2, effect: 'holdingBack' }),
-  component('resp_rate', { value: 14.6, weight: 0.05, points: 3, effect: 'normal' }),
-  component('load', { value: 61, weight: 0.05, points: 2 }),
-  component('something_new', { value: 1, weight: 0.5, points: 50, effect: 'helping' }),
+  component('hrv', { value: 52, delta: 4, effect: 'helping' }),
+  component('hrv_balance', { value: Math.log(50), effect: 'normal' }),
+  component('sleeping_hr', { value: 54, delta: 2, effect: 'holdingBackALittle' }),
+  component('sleep', { value: 80 }),
+  component('skin_temp', { value: 34.2, effect: 'holdingBack' }),
+  component('resp_rate', { value: 14.6, effect: 'normal' }),
+  component('load', { value: 61 }),
+  component('something_new', { value: 1, effect: 'helping' }),
 ];
 
-/** 22 Dec is full, 21 is nearly empty, 20 has no row, 19 calibrates, 18 has no baseline, 17 has only a nap. */
+/** 22 Dec is full, 21 is nearly empty, 20 has no row, 19 has readings and no score, 18 is an older server's state, 17 has only a nap. */
 export function seed(server: FakeServer) {
   server.days = [
-    day('2026-11-10', { steps: 4321, ...scored(40, 'fair', 'Easy', 20) }),
-    day('2026-12-17', { steps: 1000, stressAvg: 41, ...scored(50, 'fair', 'Easy', 36) }),
-    day('2026-12-18', { ...unscored('no_baseline', 17) }),
-    day('2026-12-19', { steps: 3001, ...unscored('calibrating', 9) }),
+    day('2026-11-10', { steps: 4321, ...scored(40, 'low', 'Rest', 20) }),
+    day('2026-12-17', { steps: 1000, stressAvg: 41, ...scored(62, 'fair', 'Easy', 36) }),
+    day('2026-12-18', { ...unscored('calibrating', 9) }),
+    day('2026-12-19', {
+      steps: 3001,
+      readinessStatus: 'no_data',
+      readinessComponents: scoring('no_data', 36, [component('hrv', { value: 47, delta: -1, effect: 'normal' })]),
+    }),
     day('2026-12-21', { steps: 0, trainingLoad: 0, ...unscored('no_data', 40) }),
     day('2026-12-22', {
       steps: 8000,
@@ -57,7 +63,7 @@ export function seed(server: FakeServer) {
       workoutCalories: 310,
       trainingLoad: 87.6,
       paiScore: 55,
-      ...scored(72, 'good', 'Train', 41, CONTRIBUTORS),
+      ...scored(78, 'good', 'Train', 41, CONTRIBUTORS),
     }),
   ];
   server.nights = [

@@ -2,11 +2,12 @@ import type { ReactElement, ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { TooltipProvider } from '@shared/components/ui/tooltip';
-import type { ActivitySession, ContributorEffect, HealthDay, SleepSession } from '@shared/lib/health/types';
+import type { ActivitySession, ContributorEffect, HealthDay, SleepSession, StrapRead } from '@shared/lib/health/types';
 import { MovementList, WorkoutList } from './activity-lists';
 import { ContributorsCard } from './contributors-card';
 import { DailyRead } from './daily-read';
 import { Loadable } from './loadable';
+import { NightReadingsCard } from './night-readings-card';
 import { SleepNight } from './sleep-night';
 
 /** What a person reads: the markup's text, spaces collapsed. */
@@ -38,7 +39,7 @@ const night: SleepSession = {
 const day: HealthDay = {
   date: '2026-12-20',
   recorded: true,
-  readiness: { status: 'scored', score: 72, band: 'good', verdict: 'Train', baselineNights: 30, contributors: [] },
+  readiness: { status: 'scored', score: 78, band: 'good', verdict: 'Train', nightsScored: 28, strap: null, contributors: [] },
   steps: null,
   stress: null,
   pai: null,
@@ -60,8 +61,6 @@ const contributor = (name: 'hrv' | 'sleeping_hr', delta: number | null, effect: 
   name,
   value: 50,
   delta,
-  weight: 0.3,
-  points: 20.6,
   effect,
 });
 
@@ -69,7 +68,7 @@ describe('daily read', () => {
   it('states each measurement against the usual value', () => {
     const contributors = [contributor('hrv', 4.2), contributor('sleeping_hr', -1.6)];
     const text = read(<DailyRead day={{ ...day, readiness: { ...day.readiness, contributors } }} />);
-    expect(text).toContain('Readiness 72 of 100');
+    expect(text).toContain('Readiness 78 of 100');
     expect(text).toContain(
       'HRV 62 ms, 4 above your usual. Resting heart rate 51 bpm, 2 below your usual. 7 h 12 min asleep.',
     );
@@ -85,28 +84,44 @@ describe('daily read', () => {
 });
 
 describe('contributors', () => {
+  const strap: StrapRead = {
+    parts: { hrv: 62, skinTemp: 9, restingHr: null, breathing: 100 },
+    holdingBack: ['skinTemp'],
+    sleepHrv: 54,
+    sleepRhr: null,
+  };
+
+  it("shows the strap's own parts, and a missing one as missing", () => {
+    const text = read(<ContributorsCard day={{ ...day, readiness: { ...day.readiness, strap } }} />);
+    expect(text).toContain('HRV 62 Skin temperature 9 Resting HR n/a Breathing 100 Sleep HRV 54 ms');
+    expect(text).not.toMatch(/RHR|null|NaN/);
+  });
+
+  it('says why there are no parts', () => {
+    expect(read(<ContributorsCard day={day} />)).toContain('Your server sent no parts for this score.');
+    const unscored = { ...day.readiness, status: 'no_data', score: null } as const;
+    expect(read(<ContributorsCard day={{ ...day, readiness: unscored }} />)).toContain('No score for this day');
+  });
+});
+
+describe('night readings', () => {
   it.each([
-    ['helping', 'Helping'],
+    ['helping', 'Better than usual'],
     ['normal', 'Your normal'],
-    ['holdingBackALittle', 'Holding back'],
-    ['holdingBack', 'Holding back'],
+    ['holdingBackALittle', 'A little off'],
+    ['holdingBack', 'Off your normal'],
   ] as const)('writes %s as %s', (effect, word) => {
     const readiness = { ...day.readiness, contributors: [contributor('hrv', 1, effect)] };
-    const text = read(<ContributorsCard day={{ ...day, readiness }} />);
-    expect(text).toContain(`HRV 50 ms ${word} 21 / 30 pts`);
+    const text = read(<NightReadingsCard day={{ ...day, readiness }} />);
+    expect(text).toContain(`HRV ${word} 50 ms`);
     // The other six have no data.
     expect(text.match(/n\/a/g)).toHaveLength(6);
   });
 
-  it('claims no effect without one and keeps the points explanation reachable', () => {
+  it('claims no effect without one, and is absent without readings', () => {
     const readiness = { ...day.readiness, contributors: [contributor('hrv', null)] };
-    const markup = renderToStaticMarkup(
-      <TooltipProvider>
-        <ContributorsCard day={{ ...day, readiness }} />
-      </TooltipProvider>,
-    );
-    expect(markup).toContain('aria-label="About HRV"');
-    expect(markup).not.toMatch(/Helping|Your normal|Holding back/);
+    expect(read(<NightReadingsCard day={{ ...day, readiness }} />)).not.toMatch(/Better than usual|Your normal|A little off|Off your normal/);
+    expect(read(<NightReadingsCard day={day} />)).toBe('');
   });
 });
 

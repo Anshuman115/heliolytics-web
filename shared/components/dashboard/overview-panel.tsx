@@ -6,6 +6,7 @@ import { ContributorsCard } from './contributors-card';
 import { DailyRead } from './daily-read';
 import { DayPickerCard } from './day-picker-card';
 import { Loadable } from './loadable';
+import { NightReadingsCard } from './night-readings-card';
 import { OverviewCharts } from './overview-charts';
 import { ReadinessHero } from './readiness-hero';
 import { StatGrid } from './stat-grid';
@@ -26,6 +27,7 @@ export function OverviewPanel() {
           </Loadable>
           <Loadable state={load.daily} className="h-96">
             {selected && <ContributorsCard day={selected} />}
+            {selected && <NightReadingsCard day={selected} />}
           </Loadable>
         </div>
         <div className="flex min-w-0 flex-col gap-3">

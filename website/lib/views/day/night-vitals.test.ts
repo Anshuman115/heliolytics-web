@@ -17,13 +17,6 @@ describe('nightVitalsView', () => {
     expect(value.skinTemperature).toEqual(day.skinTemperature);
   });
 
-  it('falls back to the lowest recorded heart rate before a baseline exists', () => {
-    const early = dayOf(post, 3);
-    const value = okValue(nightVitalsView(post, early.date));
-    const lowest = Math.min(...(early.heartRate?.values ?? [0]));
-    expect(value.restingHr).toBe(lowest);
-  });
-
   it('has no data before the anchor night syncs or on a strap-off day', () => {
     expect(nightVitalsView(pre, ANCHOR)).toEqual({ status: 'no_data' });
     expect(nightVitalsView(post, dayOf(post, STRAP_OFF_INDEX).date)).toEqual({

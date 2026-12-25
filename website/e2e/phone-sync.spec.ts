@@ -18,8 +18,6 @@ function dotLabel(day: DemoDay): string {
     return `${short(day.date)}, readiness ${readiness.score}, ${readiness.band}`;
   }
   const words: Record<string, string> = {
-    calibrating: 'readiness calibrating',
-    no_baseline: 'no baseline',
     no_data: 'no data',
     pending: 'readiness scoring soon',
   };
