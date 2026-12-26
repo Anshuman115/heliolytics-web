@@ -2,7 +2,7 @@
 
 Next.js (App Router) site, statically exported. It is one workspace of this repository (see the [root README](../README.md)), with its own TypeScript, lint and test setup. It shares theme tokens, base styles, fonts, the logo, the dashboard cards with their charts and the demo data with the browser [dashboard](../dashboard/README.md) through `@shared/*`.
 
-The site is the homepage (hero, dashboard and phone replicas, capabilities, architecture, self-hosting summary), the self-hosting guide at `/self-hosting/`, and a 404 page. The header and the guide link to the dashboard. Everything is sample data: no backend, account, strap or network call.
+The site is the homepage (hero, dashboard and phone replicas, capabilities, architecture, self-hosting summary), the self-hosting guide at `/self-hosting/`, and a 404 page. The header and the guide link to the dashboard. Everything is sample data: no backend, account or strap. The only outside request is the visit analytics script (see [Analytics](#analytics)).
 
 ## Provenance
 
@@ -47,6 +47,10 @@ The site runs on Cloudflare Workers static assets at `heliolytics.anshuman115.in
 | Deploy command | `npx wrangler deploy` |
 
 Every push to `main` then builds and deploys. To deploy by hand, run the last two commands in `website/`. The dependencies come from the root lockfile.
+
+## Analytics
+
+Visits go to a self-hosted [Rybbit](https://rybbit.com) through `heartbeat.anshuman115.in/beat`. Set the site's ID in `NEXT_PUBLIC_RYBBIT_SITE_ID` under the Workers Builds build variables. `components/site/rybbit-script.tsx` adds the script to production builds only; without the variable nothing loads.
 
 ## Theme
 

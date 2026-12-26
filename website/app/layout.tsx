@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import './globals.css';
+import { RybbitScript } from '@/components/site/rybbit-script';
 import { SiteNav } from '@/components/site/site-nav';
 import { TooltipProvider } from '@shared/components/ui/tooltip';
 import { EXTERNAL } from '@/lib/links';
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <SiteNav />
           <main id="main">{children}</main>
         </TooltipProvider>
+        <RybbitScript />
       </body>
     </html>
   );
