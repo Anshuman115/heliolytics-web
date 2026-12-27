@@ -688,7 +688,7 @@ export function YourNormalPage({ screen, onBack, dataset, day }: MetricPageProps
       value={String(inRange)}
       spoken={`${inRange} of ${value.signals.length} signals in your normal range`}
       unit={`of ${value.signals.length}`}
-      chip={allNormal ? { label: 'All normal', tone: 'accent' } : undefined}
+      chip={allNormal ? { label: 'In range', tone: 'accent' } : undefined}
       chart={chart}
       dots={
         <MetricDots
@@ -909,7 +909,7 @@ export function NightVitalsPage({ screen, onBack, dataset, day }: MetricPageProp
         spoken="Night vitals unavailable"
         chart={chart}
         dots={dots}
-        empty={{ title: 'No night heart rate', subtitle: 'Strap off or loose' }}
+        empty={{ title: 'No night heart rate' }}
       />
     );
   }

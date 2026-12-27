@@ -65,7 +65,7 @@ export const FEATURE_DESCRIPTIONS: readonly FeatureDescription[] = [
   {
     id: 'history',
     title: 'History',
-    copy: 'Trends up to a year, and any two metrics compared.',
+    copy: 'See 15 daily measurements. Five also have a year of trends. Compare two measurements over the same period.',
     screen: 'trends',
     regions: ['metric', 'period', 'chart'],
     icon: TrendingUp,

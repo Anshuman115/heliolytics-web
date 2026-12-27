@@ -84,23 +84,30 @@ function recordedRows(): ListRow[] {
     .sort((a, b) => b.start.localeCompare(a.start));
 }
 
-test('every metric and period reads the trends view, keeping the other selection', async ({ page }) => {
+test('Trends only offers supported periods and falls back to Day when switching metrics', async ({ page }) => {
   test.setTimeout(180_000);
   await open(page, 'trends');
   await expect(screen(page).getByText('Trends', { exact: true })).toBeVisible();
 
   for (const [index, metric] of TREND_METRICS.entries()) {
     if (index > 0) await screen(page).getByRole('button', { name: 'Next metric' }).click();
+    const dayOnly = ['heartRate', 'avgHr', 'efficiency'].includes(metric.id);
+    const hasYear = ['recovery', 'sleep', 'stress', 'hrv', 'rhr'].includes(metric.id);
+    if (dayOnly) await expect(screen(page).getByRole('radio', { name: 'Day', exact: true })).toBeChecked();
     for (const period of TREND_PERIODS) {
       const toggle = screen(page).getByRole('radio', { name: period.label, exact: true });
+      if ((dayOnly && period.id !== 'day') || (period.id === 'year' && !hasYear)) {
+        await expect(toggle).toBeDisabled();
+        continue;
+      }
       await toggle.click();
       await expect(toggle).toBeChecked();
       await expectReading(page, metric.id, period.id);
     }
   }
-  // One more step wraps the switcher back to Recovery; the period stays Year.
+  // In bed and Recovery both support six months, so the selection survives.
   await screen(page).getByRole('button', { name: 'Next metric' }).click();
-  await expectReading(page, 'recovery', 'year');
+  await expectReading(page, 'recovery', 'sixMonths');
   await screen(page).getByRole('radio', { name: 'W', exact: true }).click();
   await expectReading(page, 'recovery', 'week');
 });

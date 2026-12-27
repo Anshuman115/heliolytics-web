@@ -6,6 +6,7 @@ import { ScrollArea } from '@shared/components/ui/scroll-area';
 import {
   TREND_METRICS,
   TREND_PERIODS,
+  supportsPeriod,
   trendsView,
   type TrendMetricId,
   type TrendPeriodId,
@@ -62,17 +63,19 @@ export function TrendsScreen({ onBack }: TrendsScreenProps) {
   const [metric, setMetric] = useState<TrendMetricId>(() =>
     TREND_METRICS.some((entry) => entry.id === params?.metric) ? (params?.metric as TrendMetricId) : saved.metric,
   );
-  const [period, setPeriod] = useState<TrendPeriodId>(() =>
-    TREND_PERIODS.some((entry) => entry.id === params?.period) ? (params?.period as TrendPeriodId) : saved.period,
-  );
+  const [period, setPeriod] = useState<TrendPeriodId>(() => {
+    const requested = TREND_PERIODS.find((entry) => entry.id === params?.period)?.id ?? saved.period;
+    return supportsPeriod(metric, requested) ? requested : 'day';
+  });
 
-  const selectMetric = (next: TrendMetricId) => {
-    saved.metric = next;
-    setMetric(next);
-  };
   const selectPeriod = (next: TrendPeriodId) => {
     saved.period = next;
     setPeriod(next);
+  };
+  const selectMetric = (next: TrendMetricId) => {
+    saved.metric = next;
+    setMetric(next);
+    selectPeriod(supportsPeriod(next, period) ? period : 'day');
   };
 
   const view = trendsView(dataset, day, metric, period);
@@ -96,7 +99,7 @@ export function TrendsScreen({ onBack }: TrendsScreenProps) {
       />
 
       <MetricSwitcher metric={metric} onSelect={selectMetric} />
-      <PeriodToggle period={period} onSelect={selectPeriod} />
+      <PeriodToggle metric={metric} period={period} onSelect={selectPeriod} />
 
       <ScrollArea className="-mx-4 min-h-0 flex-1">
         <div className="flex flex-col gap-2.5 px-4 pb-1">
@@ -166,7 +169,7 @@ function TrendBody({
         </div>
         {value.period !== 'day' && (
           <span className="inline-flex shrink-0 items-center gap-1 rounded-pill bg-ink px-2 py-1 text-caption font-bold text-card">
-            <span className="font-medium tracking-caps text-mut">TODAY</span>
+            <span className="font-medium tracking-caps text-mut">{isLatest ? 'TODAY' : formatDayLong(day)}</span>
             {trendValue(value.metric, value.summary.today)}
           </span>
         )}

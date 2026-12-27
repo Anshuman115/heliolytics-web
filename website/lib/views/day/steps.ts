@@ -27,6 +27,7 @@ export function stepsView(dataset: DemoDataset, day: string): ViewResult<StepsDa
   }
 
   const total = record.steps;
+  const rounded = Math.round((total * 100) / STEP_GOAL);
   const history: number[] = [];
   for (const previous of precedingDays(dataset, index, 30)) {
     if (previous.steps !== null) history.push(previous.steps);
@@ -38,7 +39,7 @@ export function stepsView(dataset: DemoDataset, day: string): ViewResult<StepsDa
     value: {
       total,
       goal: STEP_GOAL,
-      percentOfGoal: Math.round((total * 100) / STEP_GOAL),
+      percentOfGoal: total < STEP_GOAL ? Math.min(99, rounded) : rounded,
       goalMet: total >= STEP_GOAL,
       usualByNow,
       aheadOfUsual: usualByNow !== null && total >= usualByNow,

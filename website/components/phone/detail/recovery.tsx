@@ -9,7 +9,7 @@ import { dayAt } from '@shared/lib/dashboard/days';
 import { recoveryBaselineView } from '@/lib/views';
 import { formatDayShort } from '@shared/lib/format';
 import { PhoneNumber } from '../phone-number';
-import { Caption, Card, DashRow, DetailFrame, HandNote, SectionHead } from './common';
+import { Caption, Card, DashRow, DetailFrame, SectionHead } from './common';
 
 const VERDICT_ICON: Record<ReadinessVerdict, typeof ArrowUpRight> = {
   Push: ArrowUpRight,
@@ -36,7 +36,7 @@ function PartRow({ part, value }: { part: StrapPart; value: number | null }) {
         {value === null ? (
           <span className="text-title font-bold text-ink">—</span>
         ) : (
-          <PhoneNumber value={String(value)} fontSize={17} label={`${label} ${value} of 100`} className="text-title font-bold text-ink" />
+          <span className="text-title font-bold tabular-nums text-ink">{value}/100</span>
         )}
       </div>
       <span aria-hidden className="h-1.5 w-full overflow-hidden rounded-pill bg-well">
@@ -46,49 +46,23 @@ function PartRow({ part, value }: { part: StrapPart; value: number | null }) {
   );
 }
 
-/** The 30-day baseline track: the average tick and today's position on the same 0-100 scale. */
-function BaselineCard({ average, score, head }: { average: number | null; score: number | null; head?: string }) {
-  const averageShare = average === null ? null : Math.min(1, Math.max(0, average / 100));
-  const scoreShare = score === null ? null : Math.min(1, Math.max(0, score / 100));
+function BaselineCard({ average, score, label }: { average: number | null; score: number; label: string }) {
   return (
     <Card data-region="baseline" className="gap-2 px-4 py-4">
-      <SectionHead right={head ? <span className="text-caption font-bold text-acx">{head}</span> : undefined}>
-        <Caption>30-day baseline</Caption>
-      </SectionHead>
-      <div className="relative h-5 w-full">
+      <Caption>30-day baseline</Caption>
+      <div aria-hidden className="relative mx-2 h-5">
         <span className="absolute inset-x-0 top-1.5 h-2 rounded-pill bg-well" />
-        {scoreShare !== null ? (
-          <span
-            className="absolute top-1.5 left-0 h-2 rounded-pill bg-ac"
-            style={{ width: `${scoreShare * 100}%` }}
-          />
-        ) : null}
-        {averageShare !== null ? (
-          <span
-            className="absolute top-0 h-5 w-0.5 rounded-pill bg-ink"
-            style={{ left: `calc(${averageShare * 100}% - 1px)` }}
-          />
-        ) : null}
-        {scoreShare !== null ? (
-          <span
-            className="absolute top-0 size-5 rounded-pill border-4 border-card bg-ink"
-            style={{ left: `calc(${scoreShare * 100}% - 10px)` }}
-          />
-        ) : null}
+        {average !== null && (
+          <span className="absolute top-0 h-5 w-0.5 -translate-x-1/2 bg-ink" style={{ left: `${average}%` }} />
+        )}
+        <span
+          className="absolute top-0.5 size-4 -translate-x-1/2 rounded-full border-2 border-acx"
+          style={{ left: `${score}%` }}
+        />
       </div>
       <div className="flex justify-between text-caption">
-        <span className="flex items-center gap-1 text-mut">
-          {average === null ? null : (
-            <>
-              Baseline
-              <PhoneNumber value={String(average)} fontSize={11} label={`Baseline ${average}`} className="font-bold" />
-            </>
-          )}
-        </span>
-        <span className="flex items-center gap-1 font-bold text-ink">
-          Today
-          {score === null ? '—' : <PhoneNumber value={String(score)} fontSize={11} label={`Today ${score}`} />}
-        </span>
+        <span className="text-mut">{average === null ? 'No baseline yet' : `Usual ${average}`}</span>
+        <span className="font-bold text-ink">{label} {score}</span>
       </div>
     </Card>
   );
@@ -127,6 +101,10 @@ export function RecoveryScreen({ day, onBack }: RecoveryScreenProps) {
   const push = (id: string) => demoActions.phonePush({ id, params: { day } });
 
   if (readiness?.status === 'scored' && readiness.score !== null) {
+    const measured = [
+      readiness.strap?.sleepHrv != null && `Sleep HRV ${readiness.strap.sleepHrv} ms`,
+      readiness.strap?.sleepRhr != null && `RHR ${readiness.strap.sleepRhr} bpm`,
+    ].filter(Boolean);
     const verdict = readiness.verdict;
     const VerdictIcon = verdict ? VERDICT_ICON[verdict] : null;
     return (
@@ -175,12 +153,10 @@ export function RecoveryScreen({ day, onBack }: RecoveryScreenProps) {
           {STRAP_PARTS.map((part) => (
             <PartRow key={part} part={part} value={readiness.strap?.parts[part] ?? null} />
           ))}
-          <p className="py-2 text-caption text-mut">
-            Sleep HRV {readiness.strap?.sleepHrv ?? '—'} ms · RHR {readiness.strap?.sleepRhr ?? '—'}
-          </p>
+          {measured.length > 0 && <p className="py-2 text-caption text-mut">Measured: {measured.join(' · ')}</p>}
         </Card>
 
-        <BaselineCard average={average} score={readiness.score} head={average === null ? undefined : `${average} avg`} />
+        <BaselineCard average={average} score={readiness.score} label={day === dataset.anchor ? 'Today' : formatDayShort(day)} />
 
         <StatusCard
           text={`${baseline?.nightsScored ?? 0} nights scored.`}
@@ -196,9 +172,9 @@ export function RecoveryScreen({ day, onBack }: RecoveryScreenProps) {
         <SectionHead right={<span className="text-caption text-mut">{formatDayShort(day)}</span>}>
           <Caption>Recovery</Caption>
         </SectionHead>
-        <span className="text-h1 leading-none font-bold tracking-num text-ink">Nothing stored</span>
+        <span className="text-h1 leading-none font-bold tracking-num text-ink">No recovery score</span>
         <DashRow />
-        <p className="text-sm text-mut">No metrics for this day.</p>
+        <p className="text-sm text-mut">No strap score is available for this night.</p>
         <button
           type="button"
           onClick={() => demoActions.phonePush({ id: 'strap' })}
@@ -207,7 +183,6 @@ export function RecoveryScreen({ day, onBack }: RecoveryScreenProps) {
           Sync now
         </button>
       </Card>
-      <HandNote className="self-end">nothing to score</HandNote>
     </DetailFrame>
   );
 }

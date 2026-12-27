@@ -53,6 +53,24 @@ test.describe('phone layout-only screens', () => {
     }
   });
 
+  test('a run offers a heart rate limit, then Pause and Stop without a lap counter', async ({ page }) => {
+    await openDeepLink(page, 'today');
+    const current = screen(page).last();
+    await current.getByRole('button', { name: 'Start workout' }).click();
+    await expect(current.getByText('Strength and HIIT')).toBeVisible();
+    await expect(current.getByText('Time, heart rate and calories')).toHaveCount(2);
+    await current.getByRole('button', { name: 'Start running' }).click();
+    await expect(current.getByText('Buzz above')).toBeVisible();
+    await expect(current.getByText('160 bpm')).toBeVisible();
+    await expect(current.getByText(/intervals|halfway/i)).toHaveCount(0);
+    await current.getByRole('button', { name: 'Start run', exact: true }).click();
+    await expect(current.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await expect(current.getByRole('button', { name: 'Lap' })).toHaveCount(0);
+    await current.getByRole('button', { name: 'Stop', exact: true }).click();
+    await expect(current.getByRole('button', { name: 'More' })).toBeVisible();
+    await expect(current.getByText('3 km · Fastest')).toBeVisible();
+  });
+
   test('root tabs reach every tier 2 entry cluster', async ({ page }) => {
     test.setTimeout(120_000);
     await openDeepLink(page, 'today');

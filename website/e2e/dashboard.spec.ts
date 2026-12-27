@@ -15,7 +15,7 @@ const BAND_WORD = { good: 'Good', fair: 'Fair', low: 'Low' } as const;
 function dotLabel(day: DemoDay): string {
   const { readiness } = day;
   if (readiness.status === 'scored' && readiness.band) return `${short(day.date)}, readiness ${readiness.score}, ${BAND[readiness.band]}`;
-  const words = { no_data: 'no score', pending: 'readiness scoring soon', scored: '' };
+  const words = { no_data: 'no score', pending: 'awaiting sync', scored: '' };
   return `${short(day.date)}, ${words[readiness.status]}`;
 }
 
@@ -53,7 +53,7 @@ test('opens on Overview, the latest day, 30 days and pre-sync data', async ({ pa
   await expect(view.getByRole('radio', { name: 'Last 30 days' })).toBeChecked();
   const latest = pre.days[LAST]!;
   await expect(dot(page, latest)).toHaveAttribute('aria-current', 'date');
-  await expect(view.getByRole('group', { name: 'Readiness score: not available, scoring soon' })).toBeVisible();
+  await expect(view.getByRole('group', { name: 'Readiness score: not available, awaiting sync' })).toBeVisible();
   await expect(view.getByText(`Data through ${short(pre.coverage.dataThrough)}`)).toBeVisible();
   await expect(view.getByText(`${pre.coverage.streams} data streams`)).toBeVisible();
   await expect(view.getByText('Sample data', { exact: true })).toBeVisible();
@@ -153,7 +153,7 @@ test('a day without a score says so; zero stays 0 and null reads n/a', async ({ 
   const noData = pre.days.slice(30, 60).find((day) => day.readiness.status === 'no_data')!;
   await dot(page, noData).click();
   await expect(view.getByRole('group', { name: 'Readiness score: not available, no score' })).toBeVisible();
-  await expect(view.getByRole('region', { name: 'Daily read' })).toContainText('Your strap has no score for this night.');
+  await expect(view.getByRole('region', { name: 'Daily read' })).toContainText('No strap score is available for this night.');
   await expect(view.getByRole('region', { name: 'Contributors' })).toContainText('No score for this day');
   await expect(view.getByRole('region', { name: 'Against your normal' })).toHaveCount(0);
   await expect(view.getByRole('region', { name: 'Readiness' })).not.toContainText('of 100');

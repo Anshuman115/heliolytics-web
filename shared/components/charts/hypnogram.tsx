@@ -19,11 +19,11 @@ export type StageSegment = {
 
 export type StageTimeline = {
   segments: StageSegment[];
-  /** Minutes the strip spans: the session, or up to the last stage of a truncated night. */
+  /** Full session, including time with no stage readings. */
   span: number;
   /** Clock labels at the two ends and the two thirds. */
   clocks: string[];
-  /** Clock the strip stops at on a truncated night, otherwise null. */
+  /** End of the last recorded stage on a truncated night. */
   cutAt: string | null;
 };
 
@@ -61,7 +61,7 @@ export function stageTimeline(session: SleepSession): StageTimeline {
     to: (end - session.start) / MINUTE_MS,
   }));
   const cut = session.truncated ? segments.at(-1)?.to : undefined;
-  const span = Math.max(1, cut ?? (session.end - session.start) / MINUTE_MS);
+  const span = Math.max(1, (session.end - session.start) / MINUTE_MS);
   const clockAfter = (minutes: number) => clockOf(session.start + minutes * MINUTE_MS);
   return {
     segments,
@@ -80,13 +80,18 @@ const WIDTH = 600;
  */
 export function Hypnogram({ session, compact = false }: { session: SleepSession; compact?: boolean }) {
   const timeline = useMemo(() => stageTimeline(session), [session]);
-  const lane = compact ? 10 : 16;
+  const lane = compact ? 14 : 16;
   const gap = compact ? 3 : 6;
   const height = HYPNOGRAM_LANES.length * lane + (HYPNOGRAM_LANES.length - 1) * gap;
   const x = (minute: number) => (minute / timeline.span) * WIDTH;
 
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-2">
+      <div aria-hidden className="flex flex-col text-caption text-mut" style={{ gap }}>
+        {HYPNOGRAM_LANES.map((stage) => (
+          <span key={stage} className="flex items-center" style={{ height: lane }}>{STAGE_NAME[stage]}</span>
+        ))}
+      </div>
       <svg
         role="group"
         aria-label="Sleep cycle"
@@ -149,13 +154,11 @@ export function Hypnogram({ session, compact = false }: { session: SleepSession;
           );
         })}
       </svg>
-      {!compact && (
-        <div className="flex justify-between text-caption tabular-nums text-mut" aria-hidden>
-          {timeline.clocks.map((clock, index) => (
-            <span key={`${clock}-${index}`}>{clock}</span>
-          ))}
-        </div>
-      )}
+      <div className="col-start-2 flex justify-between text-caption tabular-nums text-mut" aria-hidden>
+        {timeline.clocks.map((clock, index) => (
+          <span key={`${clock}-${index}`}>{clock}</span>
+        ))}
+      </div>
     </div>
   );
 }

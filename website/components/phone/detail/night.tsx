@@ -14,16 +14,15 @@ import {
   DashRow,
   DetailFrame,
   EmptyBox,
-  HandNote,
   SectionHead,
   StatTile,
 } from './common';
 
 const STAGES = [
-  { key: 'deep', label: 'Deep', tone: 'bg-dg' },
+  { key: 'wake', label: 'Awake', tone: 'bg-ac' },
   { key: 'rem', label: 'REM', tone: 'bg-df' },
   { key: 'light', label: 'Light', tone: 'bg-dl' },
-  { key: 'wake', label: 'Awake', tone: 'bg-ac' },
+  { key: 'deep', label: 'Deep', tone: 'bg-dg' },
 ] as const;
 
 const NAP_TONES = ['bg-dl', 'bg-dg', 'bg-df', 'bg-ac'];
@@ -111,10 +110,8 @@ export function NightScreen({ day, onBack }: NightScreenProps) {
           </div>
         ) : (
           <div className="flex flex-col gap-2 py-1">
-            <span className="text-h1 leading-none font-bold tracking-num text-ink">Not worn</span>
+            <span className="text-h1 leading-none font-bold tracking-num text-ink">No night sleep recorded</span>
             <DashRow />
-            <p className="text-sm text-mut">No sleep recorded this night.</p>
-            <HandNote className="self-end">strap stayed on the desk</HandNote>
           </div>
         )}
       </Card>
@@ -123,22 +120,17 @@ export function NightScreen({ day, onBack }: NightScreenProps) {
         <SectionHead right={main ? <span className="text-caption text-mut">{clockTime(main.start)}</span> : undefined}>
           <Caption>Sleep cycle</Caption>
         </SectionHead>
-        {session && timeline ? (
+        {session && timeline && timeline.segments.length > 0 ? (
           <>
             <Hypnogram session={session} compact />
-            <div aria-hidden className="flex justify-between text-caption tabular-nums text-mut">
-              {timeline.clocks.map((clock, index) => (
-                <span key={`${clock}-${index}`}>{clock}</span>
-              ))}
-            </div>
             {timeline.cutAt ? (
-              <p className="text-caption text-acx">Timeline ends {timeline.cutAt}</p>
+              <p className="text-caption text-acx">Stages recorded until {timeline.cutAt}</p>
             ) : null}
           </>
         ) : (
           <EmptyBox className="min-h-[96px]">
             <Moon aria-hidden className="size-4 text-dim" />
-            <p className="text-caption text-dim">No stage timeline</p>
+            <p className="text-caption text-dim">No stages recorded</p>
           </EmptyBox>
         )}
       </Card>
@@ -229,7 +221,8 @@ export function NightScreen({ day, onBack }: NightScreenProps) {
                     <span
                       key={key}
                       className={`h-2.5 ${NAP_TONES[part]}`}
-                      style={{ flexGrow: Math.max(1, nap.stages[key]) }}
+                      hidden={nap.stages[key] === 0}
+                      style={{ flexGrow: nap.stages[key] }}
                     />
                   ))}
                 </span>

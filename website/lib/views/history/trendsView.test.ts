@@ -52,10 +52,16 @@ describe('trend metric and period tables', () => {
 });
 
 describe('trendsView windows', () => {
-  it('returns every metric and period combination on a normal day', () => {
+  it('returns only periods the app supports, even when the sample data covers a year', () => {
     for (const metric of TREND_METRICS) {
       for (const period of TREND_PERIODS) {
         const result = trendsView(post, NORMAL.date, metric.id, period.id);
+        const dayOnly = ['heartRate', 'avgHr', 'efficiency'].includes(metric.id);
+        const hasYear = ['recovery', 'sleep', 'stress', 'hrv', 'rhr'].includes(metric.id);
+        if ((dayOnly && period.id !== 'day') || (period.id === 'year' && !hasYear)) {
+          expect(result, `${metric.id}/${period.id}`).toEqual({ status: 'no_data' });
+          continue;
+        }
         expect(result.status, `${metric.id}/${period.id}`).toBe('ok');
         if (result.status !== 'ok') continue;
         expect(result.value.label).toBe(metric.label);

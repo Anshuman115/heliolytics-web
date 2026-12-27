@@ -113,7 +113,6 @@ function vitalsFor(dataset: DemoDataset, day: string) {
   const band = normal.status === 'ok' ? normal.value : null;
   const zoneOf = (id: 'hrv' | 'rhr' | 'breath' | 'temp'): 'low' | 'normal' | 'high' | null =>
     band?.signals.find((signal) => signal.id === id)?.zone ?? null;
-  const building = normal.status === 'insufficient';
   const stress = stressView(dataset, day);
   const stressValue = stress.status === 'ok' ? stress.value : null;
   const zone = stressValue === null ? null : stressZone(stressValue.average);
@@ -147,9 +146,7 @@ function vitalsFor(dataset: DemoDataset, day: string) {
         ? 'missing'
         : zoneFor === 'low' || zoneFor === 'high' || row.label === 'Stress'
           ? 'accent'
-          : banded(row.label) && zoneFor === null
-            ? 'missing'
-            : 'normal';
+          : 'normal';
     const caption =
       row.label === 'Stress'
         ? zoneWord === null
@@ -163,8 +160,8 @@ function vitalsFor(dataset: DemoDataset, day: string) {
               ? 'high'
               : zoneFor === 'normal'
                 ? 'within'
-                : building
-                  ? 'baseline'
+                : banded(row.label)
+                  ? 'No baseline'
                   : '';
     return { ...row, tone, caption };
   });
@@ -219,9 +216,9 @@ export function BodyScreen({ day, onBack }: BodyScreenProps) {
       ? `${off} off`
       : present < entries.length
         ? `${present} of ${entries.length}`
-        : baseline !== null
-          ? 'Building'
-          : 'All normal';
+        : !band || band.signals.some((signal) => signal.zone === null)
+          ? 'No baseline yet'
+          : 'In range';
 
   const points: Point[] =
     chart === null
@@ -358,7 +355,7 @@ export function BodyScreen({ day, onBack }: BodyScreenProps) {
               />
             ))}
           </div>
-          <p className="text-caption text-dim">Tiers settle at 14 nights.</p>
+          <p className="text-caption text-dim">Your usual range needs 14 nights of readings.</p>
         </Card>
       ) : band !== null ? (
         <Card className="gap-2 px-4 py-3.5">

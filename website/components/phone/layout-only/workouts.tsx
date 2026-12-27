@@ -2,17 +2,17 @@
 
 import {
   Dumbbell,
-  Flag,
+  Ellipsis,
   Flower2,
   Footprints,
   HeartPulse,
   MapPin,
   Pause,
+  Pencil,
   Play,
   RefreshCw,
   Shapes,
-  Timer,
-  Trash2,
+  Square,
   Trophy,
   Vibrate,
 } from 'lucide-react';
@@ -26,11 +26,11 @@ import {
   Field,
   Hero,
   Hint,
+  IconAction,
   LayoutScreen,
   Pill,
   Row,
   ScreenButton,
-  Segments,
   Stat,
   SwitchRow,
   Tile,
@@ -40,12 +40,12 @@ import {
 type Props = { onBack: (() => void) | null };
 
 const FAMILIES = [
-  { icon: Footprints, name: 'Distance', count: 12, sub: 'Route, distance and pace' },
-  { icon: HeartPulse, name: 'Indoor cardio', count: 9, sub: 'Time, heart rate and calories' },
-  { icon: Dumbbell, name: 'Strength and intervals', count: 10, sub: 'Sets, reps and rounds' },
-  { icon: Flower2, name: 'Mind and body', count: 6, sub: 'Time and heart rate' },
-  { icon: Trophy, name: 'Games', count: 4, sub: 'Time, heart rate and effort' },
-  { icon: Shapes, name: 'Other', count: 4, sub: 'Time and heart rate' },
+  { icon: Footprints, name: 'Distance', count: 10, sub: 'GPS routes except for Swim' },
+  { icon: HeartPulse, name: 'Indoor cardio', count: 12, sub: 'Time, heart rate and calories' },
+  { icon: Dumbbell, name: 'Strength and HIIT', count: 8, sub: 'Time, heart rate and calories' },
+  { icon: Flower2, name: 'Mind and body', count: 4, sub: 'Time and heart rate' },
+  { icon: Trophy, name: 'Games', count: 9, sub: 'Time, heart rate and effort' },
+  { icon: Shapes, name: 'Other', count: 2, sub: 'Time and heart rate' },
 ] as const;
 
 function SportChooser({ onBack }: Props) {
@@ -131,33 +131,27 @@ function Ready({ onBack }: Props) {
         />
       }
     >
-      <Segments items={['Distance', 'Time', 'Zone', 'Intervals']} value="Distance" label="Goal" />
-
       <Card>
         <div className="flex items-center justify-between">
-          <Caption>Distance goal</Caption>
-          <Pill>Outdoor</Pill>
+          <Caption>Time</Caption>
+          <span className="text-caption text-mut">counts up</span>
         </div>
-        <div className="flex items-end gap-2">
-          <Hero word="5.0" fontSize={96} numeric />
-          <span className="pb-3 text-value font-bold text-mut">km</span>
-        </div>
-        <div className="flex justify-between text-caption text-mut">
-          {['2', '3', '4', '5', '6', '7', '8'].map((label) => (
-            <span key={label}>{label}</span>
-          ))}
-        </div>
-        <div className="flex items-center gap-1.5 text-label text-mut">
-          <Vibrate aria-hidden className="size-3.5 text-acx" />A buzz at halfway and 5 km
-        </div>
-        <div className="flex items-center gap-1.5 text-label text-mut">
-          <Timer aria-hidden className="size-3.5 text-acx" />
-          About 29 min at your pace
-        </div>
+        <Hero word="Just run" fontSize={54} sub="Ends when you stop it" />
       </Card>
+
+      <Caption>Last time</Caption>
+      <div className="grid grid-cols-3 gap-2">
+        <Stat value="32:10" label="Time" />
+        <Stat value="5.2 km" label="Distance" />
+        <Stat value="6:11" label="Avg pace" />
+        <Stat value="148" label="Avg bpm" />
+        <Stat value="176" label="Peak bpm" />
+        <Stat value="335" label="Active kcal" />
+      </div>
 
       <Card>
         <SwitchRow icon={MapPin} label="Outdoor" sub="Route from your phone's GPS" checked />
+        <Row icon={Vibrate} label="Buzz above" value="160 bpm" divider />
       </Card>
     </LayoutScreen>
   );
@@ -170,49 +164,48 @@ function LiveWorkout({ onBack }: Props) {
       onBack={onBack}
       action={<Pill tone="accent">REC</Pill>}
       footer={
-        <div className="flex items-center justify-between px-1.5">
-          <Hint className="rounded-full">
-            <Button disabled size="icon-lg" aria-label="Lap" className="rounded-full bg-card text-ink">
-              <Flag aria-hidden className="size-5" />
-            </Button>
-          </Hint>
-          <Hint className="rounded-full">
-            <Button disabled size="icon-lg" aria-label="Pause" className="size-14 rounded-full bg-ac text-onac">
+        <div className="grid grid-cols-3 items-end justify-items-center text-caption text-mut">
+          <Hint className="col-start-2 flex-col items-center gap-1">
+            <Button disabled size="icon-lg" aria-label="Pause" className="size-16 rounded-full bg-ac text-onac">
               <Pause aria-hidden className="size-6" />
             </Button>
+            Pause
           </Hint>
-          <Button
+          <button
+            type="button"
             data-phone-entry=""
-            size="icon-lg"
-            aria-label="Hold to stop"
             onClick={() => demoActions.phonePush({ id: 'workout-summary' })}
-            className="rounded-full bg-card text-ink"
+            className="flex flex-col items-center gap-1 rounded-xl focus-visible:ring-2 focus-visible:ring-ac"
           >
-            <Trash2 aria-hidden className="size-5" />
-          </Button>
+            <span className="grid size-14 place-items-center rounded-full bg-ink text-bg">
+              <Square aria-hidden className="size-5" />
+            </span>
+            Stop
+          </button>
         </div>
       }
     >
       <Card>
         <div className="flex items-center justify-between">
-          <Caption>Time</Caption>
-          <Pill>148 · Z3</Pill>
+          <Caption>Pace now</Caption>
+          <Pill>152 · Z4</Pill>
         </div>
         <div className="flex items-end gap-1.5">
-          <Hero word="12:48" fontSize={84} numeric />
-          <span className="pb-2 text-label font-bold text-mut">min</span>
+          <Hero word="5:42" fontSize={84} numeric />
+          <span className="pb-2 text-label font-bold text-mut">/km</span>
         </div>
-        <p className="text-caption font-bold tracking-wider text-mut">KEEP 140 TO 158 BPM</p>
+        <Caption>Avg 5:41 /km</Caption>
       </Card>
-
-      <div className="grid grid-cols-3 gap-2">
-        <Stat value="2.34" label="Km" />
-        <Stat value="148" label="Avg HR" />
-        <Stat value="132" label="kcal" />
-      </div>
-
       <Card>
-        <Row icon={Footprints} label="Run" sub="Outdoor · GPS" value="2.34 km" />
+        <Row label="Distance" value="4.32 km" />
+      </Card>
+      <div className="grid grid-cols-3 gap-2">
+        <Stat value="24:36" label="Time" />
+        <Stat value="148" label="Avg HR" />
+        <Stat value="238" label="kcal" />
+      </div>
+      <Card>
+        <Row icon={MapPin} label="Route" sub="GPS from your phone" />
       </Card>
     </LayoutScreen>
   );
@@ -223,20 +216,20 @@ function WorkoutSummary({ onBack }: Props) {
     <LayoutScreen
       title="Workout summary"
       onBack={onBack}
-      footer={
-        <div className="flex flex-col gap-2">
-          <ScreenButton label="Done" />
-          <ScreenButton label="Delete workout" icon={Trash2} kind="secondary" />
+      action={
+        <div className="flex">
+          <IconAction icon={Pencil} label="Edit workout" />
+          <IconAction icon={Ellipsis} label="More" />
         </div>
       }
+      footer={<ScreenButton label="Done" />}
     >
       <div className="flex items-center gap-3 px-1">
         <Tile icon={Footprints} />
         <div className="min-w-0">
           <p className="truncate text-value font-bold text-ink">Run</p>
-          <p className="truncate text-caption text-mut">Morning run · 06:12 → 06:54</p>
+          <p className="truncate text-caption text-mut">Today · 06:12 to 06:54</p>
         </div>
-        <Pill className="ml-auto">Moderate</Pill>
       </div>
 
       <Card>
@@ -266,7 +259,9 @@ function WorkoutSummary({ onBack }: Props) {
         <Caption>Splits · per km</Caption>
         <Row label="1 km" value="8:31" />
         <Row label="2 km" value="8:24" divider />
-        <Row label="3 km" value="8:19" divider />
+        <Row label="3 km · Fastest" value="8:19" divider />
+        <Row label="4 km" value="8:29" divider />
+        <Row label="5 km" value="8:35" divider />
       </Card>
     </LayoutScreen>
   );

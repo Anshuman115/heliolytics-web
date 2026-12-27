@@ -138,8 +138,8 @@ test('the Recovery card opens Recovery for the shown day, with its score, contri
   }
 
   const average = readinessAverage(LAST - 2);
-  if (average !== null) await expect(panel.getByText(`${average} avg`, { exact: true })).toBeVisible();
-  await expect(panel.getByText('Today', { exact: false }).first()).toBeVisible();
+  if (average !== null) await expect(panel.getByText(`Usual ${average}`, { exact: true })).toBeVisible();
+  await expect(panel.getByText(`${formatDayShort(day.date)} ${day.readiness.score}`, { exact: true })).toBeVisible();
   await expect(panel.getByText(`${baselineScores(LAST - 2).length} nights scored.`, { exact: true })).toBeVisible();
 
   await panel.getByRole('button', { name: 'Back' }).click();
@@ -164,7 +164,8 @@ test('the Sleep card opens Night and What shaped it opens Sleep score, with back
   await expect(night.getByText(`${day.sleep.main!.efficiency}% efficient`, { exact: false })).toBeVisible();
   await expect(night.getByRole('group', { name: 'Sleep cycle' })).toBeVisible();
   for (const stage of ['Deep', 'REM', 'Light', 'Awake']) {
-    await expect(night.getByText(stage, { exact: true })).toBeVisible();
+    await expect(night.getByText(stage, { exact: true })).toHaveCount(2);
+    await expect(night.locator('[data-region="stage-timeline"]').getByText(stage, { exact: true })).toBeVisible();
   }
   await expect(night.getByText('In bed', { exact: false })).toBeVisible();
   await expect(night.getByText('Naps', { exact: false }).first()).toBeVisible();
@@ -218,20 +219,20 @@ test('a no-data day shows each detail screen’s empty state', async ({ page }) 
   await phone(page).getByRole('button', { name: /^Sleep:/ }).click();
   const night = view(page);
   await expect(night.getByRole('heading', { name: 'Night' })).toBeVisible();
-  await expect(night.getByText('Not worn', { exact: false })).toBeVisible();
-  await expect(night.getByText('No sleep recorded this night.', { exact: false })).toBeVisible();
+  await expect(night.getByText('No night sleep recorded')).toBeVisible();
+  await expect(night.getByText('No stages recorded')).toBeVisible();
   await night.getByRole('button', { name: 'What shaped it' }).click();
   const score = view(page);
-  await expect(score.getByText("Strap wasn't worn", { exact: false })).toBeVisible();
-  await expect(score.getByText('No score', { exact: false }).first()).toBeVisible();
-  await expect(score.getByText('No night found', { exact: false }).first()).toBeVisible();
+  await expect(score.getByText('No night sleep recorded')).toBeVisible();
+  await expect(score.getByText('No score', { exact: true })).toBeVisible();
+  await expect(score.getByText('no rating', { exact: true })).toHaveCount(2);
   await score.getByRole('button', { name: 'Back' }).click();
   await view(page).getByRole('button', { name: 'Back' }).click();
 
   await phone(page).getByRole('button', { name: /^Open Recovery for/ }).click();
   const recovery = view(page);
-  await expect(recovery.getByText('Nothing stored', { exact: false })).toBeVisible();
-  await expect(recovery.getByText('No metrics for this day.', { exact: false })).toBeVisible();
+  await expect(recovery.getByText('No recovery score')).toBeVisible();
+  await expect(recovery.getByText('No strap score is available for this night.')).toBeVisible();
   await expect(recovery.getByText('Sync now', { exact: false })).toBeVisible();
   await recovery.getByRole('button', { name: 'Back' }).click();
   await expect(view(page)).toHaveCount(0);

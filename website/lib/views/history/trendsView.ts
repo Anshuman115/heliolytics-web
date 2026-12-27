@@ -60,7 +60,7 @@ export type TrendPeriodDefinition = {
 /** The app's fifteen Trends rows, in its order. */
 export const TREND_METRICS: readonly TrendMetricDefinition[] = [
   { id: 'recovery', label: 'Recovery', unit: '%' },
-  { id: 'sleep', label: 'Sleep', unit: '%' },
+  { id: 'sleep', label: 'Sleep', unit: '' },
   { id: 'stress', label: 'Stress', unit: '' },
   { id: 'hrv', label: 'HRV', unit: 'ms' },
   { id: 'rhr', label: 'RHR', unit: 'bpm' },
@@ -84,6 +84,15 @@ export const TREND_PERIODS: readonly TrendPeriodDefinition[] = [
   { id: 'sixMonths', label: '6M', name: '6 months', days: 180 },
   { id: 'year', label: 'Y', name: 'Year', days: 365 },
 ];
+
+/** The periods available for this measurement in the Android app. */
+export function supportsPeriod(metric: TrendMetricId, period: TrendPeriodId): boolean {
+  if (period === 'day') return true;
+  if (period === 'year') {
+    return metric === 'recovery' || metric === 'sleep' || metric === 'stress' || metric === 'hrv' || metric === 'rhr';
+  }
+  return metric !== 'heartRate' && metric !== 'avgHr' && metric !== 'efficiency';
+}
 
 export type TrendSummary = {
   average: number | null;
@@ -328,7 +337,7 @@ export function trendsView(
   if (!endDay || isStrapOff(endDay)) return { status: 'no_data' };
   const definition = TREND_METRICS.find((entry) => entry.id === metric);
   const selectedPeriod = TREND_PERIODS.find((entry) => entry.id === period);
-  if (!definition || !selectedPeriod) return { status: 'no_data' };
+  if (!definition || !selectedPeriod || !supportsPeriod(metric, period)) return { status: 'no_data' };
 
   if (period === 'day') {
     const points = dayPoints(dataset, endIndex, metric);

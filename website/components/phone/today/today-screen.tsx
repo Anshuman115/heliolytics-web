@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { BatteryMedium, CalendarDays, ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-react';
+import { BatteryMedium, CalendarDays, ChevronLeft, ChevronRight, LayoutGrid, Play } from 'lucide-react';
 import { ScrollArea } from '@shared/components/ui/scroll-area';
 import { batteryView } from '@/lib/views';
 import { demoActions, useDemoDataset, useDemoState } from '@/lib/store';
@@ -17,7 +17,7 @@ import { StressCard } from './stress-card';
 const HeaderButton =
   'flex size-7 items-center justify-center rounded-pill text-mut outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-ac disabled:opacity-40 disabled:hover:text-mut';
 
-/** The Today tab: the day's readiness, sleep and load, body, stress, activities and strap. */
+/** The Today tab: readiness, sleep, steps, body, stress, activities and strap. */
 export function TodayScreen() {
   const phone = useDemoState((state) => state.phone);
   const dataset = useDemoDataset();
@@ -119,6 +119,17 @@ export function TodayScreen() {
           <StrapStrip dataset={dataset} day={day} onOpenStrap={() => push('strap')} />
         </div>
       </ScrollArea>
+
+      {day === latest && (
+        <button
+          type="button"
+          onClick={() => push('workout-sport')}
+          className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-tile bg-well text-body font-bold text-ink focus-visible:ring-2 focus-visible:ring-ac"
+        >
+          <Play aria-hidden className="size-4" />
+          Start workout
+        </button>
+      )}
 
       <CalendarSheet
         dataset={dataset}

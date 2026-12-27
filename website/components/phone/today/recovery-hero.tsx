@@ -93,7 +93,7 @@ export function RecoveryHero({ dataset, day, isLatest, onOpenRecovery, onSelectD
             {readiness.verdict}
           </span>
         ) : (
-          <Pill>{readiness?.status === 'pending' ? 'Scoring soon' : 'No score'}</Pill>
+          <Pill>{readiness?.status === 'pending' ? 'Awaiting sync' : 'No score'}</Pill>
         )}
       </button>
 
@@ -105,7 +105,7 @@ export function RecoveryHero({ dataset, day, isLatest, onOpenRecovery, onSelectD
         ) : (
           <span className="flex items-center gap-1.5 text-caption text-mut">
             <Dot kind="empty" size={10} />
-            {readiness?.status === 'pending' ? 'Today is still counting' : 'No score for this day'}
+            {readiness?.status === 'pending' ? 'Sync to check for a score' : 'No score for this day'}
           </span>
         )}
       </div>

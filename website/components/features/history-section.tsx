@@ -89,7 +89,7 @@ export function HistorySection() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-start lg:gap-10">
           <div className="flex flex-col gap-5">
             <CapabilityHeading id="capability-history-title" icon={CalendarRange} title="Long-term history">
-              A year of readiness, a dot a day. Trends covers day to year, and compare sets two periods side by side.
+              Each dot shows one day of recovery. In Trends, you can see a year of recovery, sleep score, stress, HRV and resting heart rate.
             </CapabilityHeading>
 
             <div className="rounded-card bg-card p-4">

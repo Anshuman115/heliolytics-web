@@ -10,10 +10,10 @@ import { duration } from './sleep-totals';
 import { Value } from './value';
 
 const STAGE_ROWS = [
-  { key: 'deep', label: 'Deep', fill: 'bg-dg' },
+  { key: 'wake', label: 'Awake', fill: 'bg-ac' },
   { key: 'rem', label: 'REM', fill: 'bg-df' },
   { key: 'light', label: 'Light', fill: 'bg-dl' },
-  { key: 'wake', label: 'Awake', fill: 'bg-ac' },
+  { key: 'deep', label: 'Deep', fill: 'bg-dg' },
 ] as const;
 
 function Meta({ label, value }: { label: string; value: string }) {
@@ -66,7 +66,7 @@ export function SleepNight({ session, date }: { session: SleepSession; date: str
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-caption font-medium tracking-caps text-mut uppercase">Sleep cycle</span>
           <span className="text-sm tabular-nums text-mut">
-            {start} – {cutAt ?? end}
+            {start} – {end}
           </span>
         </div>
         {session.stages.length > 0 ? <Hypnogram session={session} /> : <p className="text-sm text-mut">No stages were recorded.</p>}
@@ -74,8 +74,7 @@ export function SleepNight({ session, date }: { session: SleepSession; date: str
           <p className="flex items-start gap-2 text-sm text-mut">
             <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-acx" />
             <span>
-              <span className="font-medium text-ink">Stage timeline ends {cutAt}.</span> The strap recorded only part of this
-              night, so the cycle covers less time than the session.
+              <span className="font-medium text-ink">Stages recorded until {cutAt}.</span> The rest of the night has no stage readings.
             </span>
           </p>
         )}

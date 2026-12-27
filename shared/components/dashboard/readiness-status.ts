@@ -5,10 +5,10 @@ export const BAND_LABEL: Record<ReadinessBand, string> = { good: 'Good', fair: '
 
 /** What a part of the strap's score says when it holds the day back. */
 export const LOW_PART_LABEL: Record<StrapPart, string> = {
-  hrv: 'HRV low',
-  skinTemp: 'Temp high',
-  restingHr: 'RHR high',
-  breathing: 'Breath high',
+  hrv: 'Low HRV score',
+  skinTemp: 'Low skin temperature score',
+  restingHr: 'Low resting HR score',
+  breathing: 'Low breathing score',
 };
 
 type Facts = Pick<Readiness, 'score' | 'band' | 'nightsScored'>;
@@ -26,8 +26,8 @@ type StatusText = {
   spoken: (readiness: Facts) => string;
 };
 
-const SYNCING = 'Your night is still syncing.';
-const NO_SCORE = 'Your strap has no score for this night.';
+const WAITING = 'Sync your strap to check for new readings.';
+const NO_SCORE = 'No strap score is available for this night.';
 
 /** Every readiness status in words, in one place. */
 export const READINESS_STATUS: Record<ReadinessStatus, StatusText> = {
@@ -46,10 +46,10 @@ export const READINESS_STATUS: Record<ReadinessStatus, StatusText> = {
     spoken: () => 'no score',
   },
   pending: {
-    word: 'Scoring soon',
-    title: () => 'Scoring soon',
-    copy: SYNCING,
-    note: () => SYNCING,
-    spoken: () => 'readiness scoring soon',
+    word: 'Awaiting sync',
+    title: () => 'Awaiting sync',
+    copy: WAITING,
+    note: () => WAITING,
+    spoken: () => 'awaiting sync',
   },
 };

@@ -28,7 +28,7 @@ function endClock(start: string, minutes: number): string {
 function dotLabel(day: DemoDay): string {
   const { readiness } = day;
   if (readiness.status === 'scored' && readiness.band) return `${short(day.date)}, readiness ${readiness.score}, ${BAND[readiness.band]}`;
-  const words = { no_data: 'no score', pending: 'readiness scoring soon', scored: '' };
+  const words = { no_data: 'no score', pending: 'awaiting sync', scored: '' };
   return `${short(day.date)}, ${words[readiness.status]}`;
 }
 
@@ -125,7 +125,7 @@ test('naps are listed apart from the main session and are not scored', async ({ 
   await expect(main).toContainText(`${mainSessionOf(day).efficiency}% efficient`);
 });
 
-test('the truncated night shows the warning over a shortened cycle', async ({ page }) => {
+test('a truncated night keeps the full time axis and marks the last stage', async ({ page }) => {
   await open(page);
   const index = pre.days.findIndex((day) => day.sleep.main?.truncated === true);
   expect(index).toBeGreaterThanOrEqual(0);
@@ -139,8 +139,8 @@ test('the truncated night shows the warning over a shortened cycle', async ({ pa
   await dot(page, day).click();
   await openTab(page, 'Sleep');
   const main = mainSession(page);
-  await expect(main).toContainText(/Stage timeline ends \d{2}:\d{2}\./);
-  await expect(main).toContainText(/recorded only part of this night/);
+  await expect(main).toContainText(/Stages recorded until \d{2}:\d{2}\./);
+  await expect(main.getByText(clock(mainSessionOf(day).end), { exact: true })).toBeVisible();
   await expect(main).toContainText(`${mainSessionOf(day).efficiency}% efficient`);
 });
 

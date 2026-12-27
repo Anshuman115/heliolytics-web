@@ -41,7 +41,7 @@ function dotName(index: number): string {
   }
   const words: Record<string, string> = {
     no_data: 'no data',
-    pending: 'readiness scoring soon',
+    pending: 'awaiting sync',
   };
   return `${short(day.date)}, ${words[readiness.status] ?? 'no data'}`;
 }
@@ -91,7 +91,7 @@ test('opens on Today for the latest day, connected and pre-sync', async ({ page 
   await expect(phone(page).getByRole('group', { name: 'Readiness over the last 30 days' })).toBeVisible();
   await expect(screen(page).locator('[aria-current="date"]')).toHaveAttribute('aria-label', dotName(LAST));
   if (LATEST.readiness.status === 'pending') {
-    await expect(phone(page).getByText('Scoring soon')).toBeVisible();
+    await expect(phone(page).getByText('Awaiting sync')).toBeVisible();
   }
   await expect(phone(page).getByText(/setup|pair your strap|get started/i)).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -210,7 +210,7 @@ test('a strap-off day shows empty dots and missing values', async ({ page }) => 
   await stepTo(page, pre.days[offIndex]!.date);
 
   await expect(screen(page).locator('[aria-current="date"]')).toHaveAttribute('aria-label', dotName(offIndex));
-  await expect(phone(page).getByText('Not worn')).toBeVisible();
+  await expect(phone(page).getByText('No session')).toBeVisible();
   await expect(phone(page).getByText('No readings')).toBeVisible();
   await expect(screen(page).getByText('—').first()).toBeVisible();
 });
@@ -247,7 +247,7 @@ test('reload returns to Today with pre-sync data', async ({ page }) => {
   await expect(header(page)).toContainText(long(LATEST.date));
   await expect(phone(page).getByText('Recovery', { exact: true })).toBeVisible();
   if (LATEST.readiness.status === 'pending') {
-    await expect(phone(page).getByText('Scoring soon')).toBeVisible();
+    await expect(phone(page).getByText('Awaiting sync')).toBeVisible();
   }
 });
 

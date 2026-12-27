@@ -93,7 +93,7 @@ describe('contributors', () => {
 
   it("shows the strap's own parts, and a missing one as missing", () => {
     const text = read(<ContributorsCard day={{ ...day, readiness: { ...day.readiness, strap } }} />);
-    expect(text).toContain('HRV 62 Skin temperature 9 Resting HR n/a Breathing 100 Sleep HRV 54 ms');
+    expect(text).toContain('HRV 62/100 Skin temperature 9/100 Resting HR n/a Breathing 100/100 Measured: Sleep HRV 54 ms');
     expect(text).not.toMatch(/RHR|null|NaN/);
   });
 

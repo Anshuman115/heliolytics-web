@@ -19,7 +19,7 @@ function dotLabel(day: DemoDay): string {
   }
   const words: Record<string, string> = {
     no_data: 'no data',
-    pending: 'readiness scoring soon',
+    pending: 'awaiting sync',
   };
   return `${short(day.date)}, ${words[readiness.status] ?? 'no data'}`;
 }
@@ -134,7 +134,7 @@ test('J5 runs the stages in order, lands the post-sync morning and finds nothing
   const asleep = main.stages.deep + main.stages.light + main.stages.rem;
   const sleepButton = phone(page).getByRole('button', { name: new RegExp(`^Sleep: ${duration(asleep)}`) });
   await expect(sleepButton).toBeVisible();
-  await expect(phone(page).getByText('Scoring soon')).toHaveCount(0);
+  await expect(phone(page).getByText('Awaiting sync')).toHaveCount(0);
 
   // The Night screen shows the night the sync just landed.
   await sleepButton.click();
