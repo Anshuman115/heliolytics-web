@@ -18,7 +18,7 @@ const loadChart = () => import('./charts/activity-chart');
 const FAMILIES = [
   { id: 'distance', label: 'Distance', icon: Route },
   { id: 'indoor', label: 'Indoor cardio', icon: HeartPulse },
-  { id: 'strength', label: 'Strength and intervals', icon: Dumbbell },
+  { id: 'strength', label: 'Strength and HIIT', icon: Dumbbell },
   { id: 'mind', label: 'Mind and body', icon: Flower2 },
   { id: 'games', label: 'Games', icon: Trophy },
   { id: 'other', label: 'Other', icon: Shapes },
@@ -47,7 +47,7 @@ export function ActivitySection() {
         <div className="flex flex-col gap-6">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <CapabilityHeading id="capability-activity-title" icon={Dumbbell} title="Activity and workouts">
-              Moderate and vigorous zone minutes from recorded workouts and automatic movement.
+              Record time and live heart rate for 45 sports. Nine outdoor sports also use your phone&apos;s GPS to map your route.
             </CapabilityHeading>
 
             <div className="grid grid-cols-3 gap-2">

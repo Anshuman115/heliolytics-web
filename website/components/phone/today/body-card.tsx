@@ -13,7 +13,7 @@ export type BodyCardProps = {
 };
 
 type VitalId = 'hrv' | 'rhr' | 'temp' | 'breath' | 'spo2';
-type VitalStatus = 'within' | 'low' | 'high' | 'missing';
+type VitalStatus = 'normal' | 'low' | 'high' | 'missing' | 'unassessed' | 'measurement';
 
 /** The overnight vitals card: the five readings against the user's usual band. */
 export function BodyCard({ dataset, day, onOpenBody }: BodyCardProps) {
@@ -24,9 +24,8 @@ export function BodyCard({ dataset, day, onOpenBody }: BodyCardProps) {
 
   const statusOf = (id: VitalId, reading: number | null): VitalStatus => {
     if (reading === null) return 'missing';
-    if (id === 'spo2') return 'within';
-    const zone = bands?.find((signal) => signal.id === id)?.zone;
-    return zone === 'low' ? 'low' : zone === 'high' ? 'high' : 'within';
+    if (id === 'spo2') return 'measurement';
+    return bands?.find((signal) => signal.id === id)?.zone ?? 'unassessed';
   };
 
   const deviation = value?.skinTemperature.deviation ?? null;
@@ -55,14 +54,13 @@ export function BodyCard({ dataset, day, onOpenBody }: BodyCardProps) {
   });
   const missing = tiles.filter((tile) => tile.status === 'missing').length;
   const off = tiles.filter((tile) => tile.status === 'low' || tile.status === 'high').length;
-  const summary =
-    missing === tiles.length
+  const summary = off > 0
+    ? `${off} out of range`
+    : missing === tiles.length
       ? 'No readings'
       : missing > 0
         ? `${missing} missing`
-        : off > 0
-          ? `${off} off`
-          : 'All normal';
+        : tiles.some((tile) => tile.status === 'unassessed') ? 'No baseline yet' : 'In range';
   const spoken = tiles.map((tile) => `${tile.label} ${tile.text ?? 'missing'}`).join(', ');
 
   return (

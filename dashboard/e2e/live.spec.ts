@@ -37,13 +37,15 @@ test('the latest day shows what the server sent, and averages skip missing value
   await expect(hero.getByRole('group', { name: 'Readiness score: 78 of 100, Good' })).toBeVisible();
   await expect(hero).toContainText('Train');
   await expect(hero).toContainText('28 nights scored');
-  await expect(hero).toContainText('RHR high');
-  await expect(hero).not.toContainText('HRV low');
+  await expect(hero).toContainText('Low resting HR score');
+  await expect(hero).not.toContainText('Low HRV score');
 
   const contributors = region(page, 'Contributors');
-  await expect(contributors.getByRole('listitem')).toHaveText([/^HRV\s*84$/, /^Skin temperature\s*99$/, /^Resting HR\s*52$/, /^Breathing\s*100$/]);
+  await expect(contributors.getByRole('listitem')).toHaveText([
+    /^HRV\s*84\/100$/, /^Skin temperature\s*99\/100$/, /^Resting HR\s*52\/100$/, /^Breathing\s*100\/100$/,
+  ]);
   await expect(contributors.getByRole('progressbar', { name: 'Resting HR: 52 of 100' })).toBeVisible();
-  await expect(contributors).toContainText('Sleep HRV 54 ms · RHR 65');
+  await expect(contributors).toContainText('Measured: Sleep HRV 54 ms · RHR 65 bpm');
 
   const rows = region(page, 'Against your normal').getByRole('listitem');
   await expect(rows).toHaveCount(7);
@@ -86,7 +88,7 @@ test('sleep keeps the night and the naps apart', async ({ page, server }) => {
   const main = region(page, 'Main session');
   for (const text of ['23:00 – 06:30', '96% efficient', '7h 30m', '18m']) await expect(main).toContainText(text);
   const stages = main.getByRole('list', { name: 'Stage breakdown' }).getByRole('listitem');
-  await expect(stages).toHaveText([/Deep\s*1h 30m/, /REM\s*1h 42m/, /Light\s*4h 0m/, /Awake\s*18m/]);
+  await expect(stages).toHaveText([/Awake\s*18m/, /REM\s*1h 42m/, /Light\s*4h 0m/, /Deep\s*1h 30m/]);
   await expect(region(page, 'Naps')).toContainText('1 nap · 35m asleep');
   await expect(region(page, 'Naps')).toContainText('13:00 – 13:40');
   await expect(region(page, 'Day total')).toContainText('7h 47m');
@@ -154,7 +156,7 @@ test('a zero is zero, a null is missing, a day without a row is a gap, and unsco
   await tab(page, 'Overview').click();
 
   await dot(page, '19 Dec, no score').click();
-  await expect(hero).toContainText('Your strap has no score for this night.');
+  await expect(hero).toContainText('No strap score is available for this night.');
   await expect(region(page, 'Against your normal')).toContainText('47 ms');
 
   await dot(page, '18 Dec, no score').click();

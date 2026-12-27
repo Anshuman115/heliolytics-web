@@ -24,10 +24,10 @@ const TREND_DAYS = 30;
 const loadChart = () => import('./charts/sleep-chart');
 
 const STAGES = [
-  { id: 'deep', label: 'Deep', fill: 'bg-dg', pick: (stages: SleepStages) => stages.deep },
-  { id: 'light', label: 'Light', fill: 'bg-dl', pick: (stages: SleepStages) => stages.light },
-  { id: 'rem', label: 'REM', fill: 'bg-df', pick: (stages: SleepStages) => stages.rem },
   { id: 'wake', label: 'Awake', fill: 'bg-ac', pick: (stages: SleepStages) => stages.wake },
+  { id: 'rem', label: 'REM', fill: 'bg-df', pick: (stages: SleepStages) => stages.rem },
+  { id: 'light', label: 'Light', fill: 'bg-dl', pick: (stages: SleepStages) => stages.light },
+  { id: 'deep', label: 'Deep', fill: 'bg-dg', pick: (stages: SleepStages) => stages.deep },
 ] as const;
 
 /** Sleep: a scrubbable night timeline, the stage totals, and the score trend. */
@@ -50,7 +50,7 @@ export function SleepSection() {
   }));
   const summary =
     trendValue && trendValue.summary.min !== null && trendValue.summary.max !== null
-      ? `Sleep score over ${TREND_DAYS} nights: from ${trendValue.summary.min} to ${trendValue.summary.max} percent.`
+      ? `Sleep score over ${TREND_DAYS} nights: from ${trendValue.summary.min} to ${trendValue.summary.max} out of 100.`
       : 'Sleep score: no values in this window.';
 
   return (

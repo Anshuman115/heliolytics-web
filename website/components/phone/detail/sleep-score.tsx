@@ -82,7 +82,7 @@ function FactorRow({ factor, last }: { factor: SleepScoreFactor; last: boolean }
   );
 }
 
-/** A factor on a night with no score: no rating, no night, a dashed meter. */
+/** A factor on a night with no score. */
 function UnratedFactor({ label, last }: { label: string; last: boolean }) {
   return (
     <div className={`flex flex-col gap-2 py-3 ${last ? '' : 'border-b border-line'}`}>
@@ -90,7 +90,6 @@ function UnratedFactor({ label, last }: { label: string; last: boolean }) {
         <span className="text-body-lg font-bold text-ink">{label}</span>
         <WellPill>no rating</WellPill>
       </div>
-      <span className="text-label text-mut">No night found</span>
       <DashedMeter />
     </div>
   );
@@ -130,7 +129,7 @@ export function SleepScoreScreen({ day, onBack }: SleepScoreScreenProps) {
           )}
           <span className="text-body text-mut">{formatDayShort(day)}</span>
         </span>
-        {!scored ? <p className="text-body text-ink">Strap wasn&apos;t worn</p> : null}
+        {!scored && <p className="text-body text-ink">{main ? 'No score for this night' : 'No night sleep recorded'}</p>}
       </div>
 
       <Card className="gap-0 px-5 py-2">

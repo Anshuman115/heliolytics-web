@@ -19,6 +19,11 @@ describe('stepsView', () => {
     expect(value.percentOfGoal).toBe(Math.round(((day.steps ?? 0) * 100) / STEP_GOAL));
   });
 
+  it('does not display a completed goal one step early', () => {
+    const days = post.days.map((day) => day.date === ANCHOR ? { ...day, steps: STEP_GOAL - 1 } : day);
+    expect(okValue(stepsView({ ...post, days }, ANCHOR)).percentOfGoal).toBe(99);
+  });
+
   it('reads the usual count from the previous 30 days', () => {
     const index = post.days.length - 1;
     const history = post.days

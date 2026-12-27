@@ -9,6 +9,7 @@ import {
 } from './index';
 import type { DemoDataset, ReadinessBand, ReadinessVerdict } from './index';
 import { CONTRIBUTOR_NAMES, STRAP_PARTS, type ContributorName } from '../health/types';
+import { formatDurationPadded } from '../format';
 
 const ANCHOR = '2026-12-20';
 const { pre, post } = buildDemo({ seed: DEMO_SEED, anchor: ANCHOR });
@@ -134,6 +135,12 @@ describe('dataset shape', () => {
 });
 
 describe('per-day invariants', () => {
+  it('reports only time asleep in the recovery note, excluding awake minutes', () => {
+    const day = post.days.find((entry) => entry.readiness.status === 'scored' && entry.sleep.main?.stages.wake)!;
+    const { deep, light, rem } = day.sleep.main!.stages;
+    expect(day.readiness.dailyRead).toContain(`${formatDurationPadded(deep + light + rem)} asleep`);
+  });
+
   it('holds for every day in both states', () => {
     for (const dataset of [pre, post]) {
       for (const day of dataset.days) {

@@ -18,7 +18,7 @@ const LEGEND: readonly { kind: DotKind; label: string; sub: string }[] = [
   { kind: 'fair', label: 'Fair', sub: 'Steady' },
   { kind: 'low', label: 'Low', sub: 'Needs rest' },
   { kind: 'today', label: 'Today', sub: 'Still counting' },
-  { kind: 'pending', label: 'Pending', sub: 'Scoring soon' },
+  { kind: 'pending', label: 'Pending', sub: 'Awaiting sync' },
   { kind: 'empty', label: 'Empty', sub: 'No data' },
 ];
 

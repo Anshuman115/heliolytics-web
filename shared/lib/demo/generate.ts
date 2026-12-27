@@ -1,4 +1,5 @@
 import { addDays, isoAt } from '../dates';
+import { formatDurationPadded } from '../format';
 import {
   BALANCE_DAYS,
   contributorsOf,
@@ -25,7 +26,6 @@ import type {
   Movement,
   Readiness,
   ReadinessStatus,
-  ReadinessVerdict,
   SkinTemperature,
   SleepDay,
   SleepSession,
@@ -236,12 +236,6 @@ function buildScoredReadiness(
   contributors: Readiness['contributors'],
 ): Readiness {
   const verdict = verdictFor(score);
-  const reads: Record<ReadinessVerdict, string> = {
-    Push: `Strong recovery. HRV ${hrv} ms and ${sleepMins} min asleep support a harder session.`,
-    Train: `Ready to train. HRV ${hrv} ms sits near your baseline after ${sleepMins} min asleep.`,
-    Easy: `Keep it easy. HRV ${hrv} ms and ${sleepMins} min asleep look steady, not fresh.`,
-    Rest: `Rest today. HRV ${hrv} ms is below your baseline after ${sleepMins} min asleep.`,
-  };
   return {
     status: 'scored',
     score,
@@ -250,12 +244,12 @@ function buildScoredReadiness(
     nightsScored,
     strap,
     contributors,
-    dailyRead: reads[verdict],
+    dailyRead: `HRV ${hrv} ms · ${formatDurationPadded(sleepMins)} asleep`,
   };
 }
 
 function buildUnscoredReadiness(status: UnscoredStatus, nightsScored: number): Readiness {
-  const dailyRead = status === 'no_data' ? 'No strap data for this day.' : 'Your night is still syncing.';
+  const dailyRead = status === 'no_data' ? 'No strap data for this day.' : 'Awaiting sync';
   return {
     status,
     score: null,
@@ -347,7 +341,7 @@ function buildDay(
     strapReadOf(vitals, usual),
     nightsScored,
     vitals.hrv,
-    sleep.main.timeInBed,
+    sleep.main.timeInBed - sleep.main.stages.wake,
     contributorsOf(vitals, usual, demoSleepScore(sleep.main), historyOf(earlier)),
   );
   const { hrv, respiration } = vitals;

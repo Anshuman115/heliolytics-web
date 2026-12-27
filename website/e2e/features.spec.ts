@@ -17,7 +17,7 @@ const BAND_WORD = { good: 'Good', fair: 'Fair', low: 'Low' } as const;
 const STATUS_WORD = {
   scored: '',
   no_data: 'no score',
-  pending: 'readiness scoring soon',
+  pending: 'awaiting sync',
 } as const;
 
 function dotName(day: DemoDay): string {
