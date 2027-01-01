@@ -76,7 +76,7 @@ export function AboutScreen({ onBack }: { onBack: (() => void) | null }) {
         <section aria-label="Credits" className="flex flex-col gap-1.5 rounded-card bg-card p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-caption leading-[14px] font-medium text-mut">MADE WITH</span>
-            <span className="text-caption leading-[13px] text-dim">2026</span>
+            <span className="text-caption leading-[13px] text-dim">2027</span>
           </div>
           <p className="truncate text-label leading-[17px] font-semibold text-ink">Thirty Dots concept.</p>
           <p className="truncate text-caption leading-[14px] text-mut">Flutter · Lucide · Space Grotesk</p>
