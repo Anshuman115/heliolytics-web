@@ -5,6 +5,7 @@ import symbol from '@shared/components/brand/logos/symbol.svg';
 import { TooltipProvider } from '@shared/components/ui/tooltip';
 import { fontVariables } from '@shared/fonts';
 import { tokensToCss } from '@shared/lib/theme/tokens';
+import { PageViews } from '@/components/page-views';
 import { ENTRY_SCRIPT } from '@/lib/server/entry-script';
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <TooltipProvider>{children}</TooltipProvider>
+        <PageViews />
       </body>
     </html>
   );

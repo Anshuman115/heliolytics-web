@@ -19,6 +19,12 @@ A signed-in browser goes from `/` and `/connect/` to `/dashboard/`.
 
 One `localStorage` entry, `heliolytics.server`: the server's address, its ID and a read-only token. Signing out keeps only the address, to fill the form again. The password and health data are not stored.
 
+## Page views
+
+`components/page-views.tsx` counts page views in a self-hosted [Rybbit](https://rybbit.com), through `heartbeat.anshuman115.in/beat`. Each one holds the page's path, the referrer, the browser language and the screen size. It never holds health data, the server's address or the sign-in, and there is no session recording. Rybbit's own script is not loaded.
+
+It is on only in a production build with `NEXT_PUBLIC_RYBBIT_SITE_ID` set, so your own copy of the dashboard sends nothing.
+
 ## Layout
 
 | Folder | Holds |
