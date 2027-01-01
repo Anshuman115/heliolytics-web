@@ -65,7 +65,7 @@ Each site is its own Cloudflare Worker, connected to this repository. A push to 
 | Build command | `npm run build` | `npm run build` |
 | Deploy command | `npx wrangler deploy` | `npx wrangler deploy` |
 
-There are no build variables. Keep the build watch paths at `*`, because a change in `shared/` affects both sites. The domain is in each folder's `wrangler.jsonc`. If you host your own copy of the dashboard, [tell your server its address](https://github.com/Anshuman115/heliolytics/blob/main/docs/features/self-hosting.md#your-own-dashboard).
+The one build variable is `NEXT_PUBLIC_RYBBIT_SITE_ID`, each site's ID in Rybbit. Without it that site has no analytics. Keep the build watch paths at `*`, because a change in `shared/` affects both sites. The domain is in each folder's `wrangler.jsonc`. If you host your own copy of the dashboard, [tell your server its address](https://github.com/Anshuman115/heliolytics/blob/main/docs/features/self-hosting.md#your-own-dashboard).
 
 ## The other repositories
 
